@@ -23,7 +23,8 @@ Abre http://localhost:3000
 | `/colombia/[ciudad]` | Página por ciudad (141 municipios de los 32 departamentos + Bogotá) |
 | `/modelos/[slug]` | Perfil público: galería, videos, datos, contacto autorizado, verificación, reportar / eliminar |
 | `/registro` | Registro en 5 pasos: datos privados, verificación (simulada), perfil público, cargador multimedia, consentimientos con evidencia |
-| `/planes` | Gratuito, Premium y VIP en COP con duración y descuentos; pago simulado (tarjeta, PSE, Nequi, Daviplata) |
+| `/planes` | Gratuito, Premium y VIP en COP con duración y descuentos; pago por transferencia Bre-B con referencia única y comprobante |
+| `/admin/pagos` | Panel administrativo: confirmar o rechazar pagos Bre-B a mano, con lista de chequeo y bitácora |
 | `/ingresar` | Inicio de sesión y panel de modelo de ejemplo (estadísticas, pausar, eliminar datos) |
 | `/ayuda`, `/terminos`, `/privacidad` | Ayuda, reportes y textos legales pendientes |
 
@@ -31,7 +32,7 @@ Abre http://localhost:3000
 
 - Verificación de identidad y edad: `src/app/registro/Registro.tsx` → `verificar()`
 - Subida de archivos (S3 multiparte reanudable): `src/app/registro/CargadorMultimedia.tsx`
-- Pagos en COP: `src/app/planes/Planes.tsx`
+- Pagos Bre-B (llave, titular y NIT de ejemplo en `src/data/pagos.ts`): las solicitudes se guardan en el navegador (`src/lib/pagosStore.ts`) para que se vean en `/admin/pagos`. En producción: tabla `pagos` en PostgreSQL y comprobantes en S3 privado.
 - Reportes a moderación: `src/app/modelos/[slug]/Reportar.tsx`
 
 ## Datos

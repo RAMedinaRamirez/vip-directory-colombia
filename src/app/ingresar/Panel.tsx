@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import FotoMarcador from "@/components/FotoMarcador";
+import { planes } from "@/data/pagos";
+import { textoEstado, usePagos } from "@/lib/pagosStore";
+import { formatoCOP } from "@/lib/slug";
 
 const visitas = [42, 58, 51, 77, 69, 94, 88, 110, 96, 124, 131, 118, 142, 156];
 
@@ -11,6 +14,9 @@ export default function Panel() {
   const [recuperar, setRecuperar] = useState(false);
   const [pausado, setPausado] = useState(false);
   const max = Math.max(...visitas);
+  const misPagos = usePagos().filter((p) => p.perfilSlug === "valentina-rossi");
+  const activo = misPagos.find((p) => p.estado === "confirmado");
+  const textoPlan = activo ? `${planes.find((x) => x.id === activo.plan)?.nombre} · hasta ${activo.vigenteHasta}` : "Gratuito";
 
   if (!sesion) {
     return (
@@ -58,7 +64,7 @@ export default function Panel() {
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Estado", pausado ? "Pausado" : "Publicado"],
-          ["Plan", "VIP · vence 05/01/2027"],
+          ["Plan", textoPlan],
           ["Visitas · 14 días", visitas.reduce((a, b) => a + b, 0).toLocaleString("es-CO")],
           ["Clics en contacto", "312"],
         ].map(([k, v]) => (
@@ -86,7 +92,7 @@ export default function Panel() {
               ["Editar perfil", "/registro"],
               ["Administrar galería", "/registro"],
               ["Comprar o renovar plan", "/planes"],
-              ["Historial de pagos", "#"],
+              ["Historial de pagos", "#pagos"],
             ].map(([t, h]) => (
               <li key={t}><Link href={h} className="flex min-h-12 items-center justify-between hover:text-champagne">{t}<span>→</span></Link></li>
             ))}
@@ -99,6 +105,32 @@ export default function Panel() {
           </ul>
         </section>
       </div>
+
+      <section id="pagos" className="mt-6 rounded-2xl border border-grafito bg-carbon p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl">Mis pagos</h2>
+          <Link href="/planes" className="boton-linea">Comprar o renovar</Link>
+        </div>
+        {misPagos.length === 0 ? (
+          <p className="mt-4 text-niebla">Aún no tienes pagos.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-grafito">
+            {misPagos.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0">
+                  <p className="font-label text-xs tracking-widest text-niebla uppercase">{p.referencia} · {p.bancoOrigen}</p>
+                  <p className="mt-0.5">Plan {planes.find((x) => x.id === p.plan)?.nombre} · {p.meses} {p.meses === 1 ? "mes" : "meses"} · <span className="whitespace-nowrap">{formatoCOP(p.monto)}</span></p>
+                  {p.motivoRechazo && <p className="mt-1 text-sm text-red-300">Motivo: {p.motivoRechazo}</p>}
+                  {p.vigenteHasta && <p className="mt-1 text-sm text-niebla">Activo hasta el {p.vigenteHasta}</p>}
+                </div>
+                <span className={`rounded-full border px-3 py-1 font-label text-xs ${p.estado === "confirmado" ? "border-emerald-400/50 text-emerald-300" : p.estado === "rechazado" ? "border-red-400/50 text-red-300" : "border-champagne/60 text-champagne"}`}>
+                  {textoEstado[p.estado]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
