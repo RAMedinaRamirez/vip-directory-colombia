@@ -43,3 +43,8 @@ next-env.d.ts
 
 # datos del modo local (desarrollo)
 /.datos-locales/
+
+# Cloudflare / OpenNext
+/.open-next/
+/.wrangler/
+.dev.vars*

@@ -1,10 +1,10 @@
-import { modoLocal } from "@/lib/servidor/config";
+import { esModoLocal } from "@/lib/servidor/config";
 import { db } from "@/lib/servidor/almacen";
 import { firmaValida } from "@/lib/servidor/cifrado";
 
 /** Solo en modo local: imita las URL firmadas de Supabase Storage. */
 function validar(req: Request, accion: "subir" | "leer") {
-  if (!modoLocal) return null;
+  if (!esModoLocal()) return null;
   const u = new URL(req.url);
   const ruta = u.searchParams.get("ruta") ?? "";
   const exp = u.searchParams.get("exp") ?? "";

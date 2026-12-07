@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { config, exigirConfiguracion, modoLocal } from "./config";
+import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
@@ -256,7 +256,7 @@ const local: Controlador = {
 
 export function db(): Controlador {
   exigirConfiguracion();
-  return modoLocal ? local : supabase;
+  return esModoLocal() ? local : supabase;
 }
 
 export const nuevoId = () => randomUUID();

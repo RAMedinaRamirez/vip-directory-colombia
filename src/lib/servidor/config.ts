@@ -4,23 +4,27 @@ import "server-only";
  * Configuración del servidor. Sin variables de Supabase la app funciona en
  * "modo local" (datos en .datos-locales/), pensado solo para desarrollo.
  */
+/** Se lee en cada uso: en Cloudflare Workers las variables llegan con la petición. */
 export const config = {
-  supabaseUrl: process.env.SUPABASE_URL ?? "",
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
-  claveCifrado: process.env.DATA_ENCRYPTION_KEY ?? "",
-  claveSesion: process.env.SESSION_SECRET ?? "",
-  claveAdmin: process.env.ADMIN_PASSWORD ?? "",
-  mostrarEjemplos: process.env.MOSTRAR_EJEMPLOS === "1",
+  get supabaseUrl() { return process.env.SUPABASE_URL ?? ""; },
+  get supabaseServiceKey() { return process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""; },
+  get claveCifrado() { return process.env.DATA_ENCRYPTION_KEY ?? ""; },
+  get claveSesion() { return process.env.SESSION_SECRET ?? ""; },
+  get claveAdmin() { return process.env.ADMIN_PASSWORD ?? ""; },
+  get mostrarEjemplos() { return process.env.MOSTRAR_EJEMPLOS === "1"; },
   bucket: "privado",
 };
 
-export const modoLocal = !config.supabaseUrl || !config.supabaseServiceKey;
-
-const enProduccion = process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview";
+export function esModoLocal() {
+  return !config.supabaseUrl || !config.supabaseServiceKey;
+}
 
 /** Falla de forma explícita si falta configuración en un despliegue real. */
 export function exigirConfiguracion() {
   const faltan: string[] = [];
+  // En producción el modo local solo se permite de forma explícita (pruebas en este equipo).
+  const enProduccion = process.env.NODE_ENV === "production" && process.env.MODO_LOCAL !== "1";
+  const modoLocal = esModoLocal();
   if (enProduccion) {
     if (!config.supabaseUrl) faltan.push("SUPABASE_URL");
     if (!config.supabaseServiceKey) faltan.push("SUPABASE_SERVICE_ROLE_KEY");
