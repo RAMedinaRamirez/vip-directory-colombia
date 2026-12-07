@@ -1,0 +1,142 @@
+import "server-only";
+import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
+import { departamentos } from "@/data/colombia";
+import { slugify } from "@/lib/slug";
+import { ahora, db, nuevoId, registrarBitacora, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
+import { cifrar, cifrarTexto, firmaValida, firmar, huella } from "./cifrado";
+
+export class ErrorUsuario extends Error {}
+
+const txt = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const num = (v: unknown) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+};
+
+/* Límite de registros por IP (en memoria). */
+const porIp = new Map<string, number[]>();
+function limitar(ip: string) {
+  const ahoraMs = Date.now();
+  const lista = (porIp.get(ip) ?? []).filter((t) => ahoraMs - t < 3600_000);
+  if (lista.length >= 5) throw new ErrorUsuario("Demasiados registros desde tu conexión. Intenta más tarde.");
+  lista.push(ahoraMs);
+  porIp.set(ip, lista);
+}
+
+export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string, agente: string) {
+  limitar(ip);
+  const p = (cuerpo.personal ?? {}) as Record<string, unknown>;
+  const u = (cuerpo.publico ?? {}) as Record<string, unknown>;
+  const acept = (cuerpo.aceptados ?? {}) as Record<string, unknown>;
+
+  const privado: DatosPrivados = {
+    nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
+    telefono: txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30), correo: txt(p.correo, 160).toLowerCase(),
+    pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
+    tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
+  };
+  const req: Array<keyof DatosPrivados> = ["nombres", "apellidos", "nacimiento", "telefono", "correo", "departamento", "ciudad", "numeroDoc"];
+  if (req.some((k) => !privado[k])) throw new ErrorUsuario("Completa todos los campos obligatorios.");
+  if (!/^\S+@\S+\.\S+$/.test(privado.correo)) throw new ErrorUsuario("Revisa el correo electrónico.");
+  if (!["CC", "CE", "PPT", "PA"].includes(privado.tipoDoc)) throw new ErrorUsuario("Tipo de documento no válido.");
+  const edad = calcularEdad(privado.nacimiento);
+  if (edad === null || edad < 18 || edad > 100) throw new ErrorUsuario("Solo pueden registrarse personas mayores de 18 años.");
+  const dep = departamentos.find((d) => d.nombre === privado.departamento);
+  if (!dep) throw new ErrorUsuario("Departamento no válido.");
+
+  const publico: DatosPublicos = {
+    artistico: txt(u.artistico, 40), edadPublica: num(u.edadPublica) ?? 0,
+    ciudad: txt(u.ciudad, 60) || privado.ciudad, departamento: privado.departamento,
+    nacionalidad: txt(u.nacionalidad, 40), estatura: num(u.estatura), peso: num(u.peso),
+    cabello: txt(u.cabello, 40), ojos: txt(u.ojos, 40), caracteristicas: txt(u.caracteristicas, 200), descripcion: txt(u.descripcion, 600),
+    contacto: { whatsapp: u.contactoWhatsapp === true, telefono: u.contactoTelefono === true, correo: u.contactoCorreo === true },
+    datosContacto: {},
+  };
+  if (publico.contacto.whatsapp) publico.datosContacto.whatsapp = privado.whatsapp || privado.telefono;
+  if (publico.contacto.telefono) publico.datosContacto.telefono = privado.telefono;
+  if (publico.contacto.correo) publico.datosContacto.correo = privado.correo;
+  if (!publico.artistico || !publico.descripcion || slugify(publico.artistico).length < 2) throw new ErrorUsuario("Completa nombre artístico y descripción.");
+  if (publico.edadPublica < 18) throw new ErrorUsuario("La edad pública debe ser de 18 años o más.");
+  if (!publico.contacto.whatsapp && !publico.contacto.telefono && !publico.contacto.correo) throw new ErrorUsuario("Autoriza al menos un medio de contacto.");
+  if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");
+
+  const huellaDoc = huella(`${privado.tipoDoc}:${privado.numeroDoc}`);
+  const previos = await db().buscar("registros", { huella_documento: huellaDoc });
+  if (previos.some((r) => r.estado === "pendiente" || r.estado === "aprobado")) {
+    throw new ErrorUsuario("Ya hay un registro con este documento. Si necesitas cambios, escríbenos desde Ayuda.");
+  }
+
+  const base = slugify(publico.artistico);
+  let slug = base;
+  for (let i = 2; (await db().buscar("registros", { slug })).length; i++) slug = `${base}-${i}`;
+
+  const id = nuevoId();
+  const registro: Registro = {
+    id, creado: ahora(), estado: "borrador", slug, perfil: publico,
+    privado_cifrado: cifrarTexto(JSON.stringify(privado)),
+    huella_documento: huellaDoc, huella_correo: huella(privado.correo),
+    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente,
+  };
+  await db().insertar("registros", [registro]);
+  await db().insertar("consentimientos", consentimientos.map((c) => ({
+    id: nuevoId(), registro_id: id, clave: c.id, documento: c.doc, version: c.version, texto: c.texto,
+    aceptado_cliente: txt(acept[c.id], 60), registrado_en: ahora(), ip, user_agent: agente,
+  })));
+  await registrarBitacora(id, "registro_creado", `IP ${ip}`);
+  return { id, token: firmar(`registro:${id}`) };
+}
+
+async function borrador(id: unknown, token: unknown) {
+  if (typeof id !== "string" || typeof token !== "string" || !firmaValida(`registro:${id}`, token)) throw new ErrorUsuario("Sesión de registro no válida.");
+  const [r] = await db().buscar("registros", { id });
+  if (!r || r.estado !== "borrador") throw new ErrorUsuario("Este registro ya fue enviado o no existe.");
+  return r;
+}
+
+const CLASES_DOC = ["documento_frente", "documento_reverso", "selfie"] as const;
+
+export async function guardarDocumento(form: FormData) {
+  const r = await borrador(form.get("id"), form.get("token"));
+  const clase = form.get("clase");
+  const archivo = form.get("archivo");
+  if (!CLASES_DOC.includes(clase as never)) throw new ErrorUsuario("Tipo de documento no válido.");
+  if (!(archivo instanceof File) || !TIPOS_FOTO.includes(archivo.type)) throw new ErrorUsuario("Sube una imagen JPG, PNG o WEBP.");
+  if (archivo.size > LIMITES.mbDocumento * 1024 * 1024) throw new ErrorUsuario(`La imagen supera ${LIMITES.mbDocumento} MB.`);
+  const ruta = `verificacion/${r.id}/${clase}-${nuevoId()}.bin`;
+  await db().subirObjeto(ruta, cifrar(Buffer.from(await archivo.arrayBuffer())), "application/octet-stream");
+  await db().insertar("archivos", [{ id: nuevoId(), registro_id: r.id, clase: clase as (typeof CLASES_DOC)[number], ruta, mime: archivo.type, tamano: archivo.size, orden: 0, subido: true, cifrado: true, creado: ahora() }]);
+}
+
+const extension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
+
+export async function prepararArchivo(cuerpo: Record<string, unknown>) {
+  const r = await borrador(cuerpo.id, cuerpo.token);
+  const mime = String(cuerpo.mime);
+  const tamano = Number(cuerpo.tamano);
+  const esFoto = TIPOS_FOTO.includes(mime);
+  const esVideo = TIPOS_VIDEO.includes(mime);
+  if (!esFoto && !esVideo) throw new ErrorUsuario("Formato no permitido.");
+  if (!(tamano > 0) || tamano > (esFoto ? LIMITES.mbFoto : LIMITES.mbVideo) * 1024 * 1024) throw new ErrorUsuario("El archivo supera el tamaño permitido.");
+  const previos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.clase === (esFoto ? "foto" : "video"));
+  if (previos.length >= (esFoto ? LIMITES.fotos : LIMITES.videos)) throw new ErrorUsuario("Superaste el número de archivos permitido.");
+  const archivoId = nuevoId();
+  const ruta = `multimedia/${r.id}/${archivoId}.${extension[mime]}`;
+  await db().insertar("archivos", [{ id: archivoId, registro_id: r.id, clase: esFoto ? "foto" : "video", ruta, mime, tamano, orden: Number(cuerpo.orden) || 0, subido: false, cifrado: false, creado: ahora() }]);
+  return { archivoId, url: await db().urlSubida(ruta) };
+}
+
+export async function confirmarArchivo(cuerpo: Record<string, unknown>) {
+  const r = await borrador(cuerpo.id, cuerpo.token);
+  const [a] = await db().buscar("archivos", { id: String(cuerpo.archivoId), registro_id: r.id });
+  if (!a) throw new ErrorUsuario("Archivo no encontrado.");
+  await db().actualizar("archivos", a.id, { subido: true });
+}
+
+export async function enviarRegistro(cuerpo: Record<string, unknown>) {
+  const r = await borrador(cuerpo.id, cuerpo.token);
+  const archivos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.subido);
+  for (const c of CLASES_DOC) if (!archivos.some((a) => a.clase === c)) throw new ErrorUsuario("Faltan imágenes del documento o la selfie.");
+  if (!archivos.some((a) => a.clase === "foto")) throw new ErrorUsuario("Sube al menos una fotografía.");
+  await db().actualizar("registros", r.id, { estado: "pendiente" });
+  await registrarBitacora(r.id, "enviado_a_revision");
+}

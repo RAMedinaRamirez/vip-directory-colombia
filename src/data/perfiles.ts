@@ -26,6 +26,11 @@ export interface Perfil {
   idiomas: string[];
   contacto: { whatsapp: boolean; telefono: boolean; correo: boolean };
   tono: number; // matiz de la foto de marcador
+  /** Perfiles reales: foto principal y medios aprobados (URL servidas por /api/medios). */
+  foto?: string;
+  medios?: Array<{ url: string; tipo: "foto" | "video" }>;
+  caracteristicas?: string;
+  datosContacto?: { whatsapp?: string; telefono?: string; correo?: string };
 }
 
 type Fila = [string, number, string, string, string, number, string, string, Plan, boolean, number, number, string, number];
@@ -99,5 +104,7 @@ export function ordenar(lista: Perfil[], orden: Orden): Perfil[] {
   }
 }
 
-export const nacionalidades = Array.from(new Set(perfiles.map((p) => p.nacionalidad))).sort();
-export const coloresCabello = Array.from(new Set(perfiles.map((p) => p.cabello))).sort();
+export const valoresUnicos = (lista: Perfil[], campo: "nacionalidad" | "cabello") =>
+  Array.from(new Set(lista.map((p) => p[campo]).filter(Boolean))).sort();
+export const nacionalidades = valoresUnicos(perfiles, "nacionalidad");
+export const coloresCabello = valoresUnicos(perfiles, "cabello");

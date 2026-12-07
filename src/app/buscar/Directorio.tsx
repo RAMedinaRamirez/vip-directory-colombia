@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
-import { coloresCabello, nacionalidades, ordenar, perfiles, type Orden } from "@/data/perfiles";
+import { ordenar, perfiles as ejemplos, valoresUnicos, type Orden, type Perfil } from "@/data/perfiles";
 
 interface Filtros {
   departamento: string;
@@ -28,7 +28,9 @@ const ordenes: Array<[Orden, string]> = [
   ["premium", "Premium"],
 ];
 
-export default function Directorio({ ciudadFija }: { ciudadFija?: { nombre: string; departamento: string } }) {
+export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudadFija?: { nombre: string; departamento: string }; perfiles?: Perfil[] }) {
+  const nacionalidades = useMemo(() => valoresUnicos(perfiles, "nacionalidad"), [perfiles]);
+  const coloresCabello = useMemo(() => valoresUnicos(perfiles, "cabello"), [perfiles]);
   const sp = useSearchParams();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -68,7 +70,7 @@ export default function Directorio({ ciudadFija }: { ciudadFija?: { nombre: stri
         (!f.conVideos || p.videos > 0),
     );
     return ordenar(lista, f.orden);
-  }, [f]);
+  }, [f, perfiles]);
 
   function limpiar() {
     setF({

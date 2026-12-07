@@ -7,12 +7,23 @@ export default function FotoMarcador({
   nombre,
   className = "",
   indice = 0,
+  src,
 }: {
   tono: number;
   nombre: string;
   className?: string;
   indice?: number;
+  /** Foto real aprobada; si no hay, se dibuja el marcador. */
+  src?: string;
 }) {
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden bg-carbon ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={`Foto de ${nombre}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      </div>
+    );
+  }
   const t = (tono + indice * 18) % 360;
   const iniciales = nombre.split(" ").map((p) => p[0]).slice(0, 2).join("");
   return (

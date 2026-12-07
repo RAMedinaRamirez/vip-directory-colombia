@@ -9,18 +9,19 @@ import Contacto from "./Contacto";
 import Reportar from "./Reportar";
 
 /** Vista del perfil público (la usa la página de Next y la vista previa). */
-export default function VistaPerfil({ p }: { p: Perfil }) {
+export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?: Perfil[] }) {
 
   const datos: Array<[string, string]> = [
     ["Edad", `${p.edad} años`],
     ["Ciudad", `${p.ciudad}, ${p.departamento}`],
     ["Nacionalidad", p.nacionalidad],
-    ["Estatura", `${(p.estatura / 100).toFixed(2).replace(".", ",")} m`],
+    ["Estatura", p.estatura ? `${(p.estatura / 100).toFixed(2).replace(".", ",")} m` : ""],
     ["Cabello", p.cabello],
     ["Ojos", p.ojos],
     ["Idiomas", p.idiomas.join(", ")],
-  ];
-  const similares = perfiles.filter((o) => o.slug !== p.slug && (o.ciudad === p.ciudad || o.plan === p.plan)).slice(0, 4);
+    ["Características", p.caracteristicas ?? ""],
+  ].filter(([, v]) => v) as Array<[string, string]>;
+  const similares = otros.filter((o) => o.slug !== p.slug && (o.ciudad === p.ciudad || o.plan === p.plan)).slice(0, 4);
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8">
@@ -33,7 +34,7 @@ export default function VistaPerfil({ p }: { p: Perfil }) {
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0">
           <div className="relative overflow-hidden rounded-2xl border border-grafito">
-            <FotoMarcador tono={p.tono} nombre={p.nombre} className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" />
+            <FotoMarcador src={p.foto} tono={p.tono} nombre={p.nombre} className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" />
             <div className="absolute top-4 left-4 flex gap-2">
               <InsigniaPlan plan={p.plan} />
               <InsigniaVerificado verificado={p.verificado} />
@@ -70,14 +71,14 @@ export default function VistaPerfil({ p }: { p: Perfil }) {
           {p.verificado && (
             <p className="mt-6 flex gap-3 rounded-xl border border-champagne/25 bg-champagne/5 p-4 text-sm leading-relaxed text-niebla">
               <span className="text-champagne">✓</span>
-              Identidad y mayoría de edad comprobadas por un proveedor de verificación. Los documentos y datos legales son privados y
-              nunca se muestran.
+              Identidad y mayoría de edad revisadas por nuestro equipo con documento y foto antes de publicar. Los documentos y datos
+              legales son privados y nunca se muestran.
             </p>
           )}
           <p className="mt-4 text-xs leading-relaxed text-niebla/80">
             VIP Directory Colombia es un directorio publicitario. No gestionamos citas ni pagos entre usuarios y anunciantes.
           </p>
-          <Reportar nombre={p.nombre} />
+          <Reportar nombre={p.nombre} slug={p.slug} />
         </div>
       </div>
 

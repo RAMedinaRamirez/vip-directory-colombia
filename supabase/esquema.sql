@@ -1,0 +1,87 @@
+-- VIP Directory Colombia · esquema para Supabase
+-- Pegar completo en Supabase → SQL Editor → Run. Se puede ejecutar más de una vez.
+-- Todas las tablas tienen RLS activado y SIN políticas: solo el servidor (service_role) puede leer o escribir.
+
+create table if not exists public.registros (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  estado text not null check (estado in ('borrador','pendiente','aprobado','rechazado','retirado')),
+  slug text not null unique,
+  perfil jsonb not null,
+  privado_cifrado text not null,
+  huella_documento text not null,
+  huella_correo text not null,
+  edad_verificada boolean not null default false,
+  revisado_en timestamptz,
+  publicado_en timestamptz,
+  motivo text,
+  ip text,
+  user_agent text,
+  -- Un perfil nunca puede estar aprobado sin verificación de edad.
+  constraint aprobado_requiere_edad check (estado <> 'aprobado' or edad_verificada)
+);
+create index if not exists registros_estado on public.registros (estado);
+create index if not exists registros_huella_doc on public.registros (huella_documento);
+
+create table if not exists public.archivos (
+  id uuid primary key,
+  registro_id uuid not null references public.registros(id) on delete cascade,
+  clase text not null check (clase in ('documento_frente','documento_reverso','selfie','foto','video')),
+  ruta text not null,
+  mime text not null,
+  tamano bigint not null,
+  orden int not null default 0,
+  subido boolean not null default false,
+  cifrado boolean not null default false,
+  creado timestamptz not null default now()
+);
+create index if not exists archivos_registro on public.archivos (registro_id);
+
+create table if not exists public.consentimientos (
+  id uuid primary key,
+  registro_id uuid not null references public.registros(id) on delete cascade,
+  clave text not null,
+  documento text not null,
+  version text not null,
+  texto text not null,
+  aceptado_cliente text not null,
+  registrado_en timestamptz not null default now(),
+  ip text,
+  user_agent text
+);
+create index if not exists consentimientos_registro on public.consentimientos (registro_id);
+
+create table if not exists public.reportes (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  slug text not null,
+  motivo text not null,
+  detalle text not null default '',
+  contacto text not null default '',
+  atendido boolean not null default false,
+  ip text
+);
+
+create table if not exists public.bitacora (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  registro_id uuid,
+  accion text not null,
+  detalle text not null default ''
+);
+create index if not exists bitacora_registro on public.bitacora (registro_id);
+
+alter table public.registros enable row level security;
+alter table public.archivos enable row level security;
+alter table public.consentimientos enable row level security;
+alter table public.reportes enable row level security;
+alter table public.bitacora enable row level security;
+
+-- Quitar cualquier permiso a los roles públicos (anon/authenticated).
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora from anon, authenticated;
+
+-- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('privado', 'privado', false, 104857600,
+        array['image/jpeg','image/png','image/webp','video/mp4','video/quicktime','application/octet-stream'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;

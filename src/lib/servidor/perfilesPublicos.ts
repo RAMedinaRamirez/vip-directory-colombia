@@ -1,0 +1,54 @@
+import "server-only";
+import { connection } from "next/server";
+import { perfiles as ejemplos, type Perfil } from "@/data/perfiles";
+import { db, type Archivo, type Registro } from "./almacen";
+import { config } from "./config";
+
+function tono(slug: string) {
+  let h = 0;
+  for (const c of slug) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+
+function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
+  const propios = archivos.filter((a) => a.registro_id === r.id && a.subido && (a.clase === "foto" || a.clase === "video")).sort((a, b) => a.orden - b.orden);
+  const medios = propios.map((a) => ({ url: `/api/medios/${a.id}`, tipo: a.clase as "foto" | "video" }));
+  const u = r.perfil;
+  return {
+    slug: r.slug,
+    nombre: u.artistico,
+    edad: u.edadPublica,
+    ciudad: u.ciudad,
+    departamento: u.departamento,
+    nacionalidad: u.nacionalidad,
+    estatura: u.estatura ?? 0,
+    cabello: u.cabello,
+    ojos: u.ojos,
+    plan: "gratuito",
+    verificado: r.edad_verificada,
+    fotos: medios.filter((m) => m.tipo === "foto").length,
+    videos: medios.filter((m) => m.tipo === "video").length,
+    publicado: (r.publicado_en ?? r.creado).slice(0, 10),
+    descripcion: u.descripcion,
+    idiomas: [],
+    contacto: u.contacto,
+    tono: tono(r.slug),
+    foto: medios.find((m) => m.tipo === "foto")?.url,
+    medios,
+    caracteristicas: u.caracteristicas,
+    datosContacto: u.datosContacto,
+  };
+}
+
+/** Perfiles publicados (solo aprobados por el administrador). */
+export async function perfilesPublicos(): Promise<Perfil[]> {
+  await connection();
+  const registros = await db().buscar("registros", { estado: "aprobado" }, { campo: "publicado_en", desc: true });
+  const archivos = registros.length ? (await Promise.all(registros.map((r) => db().buscar("archivos", { registro_id: r.id })))).flat() : [];
+  const reales = registros.filter((r) => r.edad_verificada).map((r) => aPerfil(r, archivos));
+  return config.mostrarEjemplos ? [...reales, ...ejemplos] : reales;
+}
+
+export async function perfilPublico(slug: string): Promise<Perfil | undefined> {
+  return (await perfilesPublicos()).find((p) => p.slug === slug);
+}

@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { calcularEdad } from "@/data/consentimientos";
+import { ahora, db, registrarBitacora, type DatosPrivados } from "@/lib/servidor/almacen";
+import { descifrarTexto } from "@/lib/servidor/cifrado";
+import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion";
+
+export async function ingresar(_prev: string | null, form: FormData): Promise<string | null> {
+  const error = await iniciarSesion(String(form.get("clave") ?? ""));
+  if (error) return error;
+  redirect("/admin");
+}
+
+export async function salir() {
+  await cerrarSesion();
+  redirect("/admin/ingresar");
+}
+
+async function cargar(id: string) {
+  const [r] = await db().buscar("registros", { id });
+  if (!r) throw new Error("Registro no encontrado");
+  return r;
+}
+
+export async function aprobar(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  const r = await cargar(id);
+  if (form.get("confirmo_edad") !== "si" || form.get("confirmo_identidad") !== "si" || form.get("confirmo_contenido") !== "si") {
+    redirect(`/admin/registros/${id}?error=confirmar`);
+  }
+  const privado: DatosPrivados = JSON.parse(descifrarTexto(r.privado_cifrado));
+  const edad = calcularEdad(privado.nacimiento);
+  if (edad === null || edad < 18) redirect(`/admin/registros/${id}?error=menor`);
+  const archivos = await db().buscar("archivos", { registro_id: id });
+  for (const c of ["documento_frente", "documento_reverso", "selfie"]) {
+    if (!archivos.some((a) => a.clase === c && a.subido)) redirect(`/admin/registros/${id}?error=documentos`);
+  }
+  await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
+  await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años`);
+  revalidatePath("/", "layout");
+  redirect(`/admin/registros/${id}`);
+}
+
+export async function rechazar(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  await cargar(id);
+  const motivo = String(form.get("motivo") ?? "").slice(0, 300) || "Sin motivo";
+  await db().actualizar("registros", id, { estado: "rechazado", revisado_en: ahora(), motivo });
+  await registrarBitacora(id, "rechazado", motivo);
+  revalidatePath("/", "layout");
+  redirect(`/admin/registros/${id}`);
+}
+
+export async function retirar(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  await cargar(id);
+  await db().actualizar("registros", id, { estado: "retirado", motivo: String(form.get("motivo") ?? "Retirado por el administrador").slice(0, 300) });
+  await registrarBitacora(id, "retirado");
+  revalidatePath("/", "layout");
+  redirect(`/admin/registros/${id}`);
+}
+
+/** Borrado definitivo (derecho de supresión, Ley 1581). Conserva solo una línea en la bitácora. */
+export async function eliminar(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  if (form.get("confirmar") !== "ELIMINAR") redirect(`/admin/registros/${id}?error=eliminar`);
+  const r = await cargar(id);
+  const archivos = await db().buscar("archivos", { registro_id: id });
+  await db().borrarObjetos(archivos.map((a) => a.ruta));
+  for (const a of archivos) await db().borrar("archivos", a.id);
+  for (const c of await db().buscar("consentimientos", { registro_id: id })) await db().borrar("consentimientos", c.id);
+  await db().borrar("registros", id);
+  await registrarBitacora(null, "registro_eliminado", `slug ${r.slug}`);
+  revalidatePath("/", "layout");
+  redirect("/admin");
+}
+
+export async function atenderReporte(form: FormData) {
+  await exigirAdmin();
+  await db().actualizar("reportes", String(form.get("id")), { atendido: true });
+  revalidatePath("/admin/reportes");
+}
