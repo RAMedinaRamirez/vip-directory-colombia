@@ -1,0 +1,9 @@
+@import "../src/app/globals.css";
+@source "../src";
+@source "./";
+
+:root {
+  --font-bodoni: "Bodoni Moda";
+  --font-jost: "Jost";
+  --font-manrope: "Manrope";
+}

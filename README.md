@@ -40,3 +40,9 @@ Abre http://localhost:3000
 - `src/data/colombia.ts`: departamentos y municipios principales (en producción: DIVIPOLA del DANE en PostgreSQL).
 - `src/data/perfiles.ts`: 16 perfiles inventados. Fotos de marcador, sin imágenes reales.
 - Marca: `public/marca/` (logos, favicon). Paleta y tipografías en `src/app/globals.css`.
+
+## Vista previa en un solo archivo
+
+`npm run preview:build` genera `preview/dist/` (index.html + app.js + marca/): la misma app empaquetada con rutas por `#`
+(por ejemplo `#modelos-isabella-marin`, `#admin-pagos`), para publicarla como página estática sin servidor.
+`next/link` y `next/navigation` se reemplazan por los adaptadores de `preview/shims/`.
