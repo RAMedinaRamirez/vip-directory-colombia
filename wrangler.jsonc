@@ -6,5 +6,8 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "upload_source_maps": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Con los comandos por defecto de Cloudflare (`npm run build` + `npx wrangler deploy`),
+  // wrangler ejecuta este paso antes de publicar y genera .open-next/.
+  "build": { "command": "npx opennextjs-cloudflare build" }
 }

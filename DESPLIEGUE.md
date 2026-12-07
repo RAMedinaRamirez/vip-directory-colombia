@@ -5,7 +5,7 @@
 2. Abre **SQL Editor**, pega todo `supabase/esquema.sql` y pulsa **Run**. Crea las tablas (con RLS y sin acceso público) y el bucket privado `privado`.
 3. En **Project Settings → API** copia la *Project URL* y la *service_role key* (esta última es secreta: solo va e## 2. Cloudflare Workers (hosting)
 1. En el panel de Cloudflare: **Workers & Pages → Create → Import a repository** y elige `vip-directory-colombia` (rama de producción: la que se vaya a publicar).
-2. Comandos: build `npx opennextjs-cloudflare build` · deploy `npx opennextjs-cloudflare deploy`.
+2. Comandos: sirven los que Cloudflare pone por defecto (`npm run build` y `npx wrangler deploy`): `wrangler.jsonc` tiene un paso `build` que ejecuta OpenNext antes de publicar.
 3. En **Settings → Variables and Secrets** del Worker agrega como *Secret* (y también en *Build variables* las `NEXT_PUBLIC_*`):
 
 | Variable | Valor |
