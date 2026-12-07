@@ -1,0 +1,188 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import SelectorUbicacion from "@/components/SelectorUbicacion";
+import TarjetaPerfil from "@/components/TarjetaPerfil";
+import { coloresCabello, nacionalidades, ordenar, perfiles, type Orden } from "@/data/perfiles";
+
+interface Filtros {
+  departamento: string;
+  ciudad: string;
+  edadMin: number;
+  edadMax: number;
+  nacionalidad: string;
+  estaturaMin: number;
+  cabello: string;
+  verificadas: boolean;
+  premium: boolean;
+  conFotos: boolean;
+  conVideos: boolean;
+  orden: Orden;
+}
+
+const ordenes: Array<[Orden, string]> = [
+  ["destacados", "Destacados"],
+  ["recientes", "Más recientes"],
+  ["verificados", "Verificados"],
+  ["premium", "Premium"],
+];
+
+export default function Directorio({ ciudadFija }: { ciudadFija?: { nombre: string; departamento: string } }) {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const [panel, setPanel] = useState(false);
+  const [f, setF] = useState<Filtros>({
+    departamento: ciudadFija?.departamento ?? sp.get("departamento") ?? "",
+    ciudad: ciudadFija?.nombre ?? sp.get("ciudad") ?? "",
+    edadMin: 18,
+    edadMax: 60,
+    nacionalidad: "",
+    estaturaMin: 0,
+    cabello: "",
+    verificadas: sp.get("verificadas") === "1",
+    premium: false,
+    conFotos: false,
+    conVideos: false,
+    orden: (sp.get("orden") as Orden) || "destacados",
+  });
+
+  function cambiar<K extends keyof Filtros>(k: K, v: Filtros[K]) {
+    setF((prev) => ({ ...prev, [k]: v }));
+  }
+
+  const resultados = useMemo(() => {
+    const lista = perfiles.filter(
+      (p) =>
+        p.edad >= 18 &&
+        (!f.departamento || p.departamento === f.departamento) &&
+        (!f.ciudad || p.ciudad === f.ciudad) &&
+        p.edad >= f.edadMin &&
+        p.edad <= f.edadMax &&
+        (!f.nacionalidad || p.nacionalidad === f.nacionalidad) &&
+        p.estatura >= f.estaturaMin &&
+        (!f.cabello || p.cabello === f.cabello) &&
+        (!f.verificadas || p.verificado) &&
+        (!f.premium || p.plan !== "gratuito") &&
+        (!f.conFotos || p.fotos > 0) &&
+        (!f.conVideos || p.videos > 0),
+    );
+    return ordenar(lista, f.orden);
+  }, [f]);
+
+  function limpiar() {
+    setF({
+      departamento: ciudadFija?.departamento ?? "",
+      ciudad: ciudadFija?.nombre ?? "",
+      edadMin: 18, edadMax: 60, nacionalidad: "", estaturaMin: 0, cabello: "",
+      verificadas: false, premium: false, conFotos: false, conVideos: false, orden: "destacados",
+    });
+    if (!ciudadFija) router.replace("/buscar");
+  }
+
+  const rapidos: Array<[keyof Filtros, string]> = [
+    ["verificadas", "Verificadas"],
+    ["premium", "Premium y VIP"],
+    ["conVideos", "Con videos"],
+    ["conFotos", "Con fotos"],
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl px-5 pt-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">
+            {ciudadFija ? ciudadFija.departamento : "Directorio"}
+          </p>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl">
+            {ciudadFija ? `Perfiles en ${ciudadFija.nombre}` : f.ciudad ? `Perfiles en ${f.ciudad}` : "Todos los perfiles"}
+          </h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <label htmlFor="orden" className="font-label text-sm whitespace-nowrap text-niebla">Ordenar por</label>
+          <select id="orden" className="campo w-auto py-2.5" value={f.orden} onChange={(e) => cambiar("orden", e.target.value as Orden)}>
+            {ordenes.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* Filtros rápidos */}
+      <div className="mt-6 flex flex-wrap gap-2">
+        {rapidos.map(([k, t]) => {
+          const activo = f[k] as boolean;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => cambiar(k, !activo as never)}
+              className={`min-h-10 rounded-full border px-4 font-label text-sm tracking-wide transition ${activo ? "border-champagne bg-champagne text-onix" : "border-grafito text-niebla hover:border-champagne/60 hover:text-marfil"}`}
+            >
+              {t}
+            </button>
+          );
+        })}
+        <button type="button" onClick={() => setPanel(!panel)} className="min-h-10 rounded-full border border-grafito px-4 font-label text-sm text-champagne lg:hidden" aria-expanded={panel}>
+          {panel ? "Ocultar filtros" : "Más filtros"}
+        </button>
+      </div>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
+        <aside className={`${panel ? "block" : "hidden"} h-fit space-y-5 rounded-2xl border border-grafito bg-carbon p-5 lg:sticky lg:top-24 lg:block`}>
+          <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Filtros avanzados</h2>
+          {!ciudadFija && (
+            <SelectorUbicacion
+              departamento={f.departamento}
+              ciudad={f.ciudad}
+              idPrefijo="filtro"
+              onCambio={(d, c) => setF((p) => ({ ...p, departamento: d, ciudad: c }))}
+            />
+          )}
+          <fieldset>
+            <legend className="etiqueta">Edad (solo mayores de 18)</legend>
+            <div className="grid grid-cols-2 gap-3">
+              <input aria-label="Edad mínima" type="number" min={18} max={f.edadMax} className="campo" value={f.edadMin} onChange={(e) => cambiar("edadMin", Math.max(18, Number(e.target.value) || 18))} />
+              <input aria-label="Edad máxima" type="number" min={f.edadMin} max={99} className="campo" value={f.edadMax} onChange={(e) => cambiar("edadMax", Number(e.target.value) || 60)} />
+            </div>
+          </fieldset>
+          <div>
+            <label htmlFor="nac" className="etiqueta">Nacionalidad</label>
+            <select id="nac" className="campo" value={f.nacionalidad} onChange={(e) => cambiar("nacionalidad", e.target.value)}>
+              <option value="">Todas</option>
+              {nacionalidades.map((n) => <option key={n}>{n}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="est" className="etiqueta">Estatura mínima: {f.estaturaMin ? `${f.estaturaMin} cm` : "cualquiera"}</label>
+            <input id="est" type="range" min={0} max={180} step={5} value={f.estaturaMin} onChange={(e) => cambiar("estaturaMin", Number(e.target.value))} className="w-full accent-champagne" />
+          </div>
+          <div>
+            <label htmlFor="cab" className="etiqueta">Color de cabello</label>
+            <select id="cab" className="campo" value={f.cabello} onChange={(e) => cambiar("cabello", e.target.value)}>
+              <option value="">Cualquiera</option>
+              {coloresCabello.map((n) => <option key={n}>{n}</option>)}
+            </select>
+          </div>
+          <button type="button" onClick={limpiar} className="boton-linea w-full">Limpiar filtros</button>
+        </aside>
+
+        <section aria-live="polite">
+          <p className="mb-4 text-sm text-niebla">
+            {resultados.length} {resultados.length === 1 ? "perfil encontrado" : "perfiles encontrados"}
+          </p>
+          {resultados.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-grafito p-12 text-center">
+              <p className="font-display text-2xl">Sin resultados con estos filtros</p>
+              <p className="mt-2 text-niebla">Prueba con otra ciudad o quita algunos filtros.</p>
+              <button type="button" onClick={limpiar} className="boton mt-6">Limpiar filtros</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+              {resultados.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

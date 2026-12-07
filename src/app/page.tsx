@@ -1,69 +1,145 @@
-import Image from "next/image";
+import Link from "next/link";
+import BuscadorRapido from "@/components/BuscadorRapido";
+import TarjetaPerfil from "@/components/TarjetaPerfil";
+import FotoMarcador from "@/components/FotoMarcador";
+import { perfiles, ordenar } from "@/data/perfiles";
+import { ciudadesPrincipales } from "@/data/colombia";
+import { slugify } from "@/lib/slug";
 
-export default function Home() {
+function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: { href: string; texto: string }; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <section className="mx-auto max-w-7xl px-5 pt-20">
+      <div className="mb-8 flex items-end justify-between gap-4 border-b border-grafito pb-4">
+        <h2 className="font-display text-3xl text-balance sm:text-4xl">{titulo}</h2>
+        {enlace && (
+          <Link href={enlace.href} className="shrink-0 font-label text-sm tracking-widest text-champagne uppercase hover:text-champagne-claro">
+            {enlace.texto} →
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default function Inicio() {
+  const vip = perfiles.filter((p) => p.plan === "vip");
+  const destacados = ordenar(perfiles, "destacados").filter((p) => p.plan !== "vip").slice(0, 4);
+  const recientes = ordenar(perfiles, "recientes").slice(0, 4);
+  const verificadas = perfiles.filter((p) => p.verificado).slice(4, 8);
+
+  return (
+    <>
+      {/* Portada */}
+      <section className="relative overflow-hidden border-b border-grafito">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_20%,rgba(203,182,138,.14),transparent_60%),radial-gradient(50%_60%_at_10%_90%,rgba(140,115,71,.12),transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-7xl gap-12 px-5 pt-14 pb-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-20 lg:pb-24">
+          <div className="aparecer">
+            <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Directorio independiente · Colombia</p>
+            <h1 className="mt-5 font-display text-5xl leading-[1.04] text-balance sm:text-6xl lg:text-7xl">
+              Perfiles <em className="text-champagne-claro">verificados</em>, presentados con elegancia.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-niebla">
+              Explora perfiles de personas adultas independientes en los 32 departamentos y Bogotá. Cada perfil publicado pasó
+              verificación de edad e identidad.
+            </p>
+            <div className="mt-9">
+              <BuscadorRapido />
+            </div>
+          </div>
+          <div className="relative hidden h-[560px] lg:block" aria-hidden="true">
+            {vip.slice(0, 3).map((p, i) => (
+              <div
+                key={p.slug}
+                className="absolute w-[52%] overflow-hidden rounded-2xl border border-grafito shadow-2xl shadow-black/60"
+                style={{ left: `${[24, 0, 48][i]}%`, top: `${[0, 22, 30][i]}%`, zIndex: [3, 2, 1][i] }}
+              >
+                <FotoMarcador tono={p.tono} nombre={p.nombre} className="aspect-[3/4]" />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-onix to-transparent p-4 pt-10">
+                  <p className="font-display text-xl">{p.nombre}</p>
+                  <p className="text-xs text-niebla">{p.ciudad}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="relative border-t border-grafito/70 bg-carbon/60">
+          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-5 text-center sm:grid-cols-4">
+            {[
+              ["33", "departamentos y distrito"],
+              ["100 %", "perfiles verificados 18+"],
+              ["0", "datos privados publicados"],
+              ["24 h", "revisión de reportes"],
+            ].map(([n, t]) => (
+              <div key={t}>
+                <dt className="font-display text-2xl text-champagne">{n}</dt>
+                <dd className="mt-1 font-label text-xs tracking-widest text-niebla uppercase">{t}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <Seccion titulo="Modelos VIP" enlace={{ href: "/buscar?orden=premium", texto: "Ver todas" }}>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-5">
+          {vip.map((p) => <TarjetaPerfil key={p.slug} perfil={p} grande />)}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Destacadas premium" enlace={{ href: "/buscar?orden=premium", texto: "Premium" }}>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {destacados.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Perfiles recientes" enlace={{ href: "/buscar?orden=recientes", texto: "Más recientes" }}>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {recientes.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Verificadas" enlace={{ href: "/buscar?verificadas=1&orden=verificados", texto: "Todas las verificadas" }}>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {verificadas.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
+        </div>
+      </Seccion>
+
+      <section id="ciudades" className="mx-auto max-w-7xl px-5 pt-20">
+        <div className="mb-8 border-b border-grafito pb-4">
+          <h2 className="font-display text-3xl sm:text-4xl">Ciudades</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {ciudadesPrincipales.map((c) => {
+            const n = perfiles.filter((p) => p.ciudad === c).length;
+            return (
+              <Link
+                key={c}
+                href={`/colombia/${slugify(c)}`}
+                className="group flex flex-col gap-1 rounded-xl border border-grafito bg-carbon px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 transition hover:border-champagne/60"
+              >
+                <span className="font-display text-xl group-hover:text-champagne-claro">{c}</span>
+                <span className="font-label text-xs tracking-wider text-niebla">{n} {n === 1 ? "perfil" : "perfiles"}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pt-20">
+        <div className="grid gap-8 overflow-hidden rounded-2xl border border-champagne/30 bg-gradient-to-br from-carbon to-onix p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <h2 className="font-display text-4xl leading-tight text-balance">¿Eres mayor de edad y quieres publicar tu perfil?</h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-niebla">
+              Regístrate gratis, verifica tu identidad y decide qué mostrar. Tus datos personales y documentos nunca se publican.
+              Puedes pausar o eliminar tu perfil cuando quieras.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+            <Link href="/registro" className="boton">Crear perfil gratis</Link>
+            <Link href="/planes" className="boton-linea">Ver planes en COP</Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

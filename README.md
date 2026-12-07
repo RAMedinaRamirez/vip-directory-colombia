@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIP Directory Colombia · Prototipo frontend
 
-## Getting Started
+Prototipo navegable del directorio publicitario independiente (solo Colombia, español, COP).
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4. Datos de ejemplo, sin backend.
 
-First, run the development server:
+## Cómo verlo en tu computador
+
+Requiere Node.js 20 o superior.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Qué incluye
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Ruta | Contenido |
+| --- | --- |
+| `/` | Portada: aviso de mayoría de edad, buscador departamento → ciudad, VIP, premium, recientes, verificadas, ciudades |
+| `/buscar` | Directorio con filtros (departamento, ciudad, edad 18+, nacionalidad, estatura, cabello, verificadas, premium, fotos, videos) y orden |
+| `/colombia/[ciudad]` | Página por ciudad (141 municipios de los 32 departamentos + Bogotá) |
+| `/modelos/[slug]` | Perfil público: galería, videos, datos, contacto autorizado, verificación, reportar / eliminar |
+| `/registro` | Registro en 5 pasos: datos privados, verificación (simulada), perfil público, cargador multimedia, consentimientos con evidencia |
+| `/planes` | Gratuito, Premium y VIP en COP con duración y descuentos; pago simulado (tarjeta, PSE, Nequi, Daviplata) |
+| `/ingresar` | Inicio de sesión y panel de modelo de ejemplo (estadísticas, pausar, eliminar datos) |
+| `/ayuda`, `/terminos`, `/privacidad` | Ayuda, reportes y textos legales pendientes |
 
-## Learn More
+## Simulado (sin proveedor todavía)
 
-To learn more about Next.js, take a look at the following resources:
+- Verificación de identidad y edad: `src/app/registro/Registro.tsx` → `verificar()`
+- Subida de archivos (S3 multiparte reanudable): `src/app/registro/CargadorMultimedia.tsx`
+- Pagos en COP: `src/app/planes/Planes.tsx`
+- Reportes a moderación: `src/app/modelos/[slug]/Reportar.tsx`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Datos
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/data/colombia.ts`: departamentos y municipios principales (en producción: DIVIPOLA del DANE en PostgreSQL).
+- `src/data/perfiles.ts`: 16 perfiles inventados. Fotos de marcador, sin imágenes reales.
+- Marca: `public/marca/` (logos, favicon). Paleta y tipografías en `src/app/globals.css`.

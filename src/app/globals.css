@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* VIP Directory Colombia — tokens de marca */
+@theme {
+  --color-onix: #0b0b0c;
+  --color-carbon: #161618;
+  --color-grafito: #2a2a2e;
+  --color-niebla: #a9a9ae;
+  --color-champagne: #cbb68a;
+  --color-champagne-claro: #e9dcc2;
+  --color-oro: #8c7347;
+  --color-marfil: #f5f2ec;
+
+  --font-display: var(--font-bodoni), "Bodoni Moda", Georgia, serif;
+  --font-label: var(--font-jost), "Jost", system-ui, sans-serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-onix);
+  color: var(--color-marfil);
+  scroll-padding-top: 88px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-champagne);
+  color: var(--color-onix);
+}
+
+.campo {
+  @apply w-full rounded-md border border-grafito bg-carbon px-3.5 py-3 text-base text-marfil placeholder:text-niebla/60 outline-none transition focus:border-champagne focus:ring-1 focus:ring-champagne;
+}
+
+.etiqueta {
+  @apply mb-1.5 block font-label text-sm tracking-wide text-champagne-claro;
+}
+
+.boton {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-champagne px-6 font-label text-sm font-medium tracking-wider text-onix uppercase transition hover:bg-champagne-claro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.boton-linea {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-champagne/50 px-6 font-label text-sm tracking-wider text-champagne uppercase transition hover:border-champagne hover:bg-champagne/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne;
+}
+
+.aparecer {
+  animation: aparecer 0.6s ease both;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aparecer { animation: none; }
+  * { transition: none !important; }
 }
