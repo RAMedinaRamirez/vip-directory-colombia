@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 
 /**
  * Configuración del servidor. Sin variables de Supabase la app funciona en
@@ -30,7 +31,7 @@ export function exigirConfiguracion() {
     if (!config.supabaseServiceKey) faltan.push("SUPABASE_SERVICE_ROLE_KEY");
   }
   if (enProduccion || !modoLocal) {
-    if (Buffer.from(config.claveCifrado, "base64").length !== 32) faltan.push("DATA_ENCRYPTION_KEY (32 bytes en base64)");
+    if (config.claveCifrado.length < 32) faltan.push("DATA_ENCRYPTION_KEY (mínimo 32 caracteres)");
     if (config.claveSesion.length < 32) faltan.push("SESSION_SECRET (mínimo 32 caracteres)");
     if (config.claveAdmin.length < 12) faltan.push("ADMIN_PASSWORD (mínimo 12 caracteres)");
   }
@@ -40,7 +41,8 @@ export function exigirConfiguracion() {
 /** Claves de desarrollo, solo en modo local. */
 export function claveCifrado(): Buffer {
   exigirConfiguracion();
-  if (config.claveCifrado) return Buffer.from(config.claveCifrado, "base64");
+  // Cualquier frase larga sirve: se deriva una clave de 32 bytes con SHA-256.
+  if (config.claveCifrado) return createHash("sha256").update(`vip-directory:${config.claveCifrado}`).digest();
   return Buffer.alloc(32, 7);
 }
 export function claveSesion(): string {

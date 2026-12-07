@@ -12,8 +12,8 @@
 | --- | --- |
 | `SUPABASE_URL` | Project URL de Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key de Supabase |
-| `DATA_ENCRYPTION_KEY` | 32 bytes aleatorios en base64 (`openssl rand -base64 32`). **Guárdala: si se pierde, los documentos ya cifrados no se pueden abrir.** |
-| `SESSION_SECRET` | Texto aleatorio de 32+ caracteres (`openssl rand -base64 48`) |
+| `DATA_ENCRYPTION_KEY` | Frase secreta larga e inventada (mínimo 32 caracteres). **Guárdala: si se pierde, los documentos ya cifrados no se pueden abrir.** |
+| `SESSION_SECRET` | Otra frase secreta distinta, de 32+ caracteres |
 | `ADMIN_PASSWORD` | Contraseña del panel `/admin` (mínimo 12 caracteres) |
 | `NEXT_PUBLIC_CORREO_CONTACTO` | Correo para privacidad y soporte (también en `wrangler.jsonc`) |
 | `NEXT_PUBLIC_RESPONSABLE` | Nombre o razón social del responsable de los datos |
