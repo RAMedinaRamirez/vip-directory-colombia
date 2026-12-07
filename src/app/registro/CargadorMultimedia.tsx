@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
 
-/** Límites configurables (en producción vienen del panel administrativo). */
-export const LIMITES = { fotos: 20, videos: 5, mbFoto: 10, mbVideo: 100 };
-const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
-const TIPOS_VIDEO = ["video/mp4", "video/quicktime"];
+export { LIMITES };
 
 export interface Archivo {
   id: string;
@@ -15,6 +13,8 @@ export interface Archivo {
   tamano: number;
   progreso: number;
   pausado: boolean;
+  /** Archivo original; se sube al enviar el registro. */
+  file?: File;
 }
 
 export default function CargadorMultimedia({ archivos, setArchivos }: { archivos: Archivo[]; setArchivos: React.Dispatch<React.SetStateAction<Archivo[]>> }) {
@@ -22,17 +22,6 @@ export default function CargadorMultimedia({ archivos, setArchivos }: { archivos
   const [avisos, setAvisos] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
 
-  // Carga simulada por partes (en producción: subida multiparte reanudable a S3 con URLs prefirmadas).
-  useEffect(() => {
-    const t = setInterval(() => {
-      setArchivos((lista) =>
-        lista.some((a) => a.progreso < 100 && !a.pausado)
-          ? lista.map((a) => (a.progreso < 100 && !a.pausado ? { ...a, progreso: Math.min(100, a.progreso + (a.tipo === "foto" ? 18 : 7)) } : a))
-          : lista,
-      );
-    }, 250);
-    return () => clearInterval(t);
-  }, [setArchivos]);
 
   function agregar(files: FileList | null) {
     if (!files) return;
@@ -49,7 +38,7 @@ export default function CargadorMultimedia({ archivos, setArchivos }: { archivos
       if (esFoto && fotos >= LIMITES.fotos) { errores.push(`Máximo ${LIMITES.fotos} fotografías.`); continue; }
       if (esVideo && videos >= LIMITES.videos) { errores.push(`Máximo ${LIMITES.videos} videos.`); continue; }
       if (esFoto) fotos++; else videos++;
-      nuevos.push({ id: crypto.randomUUID(), nombre: f.name, tipo: esFoto ? "foto" : "video", url: URL.createObjectURL(f), tamano: f.size, progreso: 0, pausado: false });
+      nuevos.push({ id: crypto.randomUUID(), nombre: f.name, tipo: esFoto ? "foto" : "video", url: URL.createObjectURL(f), tamano: f.size, progreso: 100, pausado: false, file: f });
     }
     setAvisos(errores);
     setArchivos((l) => [...l, ...nuevos]);
@@ -146,7 +135,7 @@ export default function CargadorMultimedia({ archivos, setArchivos }: { archivos
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-niebla">Simulado: los archivos se quedan en tu navegador y no se suben a ningún servidor.</p>
+      <p className="mt-4 text-xs text-niebla">Los archivos se suben cifrados en reposo y en privado al enviar el registro. La primera foto será la principal.</p>
     </div>
   );
 }

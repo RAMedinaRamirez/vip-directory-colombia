@@ -1,31 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { calcularEdad, consentimientos } from "@/data/consentimientos";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import CargadorMultimedia, { type Archivo } from "./CargadorMultimedia";
+import { enviarRegistro, type Envio } from "./subida";
 
 const pasos = ["Datos personales", "Verificación", "Perfil público", "Fotos y videos", "Consentimientos"];
 
-const consentimientos = [
-  { id: "mayoria", texto: "Declaro bajo gravedad de juramento que soy mayor de 18 años.", doc: "Declaración de mayoría de edad", version: "v1.0" },
-  { id: "datos", texto: "Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012 y la Política de privacidad.", doc: "Política de tratamiento de datos", version: "v1.0" },
-  { id: "fotos", texto: "Autorizo la publicación de las fotografías que apruebe en mi perfil.", doc: "Autorización de publicación de fotografías", version: "v1.0" },
-  { id: "videos", texto: "Autorizo la publicación de los videos que apruebe en mi perfil.", doc: "Autorización de publicación de videos", version: "v1.0" },
-  { id: "terminos", texto: "Acepto los Términos y condiciones del directorio.", doc: "Términos y condiciones", version: "v1.0" },
-  { id: "voluntaria", texto: "Declaro que participo de forma libre y voluntaria, sin presión de terceros, y que puedo retirar mi perfil cuando quiera.", doc: "Declaración de participación voluntaria", version: "v1.0" },
-];
-
-type EstadoVerif = "pendiente" | "procesando" | "aprobada" | "rechazada";
-
-function calcularEdad(fecha: string): number | null {
-  if (!fecha) return null;
-  const [a, m, d] = fecha.split("-").map(Number);
-  const hoy = new Date();
-  let edad = hoy.getFullYear() - a;
-  if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) edad--;
-  return edad;
-}
 
 function Campo({ id, etiqueta, children, ayuda }: { id: string; etiqueta: string; children: React.ReactNode; ayuda?: string }) {
   return (
@@ -46,10 +29,12 @@ export default function Registro() {
     nombres: "", apellidos: "", nacimiento: "", telefono: "", whatsapp: "", correo: "",
     pais: "Colombia", departamento: "", ciudad: "", tipoDoc: "CC", numeroDoc: "",
   });
-  const [docFrente, setDocFrente] = useState<string>("");
-  const [docReverso, setDocReverso] = useState<string>("");
-  const [selfie, setSelfie] = useState<string>("");
-  const [verif, setVerif] = useState<EstadoVerif>("pendiente");
+  const [docFrente, setDocFrente] = useState<File | null>(null);
+  const [docReverso, setDocReverso] = useState<File | null>(null);
+  const [selfie, setSelfie] = useState<File | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [progreso, setProgreso] = useState<Record<string, number>>({});
+  const envio = useRef<Envio>({ hechos: new Set() });
 
   const [publico, setPublico] = useState({
     artistico: "", edadPublica: "", ciudad: "", nacionalidad: "Colombiana", estatura: "", peso: "",
@@ -76,8 +61,7 @@ export default function Registro() {
       if (!/^\S+@\S+\.\S+$/.test(personal.correo)) return "Revisa el correo electrónico.";
     }
     if (paso === 1) {
-      if (!docFrente || !docReverso || !selfie) return "Sube las dos caras del documento y la verificación facial.";
-      if (verif !== "aprobada") return "Inicia la verificación y espera el resultado.";
+      if (!docFrente || !docReverso || !selfie) return "Sube las dos caras del documento y la foto de tu rostro sosteniendo el documento.";
     }
     if (paso === 2) {
       if (!publico.artistico || !publico.edadPublica || !publico.descripcion) return "Completa nombre artístico, edad pública y descripción.";
@@ -86,7 +70,7 @@ export default function Registro() {
     }
     if (paso === 3) {
       if (!archivos.some((a) => a.tipo === "foto" && a.progreso === 100)) return "Sube al menos una fotografía.";
-      if (archivos.some((a) => a.progreso < 100)) return "Espera a que terminen las cargas.";
+
     }
     if (paso === 4) {
       if (consentimientos.some((c) => !aceptados[c.id])) return "Debes aceptar cada autorización por separado.";
@@ -94,28 +78,46 @@ export default function Registro() {
     return "";
   }
 
+  async function enviar() {
+    setEnviando(true);
+    setError("");
+    try {
+      await enviarRegistro({
+        envio: envio.current,
+        datos: { personal, publico, aceptados },
+        documentos: [
+          { clase: "documento_frente", file: docFrente! },
+          { clase: "documento_reverso", file: docReverso! },
+          { clase: "selfie", file: selfie! },
+        ],
+        archivos,
+        alAvanzar: (k, p) => setProgreso((s) => ({ ...s, [k]: p })),
+      });
+      setEnviado(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo enviar. Revisa tu conexión e intenta de nuevo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   function siguiente() {
     const e = validar();
     setError(e);
     if (e) return;
     if (paso === 4) {
-      setEnviado(true);
-    } else {
-      setPaso(paso + 1);
+      void enviar();
+      return;
     }
+    setPaso(paso + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function verificar() {
-    // En producción: sesión con el proveedor KYC (documento + prueba de vida). Webhook actualiza el estado.
-    setVerif("procesando");
-    setTimeout(() => setVerif(edad !== null && edad >= 18 ? "aprobada" : "rechazada"), 2200);
-  }
-
-  function leerArchivo(set: (v: string) => void) {
+  function leerArchivo(set: (v: File | null) => void) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
       const f = e.target.files?.[0];
-      if (f) { set(f.name); setVerif("pendiente"); }
+      if (f) set(f);
     };
   }
 
@@ -126,8 +128,8 @@ export default function Registro() {
         <img src="/marca/simbolo-gema.svg" alt="" className="mx-auto h-16 w-16" />
         <h1 className="mt-6 font-display text-5xl">Perfil en revisión</h1>
         <p className="mt-5 text-lg leading-relaxed text-niebla">
-          Gracias, {publico.artistico}. Tu identidad fue verificada y tus archivos están privados mientras moderación revisa que cumplan las
-          políticas. Te avisaremos por correo cuando tu perfil esté publicado.
+          Gracias, {publico.artistico}. Recibimos tu registro. Tus documentos y archivos están guardados en privado mientras nuestro equipo
+          comprueba tu identidad, tu mayoría de edad y que el contenido cumpla las políticas. Nada se publica antes de esa revisión.
         </p>
         <div className="mt-8 rounded-2xl border border-grafito bg-carbon p-6 text-left">
           <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Evidencia de consentimientos registrada</h2>
@@ -140,10 +142,9 @@ export default function Registro() {
             ))}
           </ul>
         </div>
-        <p className="mt-4 text-xs text-niebla">Prototipo: no se envió ni guardó ningún dato.</p>
+        <p className="mt-4 text-sm text-niebla">Si quieres cambiar algo o retirar tu registro, escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.</p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/ingresar" className="boton">Ir a mi panel</Link>
-          <Link href="/" className="boton-linea">Volver al inicio</Link>
+          <Link href="/" className="boton">Volver al inicio</Link>
         </div>
       </div>
     );
@@ -204,39 +205,32 @@ export default function Registro() {
         {paso === 1 && (
           <div className="space-y-6">
             <p className="leading-relaxed text-niebla">
-              Un proveedor especializado compara tu documento con una verificación facial para confirmar tu identidad y que eres mayor de edad.
-              Los documentos se guardan cifrados y nunca se muestran en el perfil.
+              Para proteger a todas las personas del directorio, comprobamos tu identidad y que eres mayor de edad antes de publicar. Toma una
+              foto de las dos caras de tu documento y una foto de tu rostro sosteniendo el documento. Se guardan cifradas, solo las ve el equipo
+              de revisión y nunca aparecen en tu perfil.
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               {[
                 { id: "frente", t: "Documento · frente", v: docFrente, set: setDocFrente, cap: "environment" },
                 { id: "reverso", t: "Documento · reverso", v: docReverso, set: setDocReverso, cap: "environment" },
-                { id: "selfie", t: "Verificación facial", v: selfie, set: setSelfie, cap: "user" },
+                { id: "selfie", t: "Tu rostro con el documento", v: selfie, set: setSelfie, cap: "user" },
               ].map((x) => (
                 <label key={x.id} htmlFor={x.id} className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-center transition ${x.v ? "border-champagne bg-champagne/5" : "border-grafito hover:border-champagne/60"}`}>
                   <span className="font-label text-sm text-champagne-claro">{x.t}</span>
-                  <span className="text-xs break-all text-niebla">{x.v || "Toca para tomar o subir foto"}</span>
-                  <input id={x.id} type="file" accept="image/*" capture={x.cap as "user" | "environment"} className="sr-only" onChange={leerArchivo(x.set)} />
+                  <span className="text-xs break-all text-niebla">{x.v ? `✓ ${x.v.name}` : "Toca para tomar o subir foto"}</span>
+                  <input id={x.id} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture={x.cap as "user" | "environment"} className="sr-only" onChange={leerArchivo(x.set)} />
                 </label>
               ))}
             </div>
-            <div className="flex flex-col gap-4 rounded-xl border border-grafito bg-onix p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-label text-xs tracking-widest text-niebla uppercase">Estado de verificación</p>
-                <p className={`mt-1 font-display text-2xl ${verif === "aprobada" ? "text-champagne" : verif === "rechazada" ? "text-red-300" : ""}`}>
-                  {{ pendiente: "Pendiente", procesando: "Verificando…", aprobada: "Identidad y mayoría de edad verificadas", rechazada: "No fue posible verificar" }[verif]}
-                </p>
-                <ul className="mt-2 space-y-0.5 text-xs text-niebla">
-                  <li>{verif === "aprobada" ? "✓" : "○"} Documento válido</li>
-                  <li>{verif === "aprobada" ? "✓" : "○"} Coincidencia facial y prueba de vida</li>
-                  <li>{verif === "aprobada" ? "✓" : "○"} Mayor de 18 años</li>
-                </ul>
-              </div>
-              <button type="button" className="boton shrink-0" disabled={!docFrente || !docReverso || !selfie || verif === "procesando" || verif === "aprobada"} onClick={verificar}>
-                {verif === "aprobada" ? "Verificada" : "Iniciar verificación"}
-              </button>
+            <div className="rounded-xl border border-grafito bg-onix p-5">
+              <p className="font-label text-xs tracking-widest text-niebla uppercase">Cómo revisamos</p>
+              <ul className="mt-2 space-y-1 text-sm text-niebla">
+                <li>○ El documento es legible y vigente</li>
+                <li>○ Tu rostro coincide con la foto del documento</li>
+                <li>○ La fecha de nacimiento confirma que tienes 18 años o más</li>
+              </ul>
+              <p className="mt-3 text-xs text-niebla">Si algo no se ve bien, te pediremos otra foto. Sin esta revisión tu perfil no se publica.</p>
             </div>
-            <p className="text-xs text-niebla">Simulado: aún no hay proveedor de verificación conectado.</p>
           </div>
         )}
 
@@ -307,14 +301,25 @@ export default function Registro() {
           </div>
         )}
 
+        {enviando && (
+          <div className="mt-6 rounded-xl border border-grafito bg-onix p-4 text-sm" aria-live="polite">
+            <p className="font-label text-xs tracking-widest text-champagne uppercase">Enviando de forma segura…</p>
+            <ul className="mt-2 space-y-1 text-niebla">
+              {[["documento_frente", "Documento · frente"], ["documento_reverso", "Documento · reverso"], ["selfie", "Rostro con documento"], ...archivos.map((a) => [a.id, a.nombre])].map(([k, t]) => (
+                <li key={k} className="flex justify-between gap-3"><span className="truncate">{t}</span><span className="tabular-nums">{progreso[k] ?? 0} %</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {error && <p role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
 
         <div className="mt-8 flex flex-col-reverse gap-3 border-t border-grafito pt-6 sm:flex-row sm:justify-between">
-          <button type="button" className="boton-linea" disabled={paso === 0} onClick={() => { setError(""); setPaso(paso - 1); }}>
+          <button type="button" className="boton-linea" disabled={paso === 0 || enviando} onClick={() => { setError(""); setPaso(paso - 1); }}>
             Atrás
           </button>
-          <button type="button" className="boton" onClick={siguiente}>
-            {paso === 4 ? "Enviar a revisión" : "Continuar"}
+          <button type="button" className="boton" disabled={enviando} onClick={siguiente}>
+            {paso === 4 ? (enviando ? "Enviando…" : "Enviar a revisión") : "Continuar"}
           </button>
         </div>
       </div>

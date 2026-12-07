@@ -1,7 +1,9 @@
-# VIP Directory Colombia · Prototipo frontend
+# VIP Directory Colombia · Versión de prueba
 
-Prototipo navegable del directorio publicitario independiente (solo Colombia, español, COP).
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4. Datos de ejemplo, sin backend.
+Directorio publicitario independiente (solo Colombia, español, COP).
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, con registro real sobre Supabase, desplegado en Cloudflare Workers (OpenNext), (PostgreSQL + Storage privado) y panel `/admin` con aprobación manual.
+
+**Cómo publicarlo:** ver [DESPLIEGUE.md](DESPLIEGUE.md).
 
 ## Cómo verlo en tu computador
 

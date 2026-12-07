@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components desactivado: aún no es compatible del todo con Cloudflare (OpenNext).
   turbopack: {
     rules: {
       "*.css": {

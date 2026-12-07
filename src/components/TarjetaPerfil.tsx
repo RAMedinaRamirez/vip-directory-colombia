@@ -10,7 +10,7 @@ export default function TarjetaPerfil({ perfil, grande = false }: { perfil: Perf
       className="group block overflow-hidden rounded-xl border border-grafito/80 bg-carbon transition hover:-translate-y-0.5 hover:border-champagne/60 focus-visible:outline-2 focus-visible:outline-champagne"
     >
       <div className="relative">
-        <FotoMarcador tono={perfil.tono} nombre={perfil.nombre} className={grande ? "aspect-[4/5]" : "aspect-[3/4]"} />
+        <FotoMarcador src={perfil.foto} tono={perfil.tono} nombre={perfil.nombre} className={grande ? "aspect-[4/5]" : "aspect-[3/4]"} />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <InsigniaPlan plan={perfil.plan} />
           <InsigniaVerificado verificado={perfil.verificado} />
