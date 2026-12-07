@@ -1,10 +1,9 @@
 /**
- * Datos del responsable del tratamiento. Cambiar antes de abrir al público
- * (o definir las variables NEXT_PUBLIC_* en Vercel).
+ * Datos del responsable del tratamiento (se pueden cambiar con variables NEXT_PUBLIC_* al compilar).
  */
 export const empresa = {
-  nombre: process.env.NEXT_PUBLIC_RESPONSABLE ?? "VIP Directory Colombia",
-  nit: process.env.NEXT_PUBLIC_NIT ?? "",
-  correo: process.env.NEXT_PUBLIC_CORREO_CONTACTO ?? "privacidad@vipdirectorycolombia.com",
+  nombre: process.env.NEXT_PUBLIC_RESPONSABLE ?? "Rafael Medina (VIP Directory Colombia)",
+  nit: process.env.NEXT_PUBLIC_NIT ?? "80024929",
+  correo: process.env.NEXT_PUBLIC_CORREO_CONTACTO ?? "divinasvip1@gmail.com",
   ciudad: process.env.NEXT_PUBLIC_CIUDAD_RESPONSABLE ?? "Colombia",
 };

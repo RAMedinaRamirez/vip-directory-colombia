@@ -6,10 +6,5 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "upload_source_maps": true,
-  "observability": { "enabled": true },
-  // Variables públicas (no secretas). Las secretas van con `wrangler secret put` o en el panel de Cloudflare.
-  "vars": {
-    "NEXT_PUBLIC_RESPONSABLE": "VIP Directory Colombia",
-    "NEXT_PUBLIC_CORREO_CONTACTO": "privacidad@vipdirectorycolombia.com"
-  }
+  "observability": { "enabled": true }
 }
