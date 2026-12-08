@@ -15,7 +15,7 @@ export default function Pagina() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-12">
       <h1 className="font-display text-5xl">Política de tratamiento de datos personales</h1>
-      <p className="mt-4 text-sm text-niebla">Versión v1.1 · Vigente desde diciembre de 2026 · Versión de prueba del servicio</p>
+      <p className="mt-4 text-sm text-niebla">Versión v1.1 · Vigente desde diciembre de 2026</p>
 
       <S t="1. Responsable">
         <p>
@@ -57,9 +57,7 @@ export default function Pagina() {
       <S t="7. Cuánto tiempo los guardamos">
         <p>Mientras el perfil exista. Si pides la eliminación o tu registro es rechazado, borramos datos, documentos y archivos, salvo la información mínima que la ley nos obligue a conservar.</p>
       </S>
-      <p className="mt-10 rounded-xl border border-champagne/30 bg-champagne/5 p-4 text-sm text-niebla">
-        Borrador para la versión de prueba. Debe revisarlo un abogado en Colombia antes del lanzamiento definitivo.
-      </p>
+      {/* Pendiente: revisión de un abogado en Colombia. */}
     </div>
   );
 }

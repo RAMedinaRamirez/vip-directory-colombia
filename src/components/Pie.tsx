@@ -44,7 +44,7 @@ export default function Pie() {
         </div>
       </div>
       <div className="border-t border-grafito px-5 py-5 text-center text-xs text-niebla/70">
-        © 2026 VIP Directory Colombia · Contenido exclusivo para mayores de 18 años · Versión de prueba
+        © 2026 VIP Directory Colombia · Contenido exclusivo para mayores de 18 años
       </div>
     </footer>
   );

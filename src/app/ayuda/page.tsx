@@ -4,9 +4,9 @@ export const metadata = { title: "Ayuda y soporte" };
 
 const preguntas = [
   ["¿Qué es VIP Directory Colombia?", "Un directorio publicitario independiente donde personas adultas verificadas publican su perfil. No somos agencia: no contratamos personas, no gestionamos citas y no intermediamos pagos por servicios personales."],
-  ["¿Cómo verifican la edad y la identidad?", "Durante la versión de prueba, nuestro equipo revisa a mano las dos caras de tu documento y una foto de tu rostro sosteniéndolo, y comprueba que tengas 18 años o más. Ningún perfil se publica sin esa revisión. Más adelante usaremos un proveedor especializado de verificación."],
+  ["¿Cómo verifican la edad y la identidad?", "Nuestro equipo revisa a mano las dos caras de tu documento y una foto de tu rostro sosteniéndolo, y comprueba que tengas 18 años o más. Ningún perfil se publica sin esa revisión. Más adelante usaremos un proveedor especializado de verificación."],
   ["¿Mis datos personales son públicos?", "No. Nombre legal, documento, dirección y datos de contacto privados nunca aparecen en el perfil. Solo se muestra lo que tú autorizas."],
-  ["¿Cuánto cuesta publicar?", "Durante la versión de prueba publicar es gratis. Los planes Premium y VIP, con más visibilidad y pago en pesos colombianos, se activarán más adelante."],
+  ["¿Cuánto cuesta publicar?", "Por ahora publicar es gratis. Los planes Premium y VIP, con más visibilidad y pago en pesos colombianos, se activarán más adelante."],
 ];
 
 export default function Ayuda() {
