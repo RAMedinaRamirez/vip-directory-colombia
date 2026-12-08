@@ -63,6 +63,35 @@ export interface Registro {
   motivo: string | null;
   ip: string | null;
   user_agent: string | null;
+  /** Cuenta de la modelo dueña del registro. */
+  cuenta_id?: string | null;
+  /** Cambios del perfil público que esperan revisión del administrador. */
+  perfil_pendiente?: DatosPublicos | null;
+  cambios_en?: string | null;
+}
+
+export interface Cuenta {
+  id: string;
+  creado: string;
+  correo: string;
+  clave_hash: string;
+  correo_verificado: boolean;
+  /** Huella del último teléfono verificado por SMS. */
+  telefono_huella: string | null;
+  ultimo_ingreso: string | null;
+}
+
+export interface Codigo {
+  id: string;
+  creado: string;
+  cuenta_id: string;
+  canal: "correo" | "sms";
+  /** Teléfono o correo de destino, cifrado. */
+  destino_cifrado: string;
+  codigo_hash: string;
+  expira: string;
+  intentos: number;
+  usado: boolean;
 }
 
 export type ClaseArchivo = "documento_frente" | "documento_reverso" | "selfie" | "foto" | "video";
@@ -118,6 +147,8 @@ interface Tablas {
   consentimientos: Consentimiento;
   reportes: Reporte;
   bitacora: Bitacora;
+  cuentas: Cuenta;
+  codigos: Codigo;
 }
 type NombreTabla = keyof Tablas;
 
@@ -202,9 +233,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return JSON.parse(await readFile(archivoDb, "utf8"));
+    return { cuentas: [], codigos: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

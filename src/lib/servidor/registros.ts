@@ -3,10 +3,13 @@ import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from 
 import { departamentos } from "@/data/colombia";
 import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { slugify } from "@/lib/slug";
-import { ahora, db, nuevoId, registrarBitacora, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
-import { cifrar, cifrarTexto, firmaValida, firmar, huella } from "./cifrado";
+import { ahora, db, nuevoId, registrarBitacora, type Cuenta, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
+import { cifrar, cifrarTexto, descifrarTexto, firmaValida, firmar, huella } from "./cifrado";
+import { exigirCuenta, huellaTelefono, normalizarTelefono } from "./cuentas";
+import { smsExigido } from "./mensajes";
 
-export class ErrorUsuario extends Error {}
+import { ErrorUsuario } from "./errores";
+export { ErrorUsuario };
 
 const txt = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v: unknown) => {
@@ -24,49 +27,13 @@ function limitar(ip: string) {
   porIp.set(ip, lista);
 }
 
-/** Crea un borrador vacío para poder subir las fotos antes de completar los datos. */
-export async function iniciarBorrador(ip: string, agente: string) {
-  limitar(ip);
-  const id = nuevoId();
-  const vacioPrivado: DatosPrivados = { nombres: "", apellidos: "", nacimiento: "", telefono: "", whatsapp: "", correo: "", pais: "", departamento: "", ciudad: "", tipoDoc: "", numeroDoc: "" };
-  const vacioPublico: DatosPublicos = {
-    artistico: "(sin completar)", edadPublica: 0, ciudad: "", departamento: "", nacionalidad: "", estatura: null, peso: null,
-    cabello: "", ojos: "", caracteristicas: "", descripcion: "", contacto: {}, datosContacto: {},
-  };
-  await db().insertar("registros", [{
-    id, creado: ahora(), estado: "borrador", slug: `borrador-${id}`, perfil: vacioPublico,
-    privado_cifrado: cifrarTexto(JSON.stringify(vacioPrivado)), huella_documento: `borrador-${id}`, huella_correo: `borrador-${id}`,
-    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente,
-  }]);
-  await registrarBitacora(id, "borrador_iniciado", `IP ${ip}`);
-  return { id, token: firmar(`registro:${id}`) };
-}
+const limpiarTelegram = (v: unknown) => txt(v, 40).replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
 
-export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string, agente: string) {
-  const existente = cuerpo.id ? await borrador(cuerpo.id, cuerpo.token) : null;
-  if (!existente) limitar(ip);
-  const p = (cuerpo.personal ?? {}) as Record<string, unknown>;
-  const u = (cuerpo.publico ?? {}) as Record<string, unknown>;
-  const acept = (cuerpo.aceptados ?? {}) as Record<string, unknown>;
+type Contactos = Pick<DatosPrivados, "telefono" | "whatsapp" | "telegram" | "correo">;
 
-  const privado: DatosPrivados = {
-    nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
-    telefono: txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30),
-    telegram: txt(p.telegram, 40).replace(/^https?:\/\/t\.me\//, "").replace(/^@/, ""), correo: txt(p.correo, 160).toLowerCase(),
-    pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
-    tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
-  };
-  const req: Array<keyof DatosPrivados> = ["nombres", "apellidos", "nacimiento", "telefono", "correo", "departamento", "ciudad", "numeroDoc"];
-  if (req.some((k) => !privado[k])) throw new ErrorUsuario("Completa todos los campos obligatorios.");
-  if (!/^\S+@\S+\.\S+$/.test(privado.correo)) throw new ErrorUsuario("Revisa el correo electrónico.");
-  if (!["CC", "CE", "PPT", "PA"].includes(privado.tipoDoc)) throw new ErrorUsuario("Tipo de documento no válido.");
-  const edad = calcularEdad(privado.nacimiento);
-  if (edad === null || edad < 18 || edad > 100) throw new ErrorUsuario("Solo pueden registrarse personas mayores de 18 años.");
-  const dep = departamentos.find((d) => d.nombre === privado.departamento);
-  if (!dep) throw new ErrorUsuario("Departamento no válido.");
-
-  if (privado.telegram && !/^[A-Za-z0-9_]{5,32}$/.test(privado.telegram)) throw new ErrorUsuario("Revisa tu usuario de Telegram (5 a 32 letras, números o _).");
-
+/** Valida el perfil público enviado por el formulario y copia solo los contactos autorizados. */
+export function construirPublico(u: Record<string, unknown>, priv: Contactos, ubicacion: { ciudad: string; departamento: string }): DatosPublicos {
+  if (priv.telegram && !/^[A-Za-z0-9_]{5,32}$/.test(priv.telegram)) throw new ErrorUsuario("Revisa tu usuario de Telegram (5 a 32 letras, números o _).");
   const contacto = Object.fromEntries(mediosContacto.map((m) => [m.clave, (u.contacto as Record<string, unknown> | undefined)?.[m.clave] === true])) as Contacto;
   const atributosCrudos = (u.atributos ?? {}) as Record<string, unknown>;
   const atributos = Object.fromEntries(
@@ -81,24 +48,87 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   const serviciosLimpios = Array.isArray(u.servicios) ? servicios.filter((s) => (u.servicios as unknown[]).includes(s)) : [];
   const categoria = txt(u.categoria, 40);
   if (!(categorias as readonly string[]).includes(categoria)) throw new ErrorUsuario("Elige una categoría.");
+  const estaturaTxt = txt(u.estatura, 12);
+  const estatura = aCentimetros(estaturaTxt);
+  if (estaturaTxt && estatura === null) throw new ErrorUsuario("Escribe la estatura en metros, por ejemplo 1,65.");
 
   const publico: DatosPublicos = {
     artistico: txt(u.artistico, 40), edadPublica: num(u.edadPublica) ?? 0,
-    ciudad: txt(u.ciudad, 60) || privado.ciudad, departamento: privado.departamento,
-    nacionalidad: txt(u.nacionalidad, 40), estatura: aCentimetros(txt(u.estatura, 12)), peso: num(txt(u.peso, 12).replace(/[^\d]/g, "")),
+    ciudad: txt(u.ciudad, 60) || ubicacion.ciudad, departamento: ubicacion.departamento,
+    nacionalidad: txt(u.nacionalidad, 40), estatura, peso: num(txt(u.peso, 12).replace(/[^\d]/g, "")),
     cabello: atributos.colorCabello ?? "", ojos: atributos.ojos ?? "", caracteristicas: "", descripcion: txt(u.descripcion, 600),
     contacto, datosContacto: {}, categoria, atributos, medidas: medidasLimpias, servicios: serviciosLimpios,
   };
-  if (contacto.whatsapp) publico.datosContacto.whatsapp = privado.whatsapp || privado.telefono;
-  if (contacto.llamadas || contacto.sms) publico.datosContacto.telefono = privado.telefono;
-  if (contacto.telegram) publico.datosContacto.telegram = privado.telegram;
-  if (contacto.correo) publico.datosContacto.correo = privado.correo;
-  if (contacto.telegram && !privado.telegram) throw new ErrorUsuario("Escribe tu usuario de Telegram o desmarca esa opción.");
+  if (contacto.whatsapp) publico.datosContacto.whatsapp = priv.whatsapp || priv.telefono;
+  if (contacto.llamadas || contacto.sms) publico.datosContacto.telefono = priv.telefono;
+  if (contacto.telegram) publico.datosContacto.telegram = priv.telegram;
+  if (contacto.correo) publico.datosContacto.correo = priv.correo;
+  if (contacto.telegram && !priv.telegram) throw new ErrorUsuario("Escribe tu usuario de Telegram o desmarca esa opción.");
   if (!publico.artistico || !publico.descripcion || slugify(publico.artistico).length < 2) throw new ErrorUsuario("Completa nombre artístico y descripción.");
   if (publico.edadPublica < 18) throw new ErrorUsuario("La edad pública debe ser de 18 años o más.");
   if (!Object.values(contacto).some(Boolean)) throw new ErrorUsuario("Autoriza al menos un medio de contacto.");
+  return publico;
+}
+
+/** El teléfono debe ser el mismo que se verificó por SMS. */
+function exigirTelefonoVerificado(cuenta: Cuenta, telefono: string) {
+  if (!smsExigido()) return;
+  if (!normalizarTelefono(telefono) || cuenta.telefono_huella !== huellaTelefono(telefono)) throw new ErrorUsuario("Verifica tu teléfono con el código por SMS.");
+}
+
+/** Crea (o reutiliza) el borrador de la cuenta para poder subir las fotos antes de completar los datos. */
+export async function iniciarBorrador(ip: string, agente: string) {
+  const cuenta = await exigirCuenta();
+  const propios = await db().buscar("registros", { cuenta_id: cuenta.id });
+  if (propios.some((r) => r.estado !== "borrador")) throw new ErrorUsuario("Ya tienes un perfil registrado. Puedes editarlo en «Mi perfil».");
+  const previo = propios.find((r) => r.estado === "borrador");
+  if (previo) return { id: previo.id, token: firmar(`registro:${previo.id}`) };
+  limitar(ip);
+  const id = nuevoId();
+  const vacioPrivado: DatosPrivados = { nombres: "", apellidos: "", nacimiento: "", telefono: "", whatsapp: "", correo: cuenta.correo, pais: "", departamento: "", ciudad: "", tipoDoc: "", numeroDoc: "" };
+  const vacioPublico: DatosPublicos = {
+    artistico: "(sin completar)", edadPublica: 0, ciudad: "", departamento: "", nacionalidad: "", estatura: null, peso: null,
+    cabello: "", ojos: "", caracteristicas: "", descripcion: "", contacto: {}, datosContacto: {},
+  };
+  await db().insertar("registros", [{
+    id, creado: ahora(), estado: "borrador", slug: `borrador-${id}`, perfil: vacioPublico,
+    privado_cifrado: cifrarTexto(JSON.stringify(vacioPrivado)), huella_documento: `borrador-${id}`, huella_correo: huella(cuenta.correo),
+    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente, cuenta_id: cuenta.id,
+  }]);
+  await registrarBitacora(id, "borrador_iniciado", `IP ${ip}`);
+  return { id, token: firmar(`registro:${id}`) };
+}
+
+export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string, agente: string) {
+  const cuenta = await exigirCuenta();
+  const existente = cuerpo.id ? await borrador(cuerpo.id, cuerpo.token) : null;
+  if (existente && existente.cuenta_id && existente.cuenta_id !== cuenta.id) throw new ErrorUsuario("Sesión de registro no válida.");
+  if (!existente) limitar(ip);
+  const p = (cuerpo.personal ?? {}) as Record<string, unknown>;
+  const u = (cuerpo.publico ?? {}) as Record<string, unknown>;
+  const acept = (cuerpo.aceptados ?? {}) as Record<string, unknown>;
+
+  const privado: DatosPrivados = {
+    nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
+    telefono: normalizarTelefono(p.telefono) || txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30),
+    telegram: limpiarTelegram(p.telegram), correo: cuenta.correo,
+    pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
+    tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
+  };
+  const req: Array<keyof DatosPrivados> = ["nombres", "apellidos", "nacimiento", "telefono", "departamento", "ciudad", "numeroDoc"];
+  if (req.some((k) => !privado[k])) throw new ErrorUsuario("Completa todos los campos obligatorios.");
+  exigirTelefonoVerificado(cuenta, privado.telefono);
+  if (!["CC", "CE", "PPT", "PA"].includes(privado.tipoDoc)) throw new ErrorUsuario("Tipo de documento no válido.");
+  const edad = calcularEdad(privado.nacimiento);
+  if (edad === null || edad < 18 || edad > 100) throw new ErrorUsuario("Solo pueden registrarse personas mayores de 18 años.");
+  const dep = departamentos.find((d) => d.nombre === privado.departamento);
+  if (!dep) throw new ErrorUsuario("Departamento no válido.");
+
+  const publico = construirPublico(u, privado, privado);
   if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");
 
+  const propios = await db().buscar("registros", { cuenta_id: cuenta.id });
+  if (propios.some((r) => r.estado !== "borrador" && r.id !== existente?.id)) throw new ErrorUsuario("Ya tienes un perfil registrado. Puedes editarlo en «Mi perfil».");
   const huellaDoc = huella(`${privado.tipoDoc}:${privado.numeroDoc}`);
   const previos = await db().buscar("registros", { huella_documento: huellaDoc });
   if (previos.some((r) => r.estado === "pendiente" || r.estado === "aprobado")) {
@@ -107,14 +137,14 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
 
   const base = slugify(publico.artistico);
   let slug = base;
-  for (let i = 2; (await db().buscar("registros", { slug })).length; i++) slug = `${base}-${i}`;
+  for (let i = 2; (await db().buscar("registros", { slug })).some((r) => r.id !== existente?.id); i++) slug = `${base}-${i}`;
 
   const id = existente?.id ?? nuevoId();
   const registro: Registro = {
     id, creado: existente?.creado ?? ahora(), estado: "borrador", slug, perfil: publico,
     privado_cifrado: cifrarTexto(JSON.stringify(privado)),
     huella_documento: huellaDoc, huella_correo: huella(privado.correo),
-    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente,
+    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente, cuenta_id: cuenta.id,
   };
   if (existente) {
     const { id: _id, ...cambios } = registro;
@@ -130,6 +160,42 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   })));
   await registrarBitacora(id, "registro_creado", `IP ${ip}`);
   return { id, token: firmar(`registro:${id}`) };
+}
+
+/* ───────────── Edición del perfil público desde «Mi perfil» ───────────── */
+
+export async function miRegistro(cuentaId: string) {
+  const propios = await db().buscar("registros", { cuenta_id: cuentaId });
+  return propios.find((r) => r.estado !== "borrador") ?? null;
+}
+
+export async function editarPerfil(cuerpo: Record<string, unknown>) {
+  const cuenta = await exigirCuenta();
+  const r = await miRegistro(cuenta.id);
+  if (!r) throw new ErrorUsuario("Aún no tienes un perfil registrado.");
+  if (r.estado === "retirado") throw new ErrorUsuario("Tu perfil fue retirado. Escríbenos desde Ayuda.");
+  const privado = JSON.parse(descifrarTexto(r.privado_cifrado)) as DatosPrivados;
+  const p = (cuerpo.contactos ?? {}) as Record<string, unknown>;
+  const nuevos: DatosPrivados = {
+    ...privado,
+    telefono: normalizarTelefono(p.telefono) || privado.telefono,
+    whatsapp: txt(p.whatsapp, 30),
+    telegram: limpiarTelegram(p.telegram),
+    correo: cuenta.correo,
+  };
+  if (huellaTelefono(nuevos.telefono) !== huellaTelefono(privado.telefono)) exigirTelefonoVerificado(cuenta, nuevos.telefono);
+  const publico = construirPublico((cuerpo.publico ?? {}) as Record<string, unknown>, nuevos, { ciudad: privado.ciudad, departamento: privado.departamento });
+  await db().actualizar("registros", r.id, { privado_cifrado: cifrarTexto(JSON.stringify(nuevos)) });
+  if (r.estado === "aprobado") {
+    // El perfil publicado no cambia hasta que el administrador revise.
+    await db().actualizar("registros", r.id, { perfil_pendiente: publico, cambios_en: ahora() });
+    await registrarBitacora(r.id, "cambios_enviados");
+    return { estado: "cambios_pendientes" };
+  }
+  // Pendiente o rechazado: se actualiza el registro y vuelve a revisión.
+  await db().actualizar("registros", r.id, { perfil: publico, perfil_pendiente: null, cambios_en: ahora(), estado: "pendiente", motivo: null });
+  await registrarBitacora(r.id, "perfil_editado_en_revision");
+  return { estado: "pendiente" };
 }
 
 async function borrador(id: unknown, token: unknown) {

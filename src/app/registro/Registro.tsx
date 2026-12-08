@@ -1,53 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { calcularEdad, consentimientos } from "@/data/consentimientos";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
-import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveCaracteristica, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import CargadorMultimedia, { type Archivo } from "./CargadorMultimedia";
-import { enviarRegistro, type Envio } from "./subida";
+import CamposPerfil, { Campo, Seccion, perfilVacio, validarPerfil, type FormPerfil } from "./CamposPerfil";
+import { api, enviarRegistro, type Envio } from "./subida";
 
-const pasos = ["Perfil público", "Fotos y videos", "Datos personales y verificación", "Consentimientos"];
+const pasos = ["Registro", "Perfil público", "Fotos y videos", "Datos personales y verificación", "Consentimientos"];
 const ULTIMO = pasos.length - 1;
 
-
-function Seccion({ titulo, children, ayuda }: { titulo: string; children: React.ReactNode; ayuda?: string }) {
-  return (
-    <fieldset className="border-t border-grafito pt-6 sm:col-span-2">
-      <legend className="pr-3 font-label text-sm tracking-widest text-champagne uppercase">{titulo}</legend>
-      {ayuda && <p className="mb-4 text-sm text-niebla">{ayuda}</p>}
-      {children}
-    </fieldset>
-  );
-}
-
-function Interruptor({ activo, texto, onCambio }: { activo: boolean; texto: string; onCambio: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={activo}
-      onClick={() => onCambio(!activo)}
-      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-grafito px-4 text-left text-sm transition hover:border-champagne/50"
-    >
-      <span>{texto}</span>
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${activo ? "bg-champagne" : "bg-grafito"}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-marfil transition-all ${activo ? "left-[1.375rem]" : "left-0.5"}`} />
-      </span>
-    </button>
-  );
-}
-
-function Campo({ id, etiqueta, children, ayuda }: { id: string; etiqueta: string; children: React.ReactNode; ayuda?: string }) {
-  return (
-    <div>
-      <label htmlFor={id} className="etiqueta">{etiqueta}</label>
-      {children}
-      {ayuda && <p className="mt-1 text-xs text-niebla">{ayuda}</p>}
-    </div>
-  );
-}
 
 export default function Registro() {
   const [paso, setPaso] = useState(0);
@@ -65,14 +28,28 @@ export default function Registro() {
   const [progreso, setProgreso] = useState<Record<string, number>>({});
   const envio = useRef<Envio>({ hechos: new Set() });
 
-  const [publico, setPublico] = useState({
-    categoria: "", artistico: "", edadPublica: "", ciudad: "", nacionalidad: "Colombiana", estatura: "", peso: "",
-    descripcion: "",
-    atributos: {} as Partial<Record<ClaveCaracteristica, string>>,
-    medidas: { tallaPantalon: "", tallaBrasier: "" } as Record<ClaveMedida, string>,
-    servicios: [] as string[],
-    contacto: { whatsapp: true, llamadas: false, sms: false, telegram: false, correo: false } as Contacto,
-  });
+  const [publico, setPublico] = useState<FormPerfil>(perfilVacio);
+
+  /* Cuenta: correo + contraseña, verificada con código por correo. */
+  const [cuenta, setCuenta] = useState({ correo: "", clave: "", clave2: "", codigo: "", codigoEnviado: false, verificada: false });
+  const [smsExigido, setSmsExigido] = useState(true);
+  const [telVerificado, setTelVerificado] = useState("");
+  const [yaRegistrada, setYaRegistrada] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    fetch("/api/cuenta/estado", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((e: { sesion: boolean; correo?: string; correoVerificado?: boolean; registro?: string | null; smsExigido: boolean }) => {
+        setSmsExigido(e.smsExigido);
+        if (!e.sesion || !e.correo) return;
+        if (e.registro && e.registro !== "borrador") { setYaRegistrada(true); return; }
+        setCuenta((c) => ({ ...c, correo: e.correo!, codigoEnviado: !e.correoVerificado, verificada: !!e.correoVerificado }));
+        if (e.correoVerificado) setPaso(1);
+      })
+      .catch(() => {});
+  }, []);
   const [archivos, setArchivos] = useState<Archivo[]>([]);
   const [aceptados, setAceptados] = useState<Record<string, string>>({});
 
@@ -83,33 +60,50 @@ export default function Registro() {
   })();
 
   function setP<K extends keyof typeof personal>(k: K, v: string) { setPersonal((s) => ({ ...s, [k]: v })); }
-  function setPub<K extends keyof typeof publico>(k: K, v: (typeof publico)[K]) { setPublico((s) => ({ ...s, [k]: v })); }
+  function setC<K extends keyof typeof cuenta>(k: K, v: (typeof cuenta)[K]) { setCuenta((s) => ({ ...s, [k]: v })); }
+
+  async function pasoCuenta(): Promise<string> {
+    if (cuenta.verificada) return "";
+    if (!cuenta.codigoEnviado) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cuenta.correo.trim())) return "Revisa el correo electrónico.";
+      if (cuenta.clave.length < 8) return "La contraseña debe tener al menos 8 caracteres.";
+      if (cuenta.clave !== cuenta.clave2) return "Las contraseñas no coinciden.";
+      const r = await api<{ correo: string }>("/api/cuenta/crear", { correo: cuenta.correo, clave: cuenta.clave });
+      setCuenta((c) => ({ ...c, correo: r.correo, clave: "", clave2: "", codigoEnviado: true }));
+      setAviso(`Te enviamos un código de 6 dígitos a ${r.correo}. Revisa también la carpeta de spam.`);
+      return "pendiente";
+    }
+    if (cuenta.codigo.length !== 6) return "Escribe el código de 6 dígitos que te enviamos por correo.";
+    await api("/api/cuenta/verificar-correo", { codigo: cuenta.codigo });
+    setCuenta((c) => ({ ...c, verificada: true, codigo: "" }));
+    setAviso("");
+    return "";
+  }
+
+  async function reenviarCorreo() {
+    setError("");
+    try {
+      await api("/api/cuenta/codigo-correo", {});
+      setAviso(`Te enviamos un código nuevo a ${cuenta.correo}.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo reenviar.");
+    }
+  }
 
   function validar(): string {
-    if (paso === 0) {
-      if (!publico.categoria) return "Elige una categoría.";
-      if (!publico.artistico || !publico.edadPublica || !publico.descripcion) return "Completa nombre artístico, edad pública y descripción.";
-      if (Number(publico.edadPublica) < 18) return "La edad pública debe ser de 18 años o más.";
-      if (publico.estatura && aCentimetros(publico.estatura) === null) return "Escribe la estatura en metros, por ejemplo 1,65.";
-      if (!Object.values(publico.contacto).some(Boolean)) return "Marca al menos un medio de contacto.";
-      if (!personal.telefono || !personal.correo) return "Escribe tu teléfono y tu correo electrónico.";
-      if (!/^\S+@\S+\.\S+$/.test(personal.correo)) return "Revisa el correo electrónico.";
-      const tg = personal.telegram.replace(/^@/, "");
-      if (publico.contacto.telegram && !tg) return "Escribe tu usuario de Telegram o desmarca esa opción.";
-      if (tg && !/^[A-Za-z0-9_]{5,32}$/.test(tg)) return "Revisa tu usuario de Telegram (5 a 32 letras, números o _).";
-    }
-    if (paso === 1) {
+    if (paso === 1) return validarPerfil(publico, personal, smsExigido, telVerificado);
+    if (paso === 2) {
       if (archivos.some((a) => !a.remotoId && !a.error)) return "Espera a que terminen de subir tus archivos.";
       if (archivos.some((a) => a.error)) return "Algunos archivos no se subieron: reintenta o elimínalos.";
       if (!archivos.some((a) => a.tipo === "foto" && a.remotoId)) return "Sube al menos una fotografía.";
     }
-    if (paso === 2) {
+    if (paso === 3) {
       const req: Array<keyof typeof personal> = ["nombres", "apellidos", "nacimiento", "departamento", "ciudad", "numeroDoc"];
       if (req.some((k) => !personal[k])) return "Completa todos los campos obligatorios.";
       if (edad === null || edad < 18) return "Solo pueden registrarse personas mayores de 18 años.";
       if (!docFrente || !docReverso || !selfie) return "Sube las dos caras del documento y la foto de tu rostro sosteniendo el documento.";
     }
-    if (paso === 3) {
+    if (paso === 4) {
       if (consentimientos.some((c) => !aceptados[c.id])) return "Debes aceptar cada autorización por separado.";
     }
     return "";
@@ -139,7 +133,23 @@ export default function Registro() {
     }
   }
 
-  function siguiente() {
+  async function siguiente() {
+    if (paso === 0) {
+      setError("");
+      setOcupado(true);
+      try {
+        const r = await pasoCuenta();
+        if (r === "pendiente") return;
+        if (r) return setError(r);
+      } catch (e) {
+        return setError(e instanceof Error ? e.message : "No se pudo continuar.");
+      } finally {
+        setOcupado(false);
+      }
+      setPaso(1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     const e = validar();
     setError(e);
     if (e) return;
@@ -156,6 +166,16 @@ export default function Registro() {
       const f = e.target.files?.[0];
       if (f) set(f);
     };
+  }
+
+  if (yaRegistrada) {
+    return (
+      <div className="mx-auto max-w-xl px-5 pt-16 text-center">
+        <h1 className="font-display text-4xl">Ya tienes un perfil</h1>
+        <p className="mt-4 text-niebla">Puedes ver su estado y editar tu perfil público desde tu cuenta.</p>
+        <Link href="/mi-perfil" className="boton mt-8 inline-flex">Ir a Mi perfil</Link>
+      </div>
+    );
   }
 
   if (enviado) {
@@ -179,7 +199,7 @@ export default function Registro() {
             ))}
           </ul>
         </div>
-        <p className="mt-4 text-sm text-niebla">Si quieres cambiar algo o retirar tu registro, escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.</p>
+        <p className="mt-4 text-sm text-niebla">Puedes revisar el estado y editar tu perfil público en <Link href="/mi-perfil" className="text-champagne hover:underline">Mi perfil</Link>. Para retirar tu registro, escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link href="/" className="boton">Volver al inicio</Link>
         </div>
@@ -193,7 +213,7 @@ export default function Registro() {
       <h1 className="mt-2 font-display text-4xl sm:text-5xl">{pasos[paso]}</h1>
 
       {/* Progreso */}
-      <ol className="mt-8 grid grid-cols-4 gap-2" aria-label="Pasos del registro">
+      <ol className="mt-8 grid grid-cols-5 gap-2" aria-label="Pasos del registro">
         {pasos.map((p, i) => (
           <li key={p} aria-current={i === paso ? "step" : undefined}>
             <div className={`h-1 rounded-full ${i <= paso ? "bg-champagne" : "bg-grafito"}`} />
@@ -207,85 +227,55 @@ export default function Registro() {
 
       <div className="mt-8 rounded-2xl border border-grafito bg-carbon/60 p-5 sm:p-8">
         {paso === 0 && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <fieldset className="sm:col-span-2">
-              <legend className="etiqueta">Categoría *</legend>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {categorias.map((c) => (
-                  <label key={c} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 text-center text-sm transition ${publico.categoria === c ? "border-champagne bg-champagne/10 text-champagne-claro" : "border-grafito hover:border-champagne/50"}`}>
-                    <input type="radio" name="categoria" value={c} className="sr-only" checked={publico.categoria === c} onChange={() => setPub("categoria", c)} />
-                    {c}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <Campo id="art" etiqueta="Nombre artístico *" ayuda={publico.artistico ? `Tu dirección: /modelos/${publico.artistico.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")}` : "Así te verán en el directorio."}>
-              <input id="art" className="campo" value={publico.artistico} onChange={(e) => setPub("artistico", e.target.value)} />
-            </Campo>
-            <Campo id="edadp" etiqueta="Edad pública *"><input id="edadp" type="number" min={18} className="campo" value={publico.edadPublica} onChange={(e) => setPub("edadPublica", e.target.value)} /></Campo>
-            <Campo id="ciup" etiqueta="Ciudad que se muestra" ayuda="Si la dejas vacía, usamos la ciudad de tus datos personales."><input id="ciup" className="campo" value={publico.ciudad} onChange={(e) => setPub("ciudad", e.target.value)} /></Campo>
-            <Campo id="nacp" etiqueta="Nacionalidad"><input id="nacp" className="campo" value={publico.nacionalidad} onChange={(e) => setPub("nacionalidad", e.target.value)} /></Campo>
-
-            <Seccion titulo="Características físicas">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Campo id="estp" etiqueta="Estatura"><input id="estp" inputMode="decimal" className="campo" placeholder="Ej. 1,65 m" value={publico.estatura} onChange={(e) => setPub("estatura", e.target.value)} /></Campo>
-                <Campo id="pesop" etiqueta="Peso"><input id="pesop" inputMode="numeric" className="campo" placeholder="Ej. 55 kg" value={publico.peso} onChange={(e) => setPub("peso", e.target.value)} /></Campo>
-                {(Object.keys(medidas) as ClaveMedida[]).map((k) => (
-                  <Campo key={k} id={`med-${k}`} etiqueta={medidas[k]}>
-                    <input id={`med-${k}`} className="campo" maxLength={12} value={publico.medidas[k]} onChange={(e) => setPub("medidas", { ...publico.medidas, [k]: e.target.value })} />
-                  </Campo>
-                ))}
-                {clavesCaracteristicas.map((k) => (
-                  <Campo key={k} id={`car-${k}`} etiqueta={caracteristicas[k].etiqueta}>
-                    <select id={`car-${k}`} className="campo" value={publico.atributos[k] ?? ""} onChange={(e) => setPub("atributos", { ...publico.atributos, [k]: e.target.value })}>
-                      <option value="">Selecciona</option>
-                      {caracteristicas[k].opciones.map((o) => <option key={o}>{o}</option>)}
-                    </select>
-                  </Campo>
-                ))}
-              </div>
-            </Seccion>
-
-            <Seccion titulo="Servicios" ayuda="Activa solo lo que quieres mostrar en tu perfil.">
-              <div className="grid gap-2 sm:grid-cols-2">
-                {servicios.map((x) => (
-                  <Interruptor
-                    key={x}
-                    texto={x}
-                    activo={publico.servicios.includes(x)}
-                    onCambio={(v) => setPub("servicios", v ? [...publico.servicios, x] : publico.servicios.filter((y) => y !== x))}
-                  />
-                ))}
-              </div>
-            </Seccion>
-
-            <div className="sm:col-span-2">
-              <Campo id="desp" etiqueta="Descripción personal *" ayuda={`${publico.descripcion.length}/600 · Sin datos de contacto.`}>
-                <textarea id="desp" rows={5} maxLength={600} className="campo" value={publico.descripcion} onChange={(e) => setPub("descripcion", e.target.value)} />
-              </Campo>
-            </div>
-
-            <Seccion titulo="Medios de contacto" ayuda="Marca cómo quieres que te contacten. Solo se muestran en tu perfil los medios que marques.">
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                {mediosContacto.map((m) => (
-                  <label key={m.clave} className="flex min-h-11 items-center gap-2">
-                    <input type="checkbox" className="h-5 w-5 accent-champagne" checked={publico.contacto[m.clave]} onChange={(e) => setPub("contacto", { ...publico.contacto, [m.clave]: e.target.checked })} /> {m.texto}
-                  </label>
-                ))}
-              </div>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <Campo id="tel" etiqueta="Teléfono *" ayuda="Para llamadas y mensajes de texto."><input id="tel" type="tel" inputMode="tel" autoComplete="tel" className="campo" placeholder="+57 300 000 0000" value={personal.telefono} onChange={(e) => setP("telefono", e.target.value)} /></Campo>
-                <Campo id="wa" etiqueta="WhatsApp" ayuda="Déjalo vacío si es el mismo teléfono."><input id="wa" type="tel" inputMode="tel" className="campo" placeholder="+57 300 000 0000" value={personal.whatsapp} onChange={(e) => setP("whatsapp", e.target.value)} /></Campo>
-                <Campo id="tg" etiqueta={publico.contacto.telegram ? "Usuario de Telegram *" : "Usuario de Telegram"}><input id="tg" className="campo" placeholder="@usuario" autoCapitalize="none" value={personal.telegram} onChange={(e) => setP("telegram", e.target.value)} /></Campo>
-                <Campo id="correo" etiqueta="Correo electrónico *" ayuda="También lo usamos para avisarte del resultado de la revisión."><input id="correo" type="email" autoComplete="email" className="campo" value={personal.correo} onChange={(e) => setP("correo", e.target.value)} /></Campo>
-              </div>
-            </Seccion>
+          <div className="mx-auto max-w-md space-y-5">
+            <p className="leading-relaxed text-niebla">
+              Crea tu cuenta para registrar tu perfil y editarlo después. Te enviaremos un código a tu correo para confirmar que es tuyo.
+            </p>
+            {!cuenta.codigoEnviado ? (
+              <>
+                <Campo id="cta-correo" etiqueta="Correo electrónico *">
+                  <input id="cta-correo" type="email" autoComplete="email" className="campo" value={cuenta.correo} onChange={(e) => setC("correo", e.target.value)} />
+                </Campo>
+                <Campo id="cta-clave" etiqueta="Contraseña *" ayuda="Mínimo 8 caracteres.">
+                  <input id="cta-clave" type="password" autoComplete="new-password" className="campo" value={cuenta.clave} onChange={(e) => setC("clave", e.target.value)} />
+                </Campo>
+                <Campo id="cta-clave2" etiqueta="Repite la contraseña *">
+                  <input id="cta-clave2" type="password" autoComplete="new-password" className="campo" value={cuenta.clave2} onChange={(e) => setC("clave2", e.target.value)} />
+                </Campo>
+                <p className="text-sm text-niebla">¿Ya tienes cuenta? <Link href="/ingresar" className="text-champagne hover:underline">Ingresa aquí</Link></p>
+              </>
+            ) : (
+              <>
+                <p className="rounded-lg bg-onix px-4 py-3 text-sm">Correo: <span className="text-champagne-claro">{cuenta.correo}</span></p>
+                <Campo id="cta-codigo" etiqueta="Código de verificación *">
+                  <input id="cta-codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="campo text-center text-2xl tracking-[.5em]" value={cuenta.codigo} onChange={(e) => setC("codigo", e.target.value.replace(/\D/g, ""))} />
+                </Campo>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <button type="button" className="text-champagne hover:underline" onClick={reenviarCorreo}>Reenviar código</button>
+                  <button type="button" className="text-niebla hover:underline" onClick={async () => { await fetch("/api/cuenta/salir", { method: "POST" }); setCuenta({ correo: "", clave: "", clave2: "", codigo: "", codigoEnviado: false, verificada: false }); setAviso(""); }}>Usar otro correo</button>
+                </div>
+              </>
+            )}
+            {aviso && <p className="text-sm text-emerald-300" role="status">{aviso}</p>}
           </div>
         )}
 
-        {paso === 1 && <CargadorMultimedia archivos={archivos} setArchivos={setArchivos} envio={envio} />}
+        {paso === 1 && (
+          <CamposPerfil
+            publico={publico}
+            setPublico={setPublico}
+            contactos={personal}
+            setContacto={(k, v) => setP(k, v)}
+            correo={cuenta.correo}
+            smsExigido={smsExigido}
+            telVerificado={telVerificado}
+            setTelVerificado={setTelVerificado}
+          />
+        )}
 
-        {paso === 2 && (
+        {paso === 2 && <CargadorMultimedia archivos={archivos} setArchivos={setArchivos} envio={envio} />}
+
+        {paso === 3 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <p className="flex gap-2 text-sm text-niebla sm:col-span-2">
               <span className="text-champagne">🔒</span> Estos datos son privados. Nunca aparecen en tu perfil público.
@@ -344,7 +334,7 @@ export default function Registro() {
           </div>
         )}
 
-        {paso === 3 && (
+        {paso === 4 && (
           <div className="space-y-3">
             <p className="mb-4 leading-relaxed text-niebla">
               Cada autorización es independiente. Guardamos evidencia de cada una con la versión del documento, la fecha y la hora.
@@ -390,15 +380,14 @@ export default function Registro() {
         {error && <p role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
 
         <div className="mt-8 flex flex-col-reverse gap-3 border-t border-grafito pt-6 sm:flex-row sm:justify-between">
-          <button type="button" className="boton-linea" disabled={paso === 0 || enviando} onClick={() => { setError(""); setPaso(paso - 1); }}>
+          <button type="button" className="boton-linea" disabled={paso === 0 || (paso === 1 && cuenta.verificada) || enviando} onClick={() => { setError(""); setPaso(paso - 1); }}>
             Atrás
           </button>
-          <button type="button" className="boton" disabled={enviando} onClick={siguiente}>
-            {paso === ULTIMO ? (enviando ? "Enviando…" : "Enviar a revisión") : "Continuar"}
+          <button type="button" className="boton" disabled={enviando || ocupado} onClick={() => void siguiente()}>
+            {paso === ULTIMO ? (enviando ? "Enviando…" : "Enviar a revisión") : paso === 0 && !cuenta.codigoEnviado ? (ocupado ? "Creando…" : "Crear cuenta y enviar código") : paso === 0 && !cuenta.verificada ? "Verificar y continuar" : "Continuar"}
           </button>
         </div>
       </div>
-      <p className="mt-4 text-center text-xs text-niebla">¿Ya tienes cuenta? <Link href="/ingresar" className="text-champagne hover:underline">Ingresa aquí</Link></p>
     </div>
   );
 }

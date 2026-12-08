@@ -2,7 +2,7 @@
 
 import type { Archivo } from "./CargadorMultimedia";
 
-async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
+export async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
   const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "No se pudo conectar con el servidor.");

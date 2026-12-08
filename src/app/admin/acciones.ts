@@ -6,6 +6,19 @@ import { calcularEdad } from "@/data/consentimientos";
 import { ahora, db, registrarBitacora, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion";
+import { enviarCorreo } from "@/lib/servidor/mensajes";
+import type { Registro } from "@/lib/servidor/almacen";
+
+/** Aviso por correo a la modelo; si falla, no detiene la acción del administrador. */
+async function avisar(r: Registro, asunto: string, texto: string) {
+  try {
+    if (!r.cuenta_id) return;
+    const [c] = await db().buscar("cuentas", { id: r.cuenta_id });
+    if (c) await enviarCorreo(c.correo, asunto, `${texto}\n\nIngresa a tu cuenta en VIP Directory Colombia para ver los detalles.`);
+  } catch (e) {
+    console.error("Aviso por correo", e);
+  }
+}
 
 export async function ingresar(_prev: string | null, form: FormData): Promise<string | null> {
   const error = await iniciarSesion(String(form.get("clave") ?? ""));
@@ -40,6 +53,7 @@ export async function aprobar(form: FormData) {
   }
   await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
   await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años`);
+  await avisar(r, "Tu perfil fue aprobado", "Tu perfil ya está publicado en el directorio.");
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
 }
@@ -47,11 +61,37 @@ export async function aprobar(form: FormData) {
 export async function rechazar(form: FormData) {
   await exigirAdmin();
   const id = String(form.get("id"));
-  await cargar(id);
+  const r = await cargar(id);
   const motivo = String(form.get("motivo") ?? "").slice(0, 300) || "Sin motivo";
   await db().actualizar("registros", id, { estado: "rechazado", revisado_en: ahora(), motivo });
   await registrarBitacora(id, "rechazado", motivo);
+  await avisar(r, "Tu perfil necesita cambios", `Motivo: ${motivo}`);
   revalidatePath("/", "layout");
+  redirect(`/admin/registros/${id}`);
+}
+
+export async function aprobarCambios(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  const r = await cargar(id);
+  if (!r.perfil_pendiente) redirect(`/admin/registros/${id}`);
+  if (form.get("confirmo_cambios") !== "si") redirect(`/admin/registros/${id}?error=confirmar_cambios`);
+  await db().actualizar("registros", id, { perfil: r.perfil_pendiente, perfil_pendiente: null, revisado_en: ahora() });
+  await registrarBitacora(id, "cambios_aprobados");
+  await avisar(r, "Tus cambios fueron publicados", "Revisamos y publicamos los cambios de tu perfil.");
+  revalidatePath("/", "layout");
+  redirect(`/admin/registros/${id}`);
+}
+
+export async function rechazarCambios(form: FormData) {
+  await exigirAdmin();
+  const id = String(form.get("id"));
+  const r = await cargar(id);
+  const motivo = String(form.get("motivo") ?? "").slice(0, 300) || "Sin motivo";
+  await db().actualizar("registros", id, { perfil_pendiente: null, revisado_en: ahora() });
+  await registrarBitacora(id, "cambios_rechazados", motivo);
+  await avisar(r, "Tus cambios no fueron aprobados", `Motivo: ${motivo}. Tu perfil sigue publicado con la versión anterior.`);
+  revalidatePath("/admin");
   redirect(`/admin/registros/${id}`);
 }
 
