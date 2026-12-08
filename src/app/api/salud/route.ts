@@ -30,6 +30,6 @@ export async function GET() {
     }
   }
   const correo = correoConfigurado() ? "configurado" : "falta RESEND_API_KEY / CORREO_REMITENTE";
-  const sms = smsConfigurado() ? "configurado" : smsExigido() ? "falta TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM" : "desactivado (SMS_OPCIONAL=1)";
+  const sms = smsConfigurado() ? "configurado" : smsExigido() ? "exigido sin Twilio (SMS_OBLIGATORIO=1)" : "desactivado: se activa solo al poner TWILIO_*";
   return Response.json({ modoLocal: esModoLocal(), faltan, baseDeDatos, almacenamiento, correo, sms }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -38,7 +38,7 @@ Desde un computador también funciona: `npx wrangler login`, `npx wrangler secre
 3. SMS (Twilio): compra un número con SMS y agrega como **Secret**:
    - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`
    - `TWILIO_FROM`: el número (+1…) o el Messaging Service SID (MG…)
-   - Si todavía no tienes Twilio, `SMS_OPCIONAL=1` omite la verificación por SMS.
+   - Mientras no estén estas tres claves, la verificación por SMS no aparece en la página. Se activa sola al agregarlas.
 4. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
 
 Sin estos datos, en modo local los códigos aparecen en la consola del servidor.

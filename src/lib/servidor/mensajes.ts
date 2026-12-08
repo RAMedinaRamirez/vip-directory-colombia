@@ -4,8 +4,8 @@ import { ErrorUsuario } from "./errores";
 
 export const correoConfigurado = () => !!config.resendKey && !!config.correoRemitente;
 export const smsConfigurado = () => !!config.twilioSid && !!config.twilioToken && !!config.twilioRemitente;
-/** ¿Se exige el código por SMS? En modo local siempre (el código sale en la consola). */
-export const smsExigido = () => esModoLocal() || smsConfigurado() || !config.smsOpcional;
+/** El código por SMS solo se pide cuando Twilio está configurado (o con SMS_OBLIGATORIO=1, p. ej. para probar en local). */
+export const smsExigido = () => smsConfigurado() || config.smsObligatorio;
 
 export async function enviarCorreo(destino: string, asunto: string, texto: string) {
   if (!correoConfigurado()) {

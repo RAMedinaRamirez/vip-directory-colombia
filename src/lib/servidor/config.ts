@@ -20,8 +20,8 @@ export const config = {
   get twilioToken() { return process.env.TWILIO_AUTH_TOKEN ?? ""; },
   /** Número de Twilio (+1…) o Messaging Service SID (MG…). */
   get twilioRemitente() { return process.env.TWILIO_FROM ?? ""; },
-  /** Si es "1" y Twilio no está configurado, se omite la verificación por SMS. */
-  get smsOpcional() { return process.env.SMS_OPCIONAL === "1"; },
+  /** Con "1" se exige el código por SMS aunque Twilio no esté configurado (en local sale en la consola). */
+  get smsObligatorio() { return process.env.SMS_OBLIGATORIO === "1"; },
   bucket: "privado",
 };
 
