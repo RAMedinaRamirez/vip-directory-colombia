@@ -5,6 +5,7 @@ import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
+import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
 
@@ -22,9 +23,14 @@ export interface DatosPublicos {
   ojos: string;
   caracteristicas: string;
   descripcion: string;
-  contacto: { whatsapp: boolean; telefono: boolean; correo: boolean };
+  /** Registros antiguos usan { telefono }; ver normalizarContacto. */
+  contacto: Partial<Record<string, boolean>>;
   /** Solo los medios autorizados, copiados de los datos privados. */
-  datosContacto: { whatsapp?: string; telefono?: string; correo?: string };
+  datosContacto: DatosContacto;
+  categoria?: string;
+  atributos?: Partial<Record<ClaveCaracteristica, string>>;
+  medidas?: Partial<Record<ClaveMedida, string>>;
+  servicios?: string[];
 }
 
 export interface DatosPrivados {
@@ -33,6 +39,7 @@ export interface DatosPrivados {
   nacimiento: string;
   telefono: string;
   whatsapp: string;
+  telegram?: string;
   correo: string;
   pais: string;
   departamento: string;

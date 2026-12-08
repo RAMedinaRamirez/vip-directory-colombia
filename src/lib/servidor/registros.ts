@@ -1,6 +1,7 @@
 import "server-only";
 import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
 import { departamentos } from "@/data/colombia";
+import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
 import { cifrar, cifrarTexto, firmaValida, firmar, huella } from "./cifrado";
@@ -31,7 +32,8 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
 
   const privado: DatosPrivados = {
     nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
-    telefono: txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30), correo: txt(p.correo, 160).toLowerCase(),
+    telefono: txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30),
+    telegram: txt(p.telegram, 40).replace(/^https?:\/\/t\.me\//, "").replace(/^@/, ""), correo: txt(p.correo, 160).toLowerCase(),
     pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
     tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
   };
@@ -44,20 +46,38 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   const dep = departamentos.find((d) => d.nombre === privado.departamento);
   if (!dep) throw new ErrorUsuario("Departamento no válido.");
 
+  if (privado.telegram && !/^[A-Za-z0-9_]{5,32}$/.test(privado.telegram)) throw new ErrorUsuario("Revisa tu usuario de Telegram (5 a 32 letras, números o _).");
+
+  const contacto = Object.fromEntries(mediosContacto.map((m) => [m.clave, (u.contacto as Record<string, unknown> | undefined)?.[m.clave] === true])) as Contacto;
+  const atributosCrudos = (u.atributos ?? {}) as Record<string, unknown>;
+  const atributos = Object.fromEntries(
+    clavesCaracteristicas
+      .map((k) => [k, txt(atributosCrudos[k], 40)] as const)
+      .filter(([k, v]) => (caracteristicas[k].opciones as readonly string[]).includes(v)),
+  );
+  const medidasCrudas = (u.medidas ?? {}) as Record<string, unknown>;
+  const medidasLimpias = Object.fromEntries(
+    (Object.keys(medidas) as ClaveMedida[]).map((k) => [k, txt(medidasCrudas[k], 12)] as const).filter(([, v]) => v),
+  );
+  const serviciosLimpios = Array.isArray(u.servicios) ? servicios.filter((s) => (u.servicios as unknown[]).includes(s)) : [];
+  const categoria = txt(u.categoria, 40);
+  if (!(categorias as readonly string[]).includes(categoria)) throw new ErrorUsuario("Elige una categoría.");
+
   const publico: DatosPublicos = {
     artistico: txt(u.artistico, 40), edadPublica: num(u.edadPublica) ?? 0,
     ciudad: txt(u.ciudad, 60) || privado.ciudad, departamento: privado.departamento,
-    nacionalidad: txt(u.nacionalidad, 40), estatura: num(u.estatura), peso: num(u.peso),
-    cabello: txt(u.cabello, 40), ojos: txt(u.ojos, 40), caracteristicas: txt(u.caracteristicas, 200), descripcion: txt(u.descripcion, 600),
-    contacto: { whatsapp: u.contactoWhatsapp === true, telefono: u.contactoTelefono === true, correo: u.contactoCorreo === true },
-    datosContacto: {},
+    nacionalidad: txt(u.nacionalidad, 40), estatura: aCentimetros(txt(u.estatura, 12)), peso: num(txt(u.peso, 12).replace(/[^\d]/g, "")),
+    cabello: atributos.colorCabello ?? "", ojos: atributos.ojos ?? "", caracteristicas: "", descripcion: txt(u.descripcion, 600),
+    contacto, datosContacto: {}, categoria, atributos, medidas: medidasLimpias, servicios: serviciosLimpios,
   };
-  if (publico.contacto.whatsapp) publico.datosContacto.whatsapp = privado.whatsapp || privado.telefono;
-  if (publico.contacto.telefono) publico.datosContacto.telefono = privado.telefono;
-  if (publico.contacto.correo) publico.datosContacto.correo = privado.correo;
+  if (contacto.whatsapp) publico.datosContacto.whatsapp = privado.whatsapp || privado.telefono;
+  if (contacto.llamadas || contacto.sms) publico.datosContacto.telefono = privado.telefono;
+  if (contacto.telegram) publico.datosContacto.telegram = privado.telegram;
+  if (contacto.correo) publico.datosContacto.correo = privado.correo;
+  if (contacto.telegram && !privado.telegram) throw new ErrorUsuario("Escribe tu usuario de Telegram o desmarca esa opción.");
   if (!publico.artistico || !publico.descripcion || slugify(publico.artistico).length < 2) throw new ErrorUsuario("Completa nombre artístico y descripción.");
   if (publico.edadPublica < 18) throw new ErrorUsuario("La edad pública debe ser de 18 años o más.");
-  if (!publico.contacto.whatsapp && !publico.contacto.telefono && !publico.contacto.correo) throw new ErrorUsuario("Autoriza al menos un medio de contacto.");
+  if (!Object.values(contacto).some(Boolean)) throw new ErrorUsuario("Autoriza al menos un medio de contacto.");
   if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");
 
   const huellaDoc = huella(`${privado.tipoDoc}:${privado.numeroDoc}`);

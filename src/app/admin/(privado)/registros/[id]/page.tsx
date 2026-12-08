@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { caracteristicas, clavesCaracteristicas, medidas, mediosContacto, normalizarContacto, type ClaveMedida } from "@/data/catalogo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { calcularEdad } from "@/data/consentimientos";
@@ -61,6 +62,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <Fila k="Residencia" v={`${privado.ciudad}, ${privado.departamento}`} />
             <Fila k="Teléfono" v={privado.telefono} />
             <Fila k="WhatsApp" v={privado.whatsapp} />
+            <Fila k="Telegram" v={privado.telegram ? `@${privado.telegram}` : ""} />
             <Fila k="Correo" v={privado.correo} />
             <Fila k="Registrado" v={`${fecha(r.creado)} · IP ${r.ip ?? "—"}`} />
           </dl>
@@ -84,8 +86,12 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <Fila k="Ciudad" v={`${u.ciudad}, ${u.departamento}`} />
             <Fila k="Nacionalidad" v={u.nacionalidad} />
             <Fila k="Estatura / peso" v={`${u.estatura ?? "—"} cm / ${u.peso ?? "—"} kg`} />
-            <Fila k="Cabello / ojos" v={`${u.cabello || "—"} / ${u.ojos || "—"}`} />
-            <Fila k="Características" v={u.caracteristicas} />
+            <Fila k="Categoría" v={u.categoria ?? ""} />
+            {(Object.keys(medidas) as ClaveMedida[]).map((k) => <Fila key={k} k={medidas[k]} v={u.medidas?.[k] ?? ""} />)}
+            {clavesCaracteristicas.map((k) => <Fila key={k} k={caracteristicas[k].etiqueta} v={u.atributos?.[k] ?? (k === "colorCabello" ? u.cabello : k === "ojos" ? u.ojos : "")} />)}
+            <Fila k="Servicios" v={(u.servicios ?? []).join(", ")} />
+            {u.caracteristicas && <Fila k="Características" v={u.caracteristicas} />}
+            <Fila k="Medios autorizados" v={mediosContacto.filter((m) => normalizarContacto(u.contacto)[m.clave]).map((m) => m.texto).join(", ")} />
             <Fila k="Contacto público" v={Object.entries(u.datosContacto ?? {}).map(([k, v]) => `${k}: ${v}`).join(" · ")} />
           </dl>
           <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap">{u.descripcion}</p>

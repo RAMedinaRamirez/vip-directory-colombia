@@ -42,7 +42,7 @@ export default function Pagina() {
         <p>No vendemos datos personales ni los usamos para fines distintos a estos.</p>
       </S>
       <S t="4. Qué se publica y qué no">
-        <p>Solo se publican el nombre artístico, la edad pública, la ciudad, las características y la descripción que la persona escribió, las fotos y videos aprobados y los medios de contacto que autorizó. Nunca se publican el nombre legal, el documento, la fecha de nacimiento ni la dirección.</p>
+        <p>Solo se publican el nombre artístico, la edad pública, la ciudad, la categoría, las características físicas, los servicios y la descripción que la persona eligió, las fotos y videos aprobados y los medios de contacto que autorizó. Nunca se publican el nombre legal, el documento, la fecha de nacimiento ni la dirección.</p>
       </S>
       <S t="5. Cómo los protegemos">
         <p>Los documentos y la fotografía de verificación se cifran antes de guardarse y solo el equipo de revisión puede verlos. Los datos privados se guardan cifrados. Los archivos se almacenan en un servicio privado y no tienen enlaces públicos permanentes.</p>
