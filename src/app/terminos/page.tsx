@@ -9,7 +9,7 @@ const puntos = [
   ["Contenido permitido", "Solo puedes publicar fotos y videos tuyos, hechos con tu consentimiento, sin terceras personas identificables y sin datos privados. Está prohibido el contenido sexual explícito, la oferta de actividades ilegales y cualquier contenido que involucre a menores o personas que no consintieron."],
   ["Revisión y retiro", "Podemos rechazar, ocultar o retirar perfiles que incumplan estos términos o que reciban reportes graves mientras los revisamos."],
   ["Tu perfil es tuyo", "Puedes pedir cambios, pausar o eliminar tu perfil y tus datos en cualquier momento escribiendo a soporte."],
-  ["Versión de prueba", "El servicio está en prueba. Durante este periodo publicar es gratis y algunas funciones, como los planes pagos, no están activas."],
+  ["Publicación gratuita", "Por ahora publicar es gratis. Algunas funciones, como los planes pagos, todavía no están activas."],
 ];
 
 export default function Pagina() {
@@ -29,9 +29,7 @@ export default function Pagina() {
         El tratamiento de datos se rige por la <Link href="/privacidad" className="text-champagne">Política de privacidad</Link>. Contacto:{" "}
         <a className="text-champagne" href={`mailto:${empresa.correo}`}>{empresa.correo}</a>.
       </p>
-      <p className="mt-10 rounded-xl border border-champagne/30 bg-champagne/5 p-4 text-sm text-niebla">
-        Borrador para la versión de prueba. Debe revisarlo un abogado en Colombia antes del lanzamiento definitivo.
-      </p>
+      {/* Pendiente: revisión de un abogado en Colombia. */}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     ],
     apple: "/marca/apple-touch-icon.png",
   },
-  robots: { index: false, follow: false }, // versión de prueba: no indexar
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = { themeColor: "#0B0B0C" };
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es-CO" className={`${bodoni.variable} ${jost.variable} ${manrope.variable} antialiased`}>
       <body className="flex min-h-screen flex-col bg-onix text-marfil">
         <p className="bg-champagne px-4 py-1.5 text-center font-label text-xs tracking-wider text-onix">
-          Versión de prueba · Solo mayores de 18 años · Todos los perfiles se revisan antes de publicarse
+          Solo mayores de 18 años · Todos los perfiles se revisan antes de publicarse
         </p>
         <Encabezado />
         <main className="flex-1">{children}</main>
