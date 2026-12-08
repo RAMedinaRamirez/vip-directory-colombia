@@ -29,6 +29,20 @@ Desde un computador también funciona: `npx wrangler login`, `npx wrangler secre
 
 >.vercel.app`.
 
+## 2. Cuentas de modelos: códigos por correo y SMS
+
+1. Vuelve a ejecutar `supabase/esquema.sql` completo en Supabase → SQL Editor (crea las tablas `cuentas` y `codigos` y agrega columnas a `registros`; se puede repetir sin perder datos).
+2. Correo (Resend): verifica tu dominio en Resend y crea una API key. En Cloudflare → Settings → Runtime variables and secrets, tipo **Secret**:
+   - `RESEND_API_KEY`
+   - `CORREO_REMITENTE`, por ejemplo `VIP Directory <no-responder@tudominio.com>`
+3. SMS (Twilio): compra un número con SMS y agrega como **Secret**:
+   - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`
+   - `TWILIO_FROM`: el número (+1…) o el Messaging Service SID (MG…)
+   - Mientras no estén estas tres claves, la verificación por SMS no aparece en la página. Se activa sola al agregarlas.
+4. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
+
+Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
+
 ## Cómo funciona
 - `/registro`: los datos privados se guardan cifrados (AES-256-GCM); documentos y selfie se cifran antes de subirse; fotos y videos van directo al bucket privado con URL firmada.
 - Ningún perfil aparece en el directorio hasta que el administrador lo aprueba en `/admin` marcando que comprobó edad, identidad y contenido. La base de datos impide `aprobado` sin `edad_verificada`.

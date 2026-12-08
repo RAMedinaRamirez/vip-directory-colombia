@@ -1,5 +1,5 @@
 import "server-only";
-import { ErrorUsuario } from "./registros";
+import { ErrorUsuario } from "./errores";
 
 export async function responder(fn: () => Promise<unknown>) {
   try {

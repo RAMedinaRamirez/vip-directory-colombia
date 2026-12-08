@@ -5,12 +5,14 @@ import { calcularEdad } from "@/data/consentimientos";
 import { db, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
-import { aprobar, eliminar, rechazar, retirar } from "../../../acciones";
+import { aprobar, aprobarCambios, eliminar, rechazar, rechazarCambios, retirar } from "../../../acciones";
+import { filasPerfil } from "@/lib/filasPerfil";
 
 const errores: Record<string, string> = {
   confirmar: "Marca las tres comprobaciones antes de aprobar.",
   menor: "La fecha de nacimiento indica menos de 18 años. No se puede aprobar.",
   documentos: "Faltan imágenes del documento o del rostro. No se puede aprobar.",
+  confirmar_cambios: "Marca la comprobación antes de aprobar los cambios.",
   eliminar: "Escribe ELIMINAR para confirmar el borrado definitivo.",
 };
 
@@ -50,6 +52,41 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
       {r.motivo && <p className="mt-2 text-sm text-red-300">{r.motivo}</p>}
       {error && errores[error] && <p role="alert" className="mt-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{errores[error]}</p>}
 
+      {r.perfil_pendiente && (() => {
+        const antes = filasPerfil(r.perfil);
+        const despues = filasPerfil(r.perfil_pendiente);
+        const cambios = despues.filter(([, v], i) => antes[i]?.[1] !== v).map(([k, v]) => [k, antes.find((a) => a[0] === k)?.[1] ?? "", v]);
+        return (
+          <section className="mt-8 rounded-2xl border border-champagne/50 bg-champagne/5 p-5">
+            <h2 className="font-display text-2xl">Cambios del perfil por revisar</h2>
+            <p className="mt-1 text-sm text-niebla">Enviados {r.cambios_en ? fecha(r.cambios_en) : ""}. El perfil publicado no cambia hasta que los apruebes.</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-niebla"><tr><th className="py-2 pr-4 font-normal">Campo</th><th className="py-2 pr-4 font-normal">Antes</th><th className="py-2 font-normal">Después</th></tr></thead>
+                <tbody className="divide-y divide-grafito">
+                  {cambios.length === 0 && <tr><td colSpan={3} className="py-2 text-niebla">Sin diferencias visibles.</td></tr>}
+                  {cambios.map(([k, a, d]) => (
+                    <tr key={k}><td className="py-2 pr-4 text-niebla">{k}</td><td className="py-2 pr-4 line-through opacity-70">{a || "—"}</td><td className="py-2 text-champagne-claro">{d || "—"}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <form action={aprobarCambios} className="space-y-3">
+                <input type="hidden" name="id" value={r.id} />
+                <label className="flex gap-3 text-sm"><input type="checkbox" name="confirmo_cambios" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> Los cambios cumplen las políticas (sin datos privados ni contenido prohibido).</label>
+                <button type="submit" className="boton w-full">Aprobar y publicar cambios</button>
+              </form>
+              <form action={rechazarCambios} className="space-y-3">
+                <input type="hidden" name="id" value={r.id} />
+                <input name="motivo" className="campo" placeholder="Motivo del rechazo" />
+                <button type="submit" className="boton-linea w-full">Rechazar cambios</button>
+              </form>
+            </div>
+          </section>
+        );
+      })()}
+
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <section className="rounded-2xl border border-red-400/30 bg-carbon p-5">
           <h2 className="font-label text-sm tracking-widest text-red-200 uppercase">Datos privados · nunca se publican</h2>
@@ -61,7 +98,8 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <Fila k="Residencia" v={`${privado.ciudad}, ${privado.departamento}`} />
             <Fila k="Teléfono" v={privado.telefono} />
             <Fila k="WhatsApp" v={privado.whatsapp} />
-            <Fila k="Correo" v={privado.correo} />
+            <Fila k="Telegram" v={privado.telegram ? `@${privado.telegram}` : ""} />
+            <Fila k="Correo (cuenta)" v={privado.correo} />
             <Fila k="Registrado" v={`${fecha(r.creado)} · IP ${r.ip ?? "—"}`} />
           </dl>
           <h3 className="mt-6 font-label text-xs tracking-widest text-niebla uppercase">Documento y rostro</h3>
@@ -80,13 +118,8 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
           <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Perfil público</h2>
           <dl className="mt-3 divide-y divide-grafito">
             <Fila k="Dirección" v={`/modelos/${r.slug}`} />
-            <Fila k="Edad pública" v={`${u.edadPublica} años${edad !== null && Math.abs(u.edadPublica - edad) > 2 ? " ⚠ distinta a la real" : ""}`} />
-            <Fila k="Ciudad" v={`${u.ciudad}, ${u.departamento}`} />
-            <Fila k="Nacionalidad" v={u.nacionalidad} />
-            <Fila k="Estatura / peso" v={`${u.estatura ?? "—"} cm / ${u.peso ?? "—"} kg`} />
-            <Fila k="Cabello / ojos" v={`${u.cabello || "—"} / ${u.ojos || "—"}`} />
-            <Fila k="Características" v={u.caracteristicas} />
-            <Fila k="Contacto público" v={Object.entries(u.datosContacto ?? {}).map(([k, v]) => `${k}: ${v}`).join(" · ")} />
+            {edad !== null && Math.abs(u.edadPublica - edad) > 2 && <Fila k="Aviso" v="⚠ Edad pública distinta a la real" />}
+            {filasPerfil(u).filter(([k]) => k !== "Descripción").map(([k, v]) => <Fila key={k} k={k} v={v} />)}
           </dl>
           <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap">{u.descripcion}</p>
         </section>

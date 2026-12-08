@@ -13,6 +13,15 @@ export const config = {
   get claveSesion() { return process.env.SESSION_SECRET ?? ""; },
   get claveAdmin() { return process.env.ADMIN_PASSWORD ?? ""; },
   get mostrarEjemplos() { return process.env.MOSTRAR_EJEMPLOS === "1"; },
+  get resendKey() { return process.env.RESEND_API_KEY ?? ""; },
+  /** Ej.: "VIP Directory <no-responder@tudominio.com>" */
+  get correoRemitente() { return process.env.CORREO_REMITENTE ?? ""; },
+  get twilioSid() { return process.env.TWILIO_ACCOUNT_SID ?? ""; },
+  get twilioToken() { return process.env.TWILIO_AUTH_TOKEN ?? ""; },
+  /** Número de Twilio (+1…) o Messaging Service SID (MG…). */
+  get twilioRemitente() { return process.env.TWILIO_FROM ?? ""; },
+  /** Con "1" se exige el código por SMS aunque Twilio no esté configurado (en local sale en la consola). */
+  get smsObligatorio() { return process.env.SMS_OBLIGATORIO === "1"; },
   bucket: "privado",
 };
 

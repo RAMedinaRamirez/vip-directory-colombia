@@ -1,4 +1,5 @@
 import { slugify } from "@/lib/slug";
+import { categorias, servicios as listaServicios, type Categoria, type ClaveCaracteristica, type ClaveMedida, type Contacto, type DatosContacto } from "./catalogo";
 
 /**
  * Perfiles DE EJEMPLO para el prototipo. Nombres y datos inventados.
@@ -24,13 +25,18 @@ export interface Perfil {
   publicado: string; // AAAA-MM-DD
   descripcion: string;
   idiomas: string[];
-  contacto: { whatsapp: boolean; telefono: boolean; correo: boolean };
+  contacto: Contacto;
+  categoria: Categoria;
+  atributos: Partial<Record<ClaveCaracteristica, string>>;
+  medidas?: Partial<Record<ClaveMedida, string>>;
+  servicios: string[];
+  peso?: number | null;
   tono: number; // matiz de la foto de marcador
   /** Perfiles reales: foto principal y medios aprobados (URL servidas por /api/medios). */
   foto?: string;
   medios?: Array<{ url: string; tipo: "foto" | "video" }>;
   caracteristicas?: string;
-  datosContacto?: { whatsapp?: string; telefono?: string; correo?: string };
+  datosContacto?: DatosContacto;
 }
 
 type Fila = [string, number, string, string, string, number, string, string, Plan, boolean, number, number, string, number];
@@ -79,7 +85,17 @@ export const perfiles: Perfil[] = filas.map((f, i) => ({
   tono: f[13],
   descripcion: descripciones[i % descripciones.length],
   idiomas: i % 3 === 0 ? ["Español", "Inglés"] : ["Español"],
-  contacto: { whatsapp: true, telefono: i % 2 === 0, correo: i % 3 !== 1 },
+  contacto: { whatsapp: true, llamadas: i % 2 === 0, sms: i % 4 === 0, telegram: i % 3 === 0, correo: i % 3 !== 1 },
+  categoria: i % 5 === 4 ? categorias[1] : categorias[0],
+  atributos: {
+    piel: ["Blanca", "Trigueña", "Morena", "Negra"][i % 4],
+    contextura: ["Delgada", "Atlética", "Media", "Curvilínea"][i % 4],
+    colorCabello: f[6].startsWith("Castaño") ? f[6] : f[6] === "Rubio oscuro" ? "Rubio" : f[6] === "Rojizo" ? "Pelirrojo" : f[6],
+    largoCabello: ["Largo", "Medio", "Muy largo"][i % 3],
+    formaCabello: ["Liso", "Ondulado", "Rizado"][i % 3],
+    ojos: f[7],
+  },
+  servicios: listaServicios.filter((_, j) => (i + j) % 3 === 0),
 }));
 
 export function buscarPerfil(slug: string) {

@@ -4,6 +4,7 @@ import { InsigniaPlan, InsigniaVerificado } from "@/components/Insignias";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { perfiles, type Perfil } from "@/data/perfiles";
 import { slugify } from "@/lib/slug";
+import { caracteristicas, clavesCaracteristicas, medidas } from "@/data/catalogo";
 import Galeria from "./Galeria";
 import Contacto from "./Contacto";
 import Reportar from "./Reportar";
@@ -16,8 +17,9 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
     ["Ciudad", `${p.ciudad}, ${p.departamento}`],
     ["Nacionalidad", p.nacionalidad],
     ["Estatura", p.estatura ? `${(p.estatura / 100).toFixed(2).replace(".", ",")} m` : ""],
-    ["Cabello", p.cabello],
-    ["Ojos", p.ojos],
+    ["Peso", p.peso ? `${p.peso} kg` : ""],
+    ...(Object.keys(medidas) as Array<keyof typeof medidas>).map((k) => [medidas[k], p.medidas?.[k] ?? ""]),
+    ...clavesCaracteristicas.map((k) => [caracteristicas[k].etiqueta, p.atributos[k] ?? (k === "colorCabello" ? p.cabello : k === "ojos" ? p.ojos : "")]),
     ["Idiomas", p.idiomas.join(", ")],
     ["Características", p.caracteristicas ?? ""],
   ].filter(([, v]) => v) as Array<[string, string]>;
@@ -45,7 +47,7 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
 
         <div className="min-w-0 lg:sticky lg:top-24 lg:h-fit">
           <h1 className="font-display text-5xl leading-none sm:text-6xl">{p.nombre}</h1>
-          <p className="mt-3 text-lg text-niebla">{p.edad} años · {p.ciudad}</p>
+          <p className="mt-3 text-lg text-niebla">{p.categoria} · {p.edad} años · {p.ciudad}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <InsigniaPlan plan={p.plan} />
             {p.verificado ? (
@@ -65,6 +67,17 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
               </div>
             ))}
           </dl>
+
+          {p.servicios.length > 0 && (
+            <div className="mt-8">
+              <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Servicios</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {p.servicios.map((x) => (
+                  <li key={x} className="rounded-full border border-grafito px-3 py-1 text-sm">{x}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <Contacto perfil={p} />
 

@@ -3,8 +3,9 @@ import { Suspense } from "react";
 import { db, type EstadoRegistro } from "@/lib/servidor/almacen";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 
-const estados: Array<[EstadoRegistro, string]> = [
+const estados: Array<[EstadoRegistro | "cambios", string]> = [
   ["pendiente", "Por revisar"],
+  ["cambios", "Cambios por revisar"],
   ["aprobado", "Publicados"],
   ["rechazado", "Rechazados"],
   ["retirado", "Retirados"],
@@ -13,14 +14,15 @@ const estados: Array<[EstadoRegistro, string]> = [
 
 async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
   await exigirAdmin();
-  const estado = ((await searchParams).estado as EstadoRegistro) || "pendiente";
+  const estado = ((await searchParams).estado as EstadoRegistro | "cambios") || "pendiente";
+  const coincide = (r: { estado: EstadoRegistro; perfil_pendiente?: unknown }, e: EstadoRegistro | "cambios") => (e === "cambios" ? !!r.perfil_pendiente : r.estado === e);
   const todos = await db().buscar("registros", {}, { campo: "creado", desc: true });
-  const lista = todos.filter((r) => r.estado === estado);
+  const lista = todos.filter((r) => coincide(r, estado));
   return (
     <>
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Estados">
         {estados.map(([e, t]) => {
-          const n = todos.filter((r) => r.estado === e).length;
+          const n = todos.filter((r) => coincide(r, e)).length;
           return (
             <Link key={e} href={`/admin?estado=${e}`} aria-current={e === estado ? "page" : undefined}
               className={`rounded-full px-4 py-2 font-label text-sm ${e === estado ? "bg-champagne text-onix" : "border border-grafito text-niebla hover:text-marfil"}`}>

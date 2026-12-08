@@ -71,14 +71,45 @@ create table if not exists public.bitacora (
 );
 create index if not exists bitacora_registro on public.bitacora (registro_id);
 
+-- Cuentas de las modelos (correo + contraseña) y códigos de verificación.
+create table if not exists public.cuentas (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  correo text not null unique,
+  clave_hash text not null,
+  correo_verificado boolean not null default false,
+  telefono_huella text,
+  ultimo_ingreso timestamptz
+);
+
+create table if not exists public.codigos (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  cuenta_id uuid not null references public.cuentas(id) on delete cascade,
+  canal text not null check (canal in ('correo','sms')),
+  destino_cifrado text not null,
+  codigo_hash text not null,
+  expira timestamptz not null,
+  intentos int not null default 0,
+  usado boolean not null default false
+);
+create index if not exists codigos_cuenta on public.codigos (cuenta_id);
+
+alter table public.registros add column if not exists cuenta_id uuid references public.cuentas(id) on delete set null;
+alter table public.registros add column if not exists perfil_pendiente jsonb;
+alter table public.registros add column if not exists cambios_en timestamptz;
+create index if not exists registros_cuenta on public.registros (cuenta_id);
+
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
 alter table public.consentimientos enable row level security;
 alter table public.reportes enable row level security;
 alter table public.bitacora enable row level security;
+alter table public.cuentas enable row level security;
+alter table public.codigos enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { ordenar, perfiles as ejemplos, valoresUnicos, type Orden, type Perfil } from "@/data/perfiles";
+import { caracteristicas, categorias, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
 
 interface Filtros {
   departamento: string;
@@ -13,7 +14,9 @@ interface Filtros {
   edadMax: number;
   nacionalidad: string;
   estaturaMin: number;
-  cabello: string;
+  categoria: string;
+  atributos: Partial<Record<ClaveCaracteristica, string>>;
+  servicios: string[];
   verificadas: boolean;
   premium: boolean;
   conFotos: boolean;
@@ -30,7 +33,6 @@ const ordenes: Array<[Orden, string]> = [
 
 export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudadFija?: { nombre: string; departamento: string }; perfiles?: Perfil[] }) {
   const nacionalidades = useMemo(() => valoresUnicos(perfiles, "nacionalidad"), [perfiles]);
-  const coloresCabello = useMemo(() => valoresUnicos(perfiles, "cabello"), [perfiles]);
   const sp = useSearchParams();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -41,7 +43,9 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
     edadMax: 60,
     nacionalidad: "",
     estaturaMin: 0,
-    cabello: "",
+    categoria: (categorias as readonly string[]).includes(sp.get("categoria") ?? "") ? sp.get("categoria")! : "",
+    atributos: {},
+    servicios: [],
     verificadas: sp.get("verificadas") === "1",
     premium: false,
     conFotos: false,
@@ -63,7 +67,9 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
         p.edad <= f.edadMax &&
         (!f.nacionalidad || p.nacionalidad === f.nacionalidad) &&
         p.estatura >= f.estaturaMin &&
-        (!f.cabello || p.cabello === f.cabello) &&
+        (!f.categoria || p.categoria === f.categoria) &&
+        clavesCaracteristicas.every((k) => !f.atributos[k] || p.atributos[k] === f.atributos[k]) &&
+        f.servicios.every((x) => p.servicios.includes(x)) &&
         (!f.verificadas || p.verificado) &&
         (!f.premium || p.plan !== "gratuito") &&
         (!f.conFotos || p.fotos > 0) &&
@@ -76,7 +82,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
     setF({
       departamento: ciudadFija?.departamento ?? "",
       ciudad: ciudadFija?.nombre ?? "",
-      edadMin: 18, edadMax: 60, nacionalidad: "", estaturaMin: 0, cabello: "",
+      edadMin: 18, edadMax: 60, nacionalidad: "", estaturaMin: 0, categoria: "", atributos: {}, servicios: [],
       verificadas: false, premium: false, conFotos: false, conVideos: false, orden: "destacados",
     });
     if (!ciudadFija) router.replace("/buscar");
@@ -108,8 +114,26 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
         </div>
       </div>
 
+      {/* Categorías */}
+      <nav aria-label="Categorías" className="mt-6 -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+        {["", ...categorias].map((c) => {
+          const activo = f.categoria === c;
+          return (
+            <button
+              key={c || "todas"}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => cambiar("categoria", c)}
+              className={`min-h-10 shrink-0 rounded-lg border px-4 font-label text-sm tracking-wide whitespace-nowrap transition ${activo ? "border-champagne bg-champagne/15 text-champagne-claro" : "border-grafito text-niebla hover:border-champagne/60 hover:text-marfil"}`}
+            >
+              {c || "Todas"}
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Filtros rápidos */}
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {rapidos.map(([k, t]) => {
           const activo = f[k] as boolean;
           return (
@@ -158,13 +182,40 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
             <label htmlFor="est" className="etiqueta">Estatura mínima: {f.estaturaMin ? `${f.estaturaMin} cm` : "cualquiera"}</label>
             <input id="est" type="range" min={0} max={180} step={5} value={f.estaturaMin} onChange={(e) => cambiar("estaturaMin", Number(e.target.value))} className="w-full accent-champagne" />
           </div>
-          <div>
-            <label htmlFor="cab" className="etiqueta">Color de cabello</label>
-            <select id="cab" className="campo" value={f.cabello} onChange={(e) => cambiar("cabello", e.target.value)}>
-              <option value="">Cualquiera</option>
-              {coloresCabello.map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </div>
+          <details className="group" open={clavesCaracteristicas.some((k) => f.atributos[k])}>
+            <summary className="cursor-pointer list-none font-label text-sm text-marfil">
+              Características físicas <span className="text-niebla group-open:hidden">+</span>
+            </summary>
+            <div className="mt-3 space-y-3">
+              {clavesCaracteristicas.map((k) => (
+                <div key={k}>
+                  <label htmlFor={`f-${k}`} className="etiqueta">{caracteristicas[k].etiqueta}</label>
+                  <select id={`f-${k}`} className="campo" value={f.atributos[k] ?? ""} onChange={(e) => cambiar("atributos", { ...f.atributos, [k]: e.target.value })}>
+                    <option value="">Cualquiera</option>
+                    {caracteristicas[k].opciones.map((o) => <option key={o}>{o}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </details>
+          <details className="group" open={f.servicios.length > 0}>
+            <summary className="cursor-pointer list-none font-label text-sm text-marfil">
+              Servicios {f.servicios.length > 0 && <span className="text-champagne">({f.servicios.length})</span>} <span className="text-niebla group-open:hidden">+</span>
+            </summary>
+            <div className="mt-3 space-y-1">
+              {servicios.map((x) => (
+                <label key={x} className="flex min-h-9 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-champagne"
+                    checked={f.servicios.includes(x)}
+                    onChange={(e) => cambiar("servicios", e.target.checked ? [...f.servicios, x] : f.servicios.filter((y) => y !== x))}
+                  />
+                  {x}
+                </label>
+              ))}
+            </div>
+          </details>
           <button type="button" onClick={limpiar} className="boton-linea w-full">Limpiar filtros</button>
         </aside>
 

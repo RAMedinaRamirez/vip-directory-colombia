@@ -5,6 +5,7 @@ import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
+import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
 
@@ -22,9 +23,14 @@ export interface DatosPublicos {
   ojos: string;
   caracteristicas: string;
   descripcion: string;
-  contacto: { whatsapp: boolean; telefono: boolean; correo: boolean };
+  /** Registros antiguos usan { telefono }; ver normalizarContacto. */
+  contacto: Partial<Record<string, boolean>>;
   /** Solo los medios autorizados, copiados de los datos privados. */
-  datosContacto: { whatsapp?: string; telefono?: string; correo?: string };
+  datosContacto: DatosContacto;
+  categoria?: string;
+  atributos?: Partial<Record<ClaveCaracteristica, string>>;
+  medidas?: Partial<Record<ClaveMedida, string>>;
+  servicios?: string[];
 }
 
 export interface DatosPrivados {
@@ -33,6 +39,7 @@ export interface DatosPrivados {
   nacimiento: string;
   telefono: string;
   whatsapp: string;
+  telegram?: string;
   correo: string;
   pais: string;
   departamento: string;
@@ -56,6 +63,35 @@ export interface Registro {
   motivo: string | null;
   ip: string | null;
   user_agent: string | null;
+  /** Cuenta de la modelo dueña del registro. */
+  cuenta_id?: string | null;
+  /** Cambios del perfil público que esperan revisión del administrador. */
+  perfil_pendiente?: DatosPublicos | null;
+  cambios_en?: string | null;
+}
+
+export interface Cuenta {
+  id: string;
+  creado: string;
+  correo: string;
+  clave_hash: string;
+  correo_verificado: boolean;
+  /** Huella del último teléfono verificado por SMS. */
+  telefono_huella: string | null;
+  ultimo_ingreso: string | null;
+}
+
+export interface Codigo {
+  id: string;
+  creado: string;
+  cuenta_id: string;
+  canal: "correo" | "sms";
+  /** Teléfono o correo de destino, cifrado. */
+  destino_cifrado: string;
+  codigo_hash: string;
+  expira: string;
+  intentos: number;
+  usado: boolean;
 }
 
 export type ClaseArchivo = "documento_frente" | "documento_reverso" | "selfie" | "foto" | "video";
@@ -111,6 +147,8 @@ interface Tablas {
   consentimientos: Consentimiento;
   reportes: Reporte;
   bitacora: Bitacora;
+  cuentas: Cuenta;
+  codigos: Codigo;
 }
 type NombreTabla = keyof Tablas;
 
@@ -195,9 +233,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return JSON.parse(await readFile(archivoDb, "utf8"));
+    return { cuentas: [], codigos: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

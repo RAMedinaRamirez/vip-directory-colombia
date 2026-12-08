@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { perfiles as ejemplos, type Perfil } from "@/data/perfiles";
+import { categorias, normalizarContacto, type Categoria } from "@/data/catalogo";
 import { db, type Archivo, type Registro } from "./almacen";
 import { config } from "./config";
 
@@ -31,7 +32,12 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
     publicado: (r.publicado_en ?? r.creado).slice(0, 10),
     descripcion: u.descripcion,
     idiomas: [],
-    contacto: u.contacto,
+    contacto: normalizarContacto(u.contacto),
+    categoria: (categorias as readonly string[]).includes(u.categoria ?? "") ? (u.categoria as Categoria) : "Escorts",
+    atributos: { ...(u.cabello ? { colorCabello: u.cabello } : {}), ...(u.ojos ? { ojos: u.ojos } : {}), ...u.atributos },
+    medidas: u.medidas,
+    servicios: u.servicios ?? [],
+    peso: u.peso,
     tono: tono(r.slug),
     foto: medios.find((m) => m.tipo === "foto")?.url,
     medios,

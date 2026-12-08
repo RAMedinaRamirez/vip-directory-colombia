@@ -1,3 +1,4 @@
+import { correoConfigurado, smsConfigurado, smsExigido } from "@/lib/servidor/mensajes";
 import { connection } from "next/server";
 import { config, esModoLocal } from "@/lib/servidor/config";
 import { db } from "@/lib/servidor/almacen";
@@ -16,6 +17,7 @@ export async function GET() {
   if (!faltan.length) {
     try {
       await db().buscar("registros", { estado: "aprobado" });
+      await db().buscar("cuentas", { correo: "salud@prueba" });
       baseDeDatos = "ok";
     } catch (e) {
       baseDeDatos = e instanceof Error ? e.message.slice(0, 200) : "error";
@@ -27,5 +29,7 @@ export async function GET() {
       almacenamiento = e instanceof Error ? e.message.slice(0, 200) : "error";
     }
   }
-  return Response.json({ modoLocal: esModoLocal(), faltan, baseDeDatos, almacenamiento }, { headers: { "Cache-Control": "no-store" } });
+  const correo = correoConfigurado() ? "configurado" : "falta RESEND_API_KEY / CORREO_REMITENTE";
+  const sms = smsConfigurado() ? "configurado" : smsExigido() ? "exigido sin Twilio (SMS_OBLIGATORIO=1)" : "desactivado: se activa solo al poner TWILIO_*";
+  return Response.json({ modoLocal: esModoLocal(), faltan, baseDeDatos, almacenamiento, correo, sms }, { headers: { "Cache-Control": "no-store" } });
 }
