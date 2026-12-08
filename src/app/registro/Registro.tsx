@@ -99,7 +99,9 @@ export default function Registro() {
       if (tg && !/^[A-Za-z0-9_]{5,32}$/.test(tg)) return "Revisa tu usuario de Telegram (5 a 32 letras, números o _).";
     }
     if (paso === 1) {
-      if (!archivos.some((a) => a.tipo === "foto" && a.progreso === 100)) return "Sube al menos una fotografía.";
+      if (archivos.some((a) => !a.remotoId && !a.error)) return "Espera a que terminen de subir tus archivos.";
+      if (archivos.some((a) => a.error)) return "Algunos archivos no se subieron: reintenta o elimínalos.";
+      if (!archivos.some((a) => a.tipo === "foto" && a.remotoId)) return "Sube al menos una fotografía.";
     }
     if (paso === 2) {
       const req: Array<keyof typeof personal> = ["nombres", "apellidos", "nacimiento", "departamento", "ciudad", "numeroDoc"];
@@ -281,7 +283,7 @@ export default function Registro() {
           </div>
         )}
 
-        {paso === 1 && <CargadorMultimedia archivos={archivos} setArchivos={setArchivos} />}
+        {paso === 1 && <CargadorMultimedia archivos={archivos} setArchivos={setArchivos} envio={envio} />}
 
         {paso === 2 && (
           <div className="grid gap-5 sm:grid-cols-2">
@@ -378,7 +380,7 @@ export default function Registro() {
           <div className="mt-6 rounded-xl border border-grafito bg-onix p-4 text-sm" aria-live="polite">
             <p className="font-label text-xs tracking-widest text-champagne uppercase">Enviando de forma segura…</p>
             <ul className="mt-2 space-y-1 text-niebla">
-              {[["documento_frente", "Documento · frente"], ["documento_reverso", "Documento · reverso"], ["selfie", "Rostro con documento"], ...archivos.map((a) => [a.id, a.nombre])].map(([k, t]) => (
+              {[["documento_frente", "Documento · frente"], ["documento_reverso", "Documento · reverso"], ["selfie", "Rostro con documento"], ...archivos.filter((a) => !a.remotoId).map((a) => [a.id, a.nombre])].map(([k, t]) => (
                 <li key={k} className="flex justify-between gap-3"><span className="truncate">{t}</span><span className="tabular-nums">{progreso[k] ?? 0} %</span></li>
               ))}
             </ul>

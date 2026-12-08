@@ -24,8 +24,27 @@ function limitar(ip: string) {
   porIp.set(ip, lista);
 }
 
-export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string, agente: string) {
+/** Crea un borrador vacío para poder subir las fotos antes de completar los datos. */
+export async function iniciarBorrador(ip: string, agente: string) {
   limitar(ip);
+  const id = nuevoId();
+  const vacioPrivado: DatosPrivados = { nombres: "", apellidos: "", nacimiento: "", telefono: "", whatsapp: "", correo: "", pais: "", departamento: "", ciudad: "", tipoDoc: "", numeroDoc: "" };
+  const vacioPublico: DatosPublicos = {
+    artistico: "(sin completar)", edadPublica: 0, ciudad: "", departamento: "", nacionalidad: "", estatura: null, peso: null,
+    cabello: "", ojos: "", caracteristicas: "", descripcion: "", contacto: {}, datosContacto: {},
+  };
+  await db().insertar("registros", [{
+    id, creado: ahora(), estado: "borrador", slug: `borrador-${id}`, perfil: vacioPublico,
+    privado_cifrado: cifrarTexto(JSON.stringify(vacioPrivado)), huella_documento: `borrador-${id}`, huella_correo: `borrador-${id}`,
+    edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente,
+  }]);
+  await registrarBitacora(id, "borrador_iniciado", `IP ${ip}`);
+  return { id, token: firmar(`registro:${id}`) };
+}
+
+export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string, agente: string) {
+  const existente = cuerpo.id ? await borrador(cuerpo.id, cuerpo.token) : null;
+  if (!existente) limitar(ip);
   const p = (cuerpo.personal ?? {}) as Record<string, unknown>;
   const u = (cuerpo.publico ?? {}) as Record<string, unknown>;
   const acept = (cuerpo.aceptados ?? {}) as Record<string, unknown>;
@@ -90,14 +109,21 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   let slug = base;
   for (let i = 2; (await db().buscar("registros", { slug })).length; i++) slug = `${base}-${i}`;
 
-  const id = nuevoId();
+  const id = existente?.id ?? nuevoId();
   const registro: Registro = {
-    id, creado: ahora(), estado: "borrador", slug, perfil: publico,
+    id, creado: existente?.creado ?? ahora(), estado: "borrador", slug, perfil: publico,
     privado_cifrado: cifrarTexto(JSON.stringify(privado)),
     huella_documento: huellaDoc, huella_correo: huella(privado.correo),
     edad_verificada: false, revisado_en: null, publicado_en: null, motivo: null, ip, user_agent: agente,
   };
-  await db().insertar("registros", [registro]);
+  if (existente) {
+    const { id: _id, ...cambios } = registro;
+    void _id;
+    await db().actualizar("registros", id, cambios);
+    for (const c of await db().buscar("consentimientos", { registro_id: id })) await db().borrar("consentimientos", c.id);
+  } else {
+    await db().insertar("registros", [registro]);
+  }
   await db().insertar("consentimientos", consentimientos.map((c) => ({
     id: nuevoId(), registro_id: id, clave: c.id, documento: c.doc, version: c.version, texto: c.texto,
     aceptado_cliente: txt(acept[c.id], 60), registrado_en: ahora(), ip, user_agent: agente,
@@ -152,9 +178,34 @@ export async function confirmarArchivo(cuerpo: Record<string, unknown>) {
   await db().actualizar("archivos", a.id, { subido: true });
 }
 
+export async function borrarArchivo(cuerpo: Record<string, unknown>) {
+  const r = await borrador(cuerpo.id, cuerpo.token);
+  const [a] = await db().buscar("archivos", { id: String(cuerpo.archivoId), registro_id: r.id });
+  if (!a || (a.clase !== "foto" && a.clase !== "video")) throw new ErrorUsuario("Archivo no encontrado.");
+  await db().borrarObjetos([a.ruta]).catch(() => {});
+  await db().borrar("archivos", a.id);
+}
+
 export async function enviarRegistro(cuerpo: Record<string, unknown>) {
   const r = await borrador(cuerpo.id, cuerpo.token);
-  const archivos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.subido);
+  if (r.slug.startsWith("borrador-")) throw new ErrorUsuario("Completa los datos del registro antes de enviarlo.");
+  const todos = await db().buscar("archivos", { registro_id: r.id });
+  // Orden elegido por la persona; la portada va de primera.
+  const orden = Array.isArray(cuerpo.orden) ? cuerpo.orden.map(String) : [];
+  const portada = typeof cuerpo.portada === "string" ? cuerpo.portada : "";
+  for (const a of todos) {
+    if (a.clase !== "foto" && a.clase !== "video") continue;
+    const i = orden.indexOf(a.id);
+    const nuevo = a.id === portada && a.clase === "foto" ? -1 : i >= 0 ? i : 999;
+    if (nuevo !== a.orden) await db().actualizar("archivos", a.id, { orden: nuevo });
+  }
+  // Archivos que se empezaron a subir y nunca terminaron.
+  const colgados = todos.filter((a) => !a.subido && (a.clase === "foto" || a.clase === "video"));
+  if (colgados.length) {
+    await db().borrarObjetos(colgados.map((a) => a.ruta)).catch(() => {});
+    for (const a of colgados) await db().borrar("archivos", a.id);
+  }
+  const archivos = todos.filter((a) => a.subido);
   for (const c of CLASES_DOC) if (!archivos.some((a) => a.clase === c)) throw new ErrorUsuario("Faltan imágenes del documento o la selfie.");
   if (!archivos.some((a) => a.clase === "foto")) throw new ErrorUsuario("Sube al menos una fotografía.");
   await db().actualizar("registros", r.id, { estado: "pendiente" });
