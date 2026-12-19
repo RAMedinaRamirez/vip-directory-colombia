@@ -8,6 +8,7 @@ import { cifrar, cifrarTexto, descifrarTexto, firmaValida, firmar, huella } from
 import { exigirCuenta, huellaTelefono, normalizarTelefono } from "./cuentas";
 import { smsExigido } from "./mensajes";
 import { conservarBeneficios, referenteValido } from "./fundadoras";
+import { avisarPendientes } from "./avisosAdmin";
 
 import { ErrorUsuario } from "./errores";
 export { ErrorUsuario };
@@ -194,12 +195,34 @@ export async function editarPerfil(cuerpo: Record<string, unknown>) {
     // El perfil publicado no cambia hasta que el administrador revise.
     await db().actualizar("registros", r.id, { perfil_pendiente: conservarBeneficios(r.perfil, publico), cambios_en: ahora() });
     await registrarBitacora(r.id, "cambios_enviados");
+    await avisarPendientes("cambios");
     return { estado: "cambios_pendientes" };
   }
   // Pendiente o rechazado: se actualiza el registro y vuelve a revisión.
   await db().actualizar("registros", r.id, { perfil: conservarBeneficios(r.perfil, publico), perfil_pendiente: null, cambios_en: ahora(), estado: "pendiente", motivo: null });
   await registrarBitacora(r.id, "perfil_editado_en_revision");
+  await avisarPendientes("nuevo");
   return { estado: "pendiente" };
+}
+
+/**
+ * Edición del perfil público por un administrador. No cambia el estado: un perfil
+ * sin aprobar sigue sin publicarse; uno aprobado se actualiza porque el propio admin lo revisó.
+ */
+export async function editarPerfilAdmin(id: string, cuerpo: Record<string, unknown>, usuarioAdmin: string) {
+  const [r] = await db().buscar("registros", { id });
+  if (!r || r.estado === "borrador") throw new ErrorUsuario("Registro no encontrado.");
+  const privado = JSON.parse(descifrarTexto(r.privado_cifrado)) as DatosPrivados;
+  const p = (cuerpo.contactos ?? {}) as Record<string, unknown>;
+  const nuevos: DatosPrivados = {
+    ...privado,
+    telefono: normalizarTelefono(p.telefono) || privado.telefono,
+    whatsapp: txt(p.whatsapp, 30),
+    telegram: limpiarTelegram(p.telegram),
+  };
+  const publico = construirPublico((cuerpo.publico ?? {}) as Record<string, unknown>, nuevos, { ciudad: privado.ciudad, departamento: privado.departamento });
+  await db().actualizar("registros", r.id, { perfil: conservarBeneficios(r.perfil, publico), privado_cifrado: cifrarTexto(JSON.stringify(nuevos)) });
+  await registrarBitacora(r.id, "editado_por_admin", usuarioAdmin);
 }
 
 async function borrador(id: unknown, token: unknown) {
@@ -280,4 +303,5 @@ export async function enviarRegistro(cuerpo: Record<string, unknown>) {
   if (!archivos.some((a) => a.clase === "foto")) throw new ErrorUsuario("Sube al menos una fotografía.");
   await db().actualizar("registros", r.id, { estado: "pendiente" });
   await registrarBitacora(r.id, "enviado_a_revision");
+  await avisarPendientes("nuevo");
 }

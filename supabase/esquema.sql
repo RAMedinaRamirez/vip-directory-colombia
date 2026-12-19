@@ -100,6 +100,19 @@ alter table public.registros add column if not exists perfil_pendiente jsonb;
 alter table public.registros add column if not exists cambios_en timestamptz;
 create index if not exists registros_cuenta on public.registros (cuenta_id);
 
+-- Cuentas del panel de administración (usuario + contraseña).
+create table if not exists public.administradores (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  usuario text not null unique,
+  clave_hash text not null,
+  correo text,
+  recibe_avisos boolean not null default true,
+  activo boolean not null default true,
+  debe_cambiar_clave boolean not null default false,
+  ultimo_ingreso timestamptz
+);
+
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
 alter table public.consentimientos enable row level security;
@@ -107,9 +120,10 @@ alter table public.reportes enable row level security;
 alter table public.bitacora enable row level security;
 alter table public.cuentas enable row level security;
 alter table public.codigos enable row level security;
+alter table public.administradores enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.administradores from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
