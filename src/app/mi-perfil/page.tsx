@@ -9,6 +9,10 @@ import { miRegistro } from "@/lib/servidor/registros";
 import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import EditorPerfil from "./EditorPerfil";
+import EnlaceReferido from "./EnlaceReferido";
+import { premiumVigente, referidasPremiadas } from "@/lib/servidor/fundadoras";
+import { headers } from "next/headers";
+import { DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
 
 export const metadata = { title: "Mi perfil", robots: { index: false } };
 
@@ -53,6 +57,11 @@ export default async function MiPerfil() {
   };
   const telVerificado = cuenta.telefono_huella && cuenta.telefono_huella === huellaTelefono(privado.telefono) ? normalizarTelefono(privado.telefono) : "";
   const e = estados[r.estado] ?? estados.pendiente;
+  const premiumHasta = premiumVigente(r.perfil);
+  const h = await headers();
+  const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "directoriovip.com"}`;
+  const referidas = r.estado === "aprobado" ? await referidasPremiadas(r.id) : 0;
+  const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Bogota" });
 
   return (
     <div className="mx-auto max-w-3xl px-5 pt-10">
@@ -76,6 +85,24 @@ export default async function MiPerfil() {
         {r.estado === "rechazado" && r.motivo && <p className="mt-3 rounded-lg bg-onix px-4 py-3 text-sm">Motivo: {r.motivo}</p>}
         {r.perfil_pendiente && <p className="mt-3 rounded-lg border border-champagne/30 bg-champagne/5 px-4 py-3 text-sm">Tienes cambios esperando revisión. Mientras tanto se sigue mostrando la versión aprobada.</p>}
       </div>
+
+      {r.estado === "aprobado" && (
+        <div className="mt-4 rounded-2xl border border-champagne/30 bg-carbon p-5">
+          {(r.perfil.fundadora || premiumHasta) && (
+            <p className="mb-4 text-sm">
+              {r.perfil.fundadora && <span className="mr-2 font-label tracking-widest text-champagne uppercase">Fundadora</span>}
+              {premiumHasta ? <>Tienes Premium gratis hasta el <strong className="text-champagne-claro">{fecha(premiumHasta)}</strong>.</> : null}
+            </p>
+          )}
+          <p className="font-label text-xs tracking-widest text-niebla uppercase">Tu enlace de referido</p>
+          <p className="mt-1 text-sm text-niebla">
+            Por cada persona que se registre con tu enlace y sea verificada, sumas {DIAS_PREMIUM_REFERIDO} días de Premium gratis.
+            Compártelo solo con personas mayores de edad que ya se anuncian por su cuenta.
+          </p>
+          <EnlaceReferido enlace={`${origen}/publica-gratis?ref=${r.slug}`} />
+          <p className="mt-2 text-xs text-niebla">Referidas verificadas: {referidas}</p>
+        </div>
+      )}
 
       <p className="mt-6 text-sm text-niebla">
         Aquí solo puedes editar tu perfil público. Cada cambio lo revisa nuestro equipo antes de publicarse. Para cambiar tus datos personales, fotos o

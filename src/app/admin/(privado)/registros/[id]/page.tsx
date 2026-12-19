@@ -100,6 +100,8 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <Fila k="WhatsApp" v={privado.whatsapp} />
             <Fila k="Telegram" v={privado.telegram ? `@${privado.telegram}` : ""} />
             <Fila k="Correo (cuenta)" v={privado.correo} />
+            <Fila k="Referida por" v={privado.referidoPor ? <a href={`/modelos/${privado.referidoPor}`} className="text-champagne hover:underline">{privado.referidoPor}</a> : ""} />
+            <Fila k="Fundadora" v={r.perfil.fundadora ? `Sí${r.perfil.premiumHasta ? ` · Premium hasta ${r.perfil.premiumHasta.slice(0, 10)}` : ""}` : r.perfil.premiumHasta ? `No · Premium hasta ${r.perfil.premiumHasta.slice(0, 10)}` : "No"} />
             <Fila k="Registrado" v={`${fecha(r.creado)} · IP ${r.ip ?? "—"}`} />
           </dl>
           <h3 className="mt-6 font-label text-xs tracking-widest text-niebla uppercase">Documento y rostro</h3>

@@ -7,6 +7,7 @@ import SelectorUbicacion from "@/components/SelectorUbicacion";
 import CargadorMultimedia, { type Archivo } from "./CargadorMultimedia";
 import CamposPerfil, { Campo, Seccion, perfilVacio, validarPerfil, type FormPerfil } from "./CamposPerfil";
 import { api, enviarRegistro, type Envio } from "./subida";
+import { guardarReferido, leerReferido } from "@/lib/referido";
 
 const pasos = ["Registro", "Perfil público", "Fotos y videos", "Datos personales y verificación", "Consentimientos"];
 const ULTIMO = pasos.length - 1;
@@ -37,6 +38,10 @@ export default function Registro() {
   const [yaRegistrada, setYaRegistrada] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    guardarReferido(new URLSearchParams(window.location.search).get("ref"));
+  }, []);
 
   useEffect(() => {
     fetch("/api/cuenta/estado", { cache: "no-store" })
@@ -115,7 +120,7 @@ export default function Registro() {
     try {
       await enviarRegistro({
         envio: envio.current,
-        datos: { personal, publico, aceptados },
+        datos: { personal, publico, aceptados, referido: leerReferido() },
         documentos: [
           { clase: "documento_frente", file: docFrente! },
           { clase: "documento_reverso", file: docReverso! },

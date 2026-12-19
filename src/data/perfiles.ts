@@ -37,6 +37,8 @@ export interface Perfil {
   medios?: Array<{ url: string; tipo: "foto" | "video" }>;
   caracteristicas?: string;
   datosContacto?: DatosContacto;
+  /** Distintivo de la oferta de lanzamiento. */
+  fundadora?: boolean;
 }
 
 type Fila = [string, number, string, string, string, number, string, string, Plan, boolean, number, number, string, number];

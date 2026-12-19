@@ -11,5 +11,8 @@
   "keep_vars": true,
   // Con los comandos por defecto de Cloudflare (`npm run build` + `npx wrangler deploy`),
   // wrangler ejecuta este paso antes de publicar y genera .open-next/.
-  "build": { "command": "npx opennextjs-cloudflare build" }
+  "build": { "command": "npx opennextjs-cloudflare build" },
+  // Vistas previas de los PR (Cloudflare usa `wrangler preview` en ramas que no son main).
+  // No heredan los secretos de producción: sirven para comprobar que compila.
+  "previews": {}
 }

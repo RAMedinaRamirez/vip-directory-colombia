@@ -27,6 +27,7 @@ export default function Pie() {
         <div>
           <h3 className="font-label text-sm tracking-widest text-champagne uppercase">Plataforma</h3>
           <ul className="mt-4 space-y-2 text-sm text-niebla">
+            <li><Link href="/publica-gratis" className="hover:text-marfil">Publica gratis · Fundadoras</Link></li>
             <li><Link href="/registro" className="hover:text-marfil">Publicar perfil</Link></li>
             <li><Link href="/planes" className="hover:text-marfil">Planes y precios</Link></li>
             <li><Link href="/ingresar" className="hover:text-marfil">Panel de modelos</Link></li>
