@@ -59,7 +59,11 @@ export async function aprobar(form: FormData) {
   } catch (e) {
     console.error("Beneficios Fundadora/referido", e);
   }
-  await avisar(r, "Tu perfil fue aprobado", "Tu perfil ya está publicado en el directorio.");
+  const [aprobado] = await db().buscar("registros", { id });
+  const extra = aprobado?.perfil.fundadora
+    ? "\n\nEres Fundadora: tienes Premium gratis por 6 meses. En «Mi perfil» encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días más de Premium."
+    : "\n\nEn «Mi perfil» encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días de Premium gratis.";
+  await avisar(r, "Tu perfil fue aprobado", `Tu perfil ya está publicado en el directorio.${extra}`);
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
 }
