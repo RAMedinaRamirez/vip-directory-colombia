@@ -25,3 +25,19 @@ export function InsigniaVerificado({ verificado, grande = false }: { verificado:
     </span>
   );
 }
+
+export function InsigniaFundadora({ fundadora, grande = false }: { fundadora?: boolean; grande?: boolean }) {
+  if (!fundadora) return null;
+  return (
+    <span
+      title="Una de las primeras perfiles verificadas del directorio"
+      className={`inline-flex items-center gap-1.5 rounded-full border border-champagne/50 bg-onix/70 px-2.5 py-1 font-label tracking-widest text-champagne uppercase ${grande ? "text-xs" : "text-[10px]"}`}
+    >
+      <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
+        <path d="M8 1.5 L13 6 L8 14.5 L3 6 Z" fill="none" stroke="#CBB68A" strokeWidth="1.3" />
+        <path d="M3 6 H13" stroke="#CBB68A" strokeWidth="1.1" />
+      </svg>
+      Fundadora
+    </span>
+  );
+}

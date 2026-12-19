@@ -1,4 +1,5 @@
 import { empresa } from "@/data/empresa";
+import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, MESES_PREMIUM_FUNDADORA } from "@/data/fundadoras";
 
 export const metadata = { title: "Ayuda y soporte" };
 
@@ -7,6 +8,7 @@ const preguntas = [
   ["¿Cómo verifican la edad y la identidad?", "Nuestro equipo revisa a mano las dos caras de tu documento y una foto de tu rostro sosteniéndolo, y comprueba que tengas 18 años o más. Ningún perfil se publica sin esa revisión. Más adelante usaremos un proveedor especializado de verificación."],
   ["¿Mis datos personales son públicos?", "No. Nombre legal, documento, dirección y datos de contacto privados nunca aparecen en el perfil. Solo se muestra lo que tú autorizas."],
   ["¿Cuánto cuesta publicar?", "Por ahora publicar es gratis. Los planes Premium y VIP, con más visibilidad y pago en pesos colombianos, se activarán más adelante."],
+  ["¿Qué es la oferta Fundadoras?", `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${MESES_PREMIUM_FUNDADORA} meses de Premium gratis y el distintivo Fundadora. Además, cada perfil publicado tiene un enlace de referido: por cada persona que se registre con él y sea verificada, suma ${DIAS_PREMIUM_REFERIDO} días de Premium. El premio es tiempo de Premium, nunca dinero.`],
 ];
 
 export default function Ayuda() {

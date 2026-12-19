@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FotoMarcador from "@/components/FotoMarcador";
-import { InsigniaPlan, InsigniaVerificado } from "@/components/Insignias";
+import { InsigniaFundadora, InsigniaPlan, InsigniaVerificado } from "@/components/Insignias";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { perfiles, type Perfil } from "@/data/perfiles";
 import { slugify } from "@/lib/slug";
@@ -39,6 +39,7 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
             <FotoMarcador src={p.foto} tono={p.tono} nombre={p.nombre} className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" />
             <div className="absolute top-4 left-4 flex gap-2">
               <InsigniaPlan plan={p.plan} />
+              <InsigniaFundadora fundadora={p.fundadora} />
               <InsigniaVerificado verificado={p.verificado} />
             </div>
           </div>
@@ -50,6 +51,7 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
           <p className="mt-3 text-lg text-niebla">{p.categoria} · {p.edad} años · {p.ciudad}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <InsigniaPlan plan={p.plan} />
+            <InsigniaFundadora fundadora={p.fundadora} grande />
             {p.verificado ? (
               <InsigniaVerificado verificado grande />
             ) : (

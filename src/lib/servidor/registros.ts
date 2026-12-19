@@ -7,6 +7,7 @@ import { ahora, db, nuevoId, registrarBitacora, type Cuenta, type DatosPrivados,
 import { cifrar, cifrarTexto, descifrarTexto, firmaValida, firmar, huella } from "./cifrado";
 import { exigirCuenta, huellaTelefono, normalizarTelefono } from "./cuentas";
 import { smsExigido } from "./mensajes";
+import { conservarBeneficios, referenteValido } from "./fundadoras";
 
 import { ErrorUsuario } from "./errores";
 export { ErrorUsuario };
@@ -115,6 +116,8 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
     pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
     tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
   };
+  const referidoPor = await referenteValido(cuerpo.referido, cuenta.id);
+  if (referidoPor) privado.referidoPor = referidoPor;
   const req: Array<keyof DatosPrivados> = ["nombres", "apellidos", "nacimiento", "telefono", "departamento", "ciudad", "numeroDoc"];
   if (req.some((k) => !privado[k])) throw new ErrorUsuario("Completa todos los campos obligatorios.");
   exigirTelefonoVerificado(cuenta, privado.telefono);
@@ -159,6 +162,7 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
     aceptado_cliente: txt(acept[c.id], 60), registrado_en: ahora(), ip, user_agent: agente,
   })));
   await registrarBitacora(id, "registro_creado", `IP ${ip}`);
+  if (referidoPor) await registrarBitacora(id, "referido", `Llegó con el enlace de ${referidoPor}`);
   return { id, token: firmar(`registro:${id}`) };
 }
 
@@ -188,12 +192,12 @@ export async function editarPerfil(cuerpo: Record<string, unknown>) {
   await db().actualizar("registros", r.id, { privado_cifrado: cifrarTexto(JSON.stringify(nuevos)) });
   if (r.estado === "aprobado") {
     // El perfil publicado no cambia hasta que el administrador revise.
-    await db().actualizar("registros", r.id, { perfil_pendiente: publico, cambios_en: ahora() });
+    await db().actualizar("registros", r.id, { perfil_pendiente: conservarBeneficios(r.perfil, publico), cambios_en: ahora() });
     await registrarBitacora(r.id, "cambios_enviados");
     return { estado: "cambios_pendientes" };
   }
   // Pendiente o rechazado: se actualiza el registro y vuelve a revisión.
-  await db().actualizar("registros", r.id, { perfil: publico, perfil_pendiente: null, cambios_en: ahora(), estado: "pendiente", motivo: null });
+  await db().actualizar("registros", r.id, { perfil: conservarBeneficios(r.perfil, publico), perfil_pendiente: null, cambios_en: ahora(), estado: "pendiente", motivo: null });
   await registrarBitacora(r.id, "perfil_editado_en_revision");
   return { estado: "pendiente" };
 }

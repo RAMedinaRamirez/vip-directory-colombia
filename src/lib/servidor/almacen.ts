@@ -31,6 +31,10 @@ export interface DatosPublicos {
   atributos?: Partial<Record<ClaveCaracteristica, string>>;
   medidas?: Partial<Record<ClaveMedida, string>>;
   servicios?: string[];
+  /** Una de las primeras perfiles aprobadas (oferta Fundadoras). Lo asigna el servidor, nunca el formulario. */
+  fundadora?: boolean;
+  /** Premium gratis hasta esta fecha (Fundadoras y referidos). Lo asigna el servidor. */
+  premiumHasta?: string;
 }
 
 export interface DatosPrivados {
@@ -46,6 +50,8 @@ export interface DatosPrivados {
   ciudad: string;
   tipoDoc: string;
   numeroDoc: string;
+  /** Slug del perfil que la refirió (programa de referidos). */
+  referidoPor?: string;
 }
 
 export interface Registro {

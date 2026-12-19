@@ -155,11 +155,11 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
             <h2 className="font-display text-4xl leading-tight text-balance">¿Eres mayor de edad y quieres publicar tu perfil?</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-niebla">
               Regístrate gratis, verifica tu identidad y decide qué mostrar. Tus datos personales y documentos nunca se publican.
-              Puedes pausar o eliminar tu perfil cuando quieras.
+              Puedes pausar o eliminar tu perfil cuando quieras. Las primeras 100 verificadas reciben 6 meses de Premium gratis.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-            <Link href="/registro" className="boton">Crear perfil gratis</Link>
+            <Link href="/publica-gratis" className="boton">Ver oferta Fundadoras</Link>
             <Link href="/planes" className="boton-linea">Ver planes en COP</Link>
           </div>
         </div>

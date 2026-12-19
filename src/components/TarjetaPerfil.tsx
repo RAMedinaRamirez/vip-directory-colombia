@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Perfil } from "@/data/perfiles";
 import FotoMarcador from "./FotoMarcador";
-import { InsigniaPlan, InsigniaVerificado } from "./Insignias";
+import { InsigniaFundadora, InsigniaPlan, InsigniaVerificado } from "./Insignias";
 
 export default function TarjetaPerfil({ perfil, grande = false }: { perfil: Perfil; grande?: boolean }) {
   return (
@@ -13,6 +13,7 @@ export default function TarjetaPerfil({ perfil, grande = false }: { perfil: Perf
         <FotoMarcador src={perfil.foto} tono={perfil.tono} nombre={perfil.nombre} className={grande ? "aspect-[4/5]" : "aspect-[3/4]"} />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <InsigniaPlan plan={perfil.plan} />
+          <InsigniaFundadora fundadora={perfil.fundadora} />
           <InsigniaVerificado verificado={perfil.verificado} />
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-onix via-onix/70 to-transparent p-3 pt-12 sm:p-4">

@@ -7,6 +7,7 @@ import { ahora, db, registrarBitacora, type DatosPrivados } from "@/lib/servidor
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion";
 import { enviarCorreo } from "@/lib/servidor/mensajes";
+import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
 import type { Registro } from "@/lib/servidor/almacen";
 
 /** Aviso por correo a la modelo; si falla, no detiene la acción del administrador. */
@@ -53,6 +54,11 @@ export async function aprobar(form: FormData) {
   }
   await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
   await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años`);
+  try {
+    await otorgarBeneficios(id);
+  } catch (e) {
+    console.error("Beneficios Fundadora/referido", e);
+  }
   await avisar(r, "Tu perfil fue aprobado", "Tu perfil ya está publicado en el directorio.");
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
@@ -76,7 +82,7 @@ export async function aprobarCambios(form: FormData) {
   const r = await cargar(id);
   if (!r.perfil_pendiente) redirect(`/admin/registros/${id}`);
   if (form.get("confirmo_cambios") !== "si") redirect(`/admin/registros/${id}?error=confirmar_cambios`);
-  await db().actualizar("registros", id, { perfil: r.perfil_pendiente, perfil_pendiente: null, revisado_en: ahora() });
+  await db().actualizar("registros", id, { perfil: conservarBeneficios(r.perfil, r.perfil_pendiente), perfil_pendiente: null, revisado_en: ahora() });
   await registrarBitacora(id, "cambios_aprobados");
   await avisar(r, "Tus cambios fueron publicados", "Revisamos y publicamos los cambios de tu perfil.");
   revalidatePath("/", "layout");
