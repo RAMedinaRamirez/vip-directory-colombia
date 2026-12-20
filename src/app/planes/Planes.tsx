@@ -258,7 +258,7 @@ export default function Planes({ pagosActivos = false }: { pagosActivos?: boolea
               <>
                 <div className="mt-4 divide-y divide-grafito border-y border-grafito">
                   <Dato k="Monto exacto" v={formatoCOP(total)} destacado copiar={String(total)} />
-                  <Dato k={`Llave Bre-B · ${breB.tipoLlave}`} v={breB.llave} copiar={breB.llave} />
+                  <Dato k="Llave Bre-B" v={breB.llave} copiar={breB.llave} />
                   <Dato k="Titular que debe aparecer" v={`${breB.titular} · NIT ${breB.nit}`} />
                   <Dato k="Referencia (escríbela en el mensaje)" v={referencia} copiar={referencia} />
                 </div>

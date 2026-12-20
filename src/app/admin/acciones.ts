@@ -10,6 +10,7 @@ import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion"
 import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
 import { correoAprobacion } from "@/lib/servidor/correoAprobacion";
+import { confirmarRecarga, rechazarRecarga } from "@/lib/servidor/recargas";
 import type { Registro } from "@/lib/servidor/almacen";
 
 /** Aviso por correo a la modelo; si falla, no detiene la acción del administrador. */
@@ -144,4 +145,17 @@ export async function atenderReporte(form: FormData) {
   await exigirAdmin();
   await db().actualizar("reportes", String(form.get("id")), { atendido: true });
   revalidatePath("/admin/reportes");
+}
+
+export async function confirmarRecargaAdmin(form: FormData) {
+  await exigirAdmin();
+  await confirmarRecarga(String(form.get("id")));
+  revalidatePath("/admin/recargas");
+  revalidatePath("/", "layout");
+}
+
+export async function rechazarRecargaAdmin(form: FormData) {
+  await exigirAdmin();
+  await rechazarRecarga(String(form.get("id")), String(form.get("motivo") ?? ""));
+  revalidatePath("/admin/recargas");
 }

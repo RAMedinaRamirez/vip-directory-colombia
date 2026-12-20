@@ -147,6 +147,24 @@ export interface Reporte {
   ip: string | null;
 }
 
+export type EstadoRecarga = "pendiente" | "confirmada" | "rechazada";
+
+/** Recarga de saldo por transferencia Bre-B: la modelo sube el comprobante y el administrador la confirma. */
+export interface Recarga {
+  id: string;
+  creado: string;
+  registro_id: string;
+  monto: number;
+  referencia: string;
+  banco: string;
+  /** Comprobante cifrado en el almacenamiento privado. */
+  comprobante_ruta: string;
+  comprobante_mime: string;
+  estado: EstadoRecarga;
+  revisado_en: string | null;
+  motivo: string | null;
+}
+
 export interface Bitacora {
   id: string;
   creado: string;
@@ -163,6 +181,7 @@ interface Tablas {
   bitacora: Bitacora;
   cuentas: Cuenta;
   codigos: Codigo;
+  recargas: Recarga;
 }
 type NombreTabla = keyof Tablas;
 
@@ -247,9 +266,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

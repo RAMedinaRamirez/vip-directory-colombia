@@ -4,6 +4,7 @@ import { salir } from "../acciones";
 const secciones = [
   { href: "/admin", texto: "Registros" },
   { href: "/admin/reportes", texto: "Reportes" },
+  { href: "/admin/recargas", texto: "Recargas" },
   { href: "/admin/pagos", texto: "Pagos (prototipo)" },
 ];
 

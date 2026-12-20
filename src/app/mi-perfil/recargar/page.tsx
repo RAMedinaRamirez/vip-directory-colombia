@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { breB } from "@/data/pagos";
+import { bancosOrigen, breB } from "@/data/pagos";
 import { cuentaActual } from "@/lib/servidor/cuentas";
+import { misRecargas, referenciaDe, RECARGA_MAXIMA, RECARGA_MINIMA } from "@/lib/servidor/recargas";
 import { miRegistro } from "@/lib/servidor/registros";
 import { formatoCOP } from "@/lib/slug";
+import FormularioRecarga from "./FormularioRecarga";
 
 export const metadata = { title: "Recargar cuenta", robots: { index: false } };
 
-const montos = [50_000, 100_000, 200_000, 500_000];
+const fecha = (iso: string) => new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" });
+const estados = {
+  pendiente: { texto: "En revisión", clase: "bg-champagne/15 text-champagne" },
+  confirmada: { texto: "Sumada a tu saldo", clase: "bg-emerald-500/15 text-emerald-300" },
+  rechazada: { texto: "No confirmada", clase: "bg-red-400/15 text-red-200" },
+} as const;
 
 export default async function Recargar() {
   const cuenta = await cuentaActual();
@@ -15,7 +22,8 @@ export default async function Recargar() {
   if (!cuenta.correo_verificado) redirect("/registro");
   const r = await miRegistro(cuenta.id);
   if (!r) redirect("/mi-perfil");
-  const pagosActivos = process.env.PAGOS_ACTIVOS === "1";
+  const publicado = r.estado === "aprobado";
+  const historial = publicado ? await misRecargas(r.id) : [];
 
   return (
     <div className="mx-auto max-w-2xl px-5 pt-10 pb-10">
@@ -26,30 +34,36 @@ export default async function Recargar() {
         <p className="mt-1 font-display text-4xl text-champagne">{formatoCOP(r.perfil.creditos ?? 0)}</p>
       </div>
 
-      <h2 className="mt-8 font-display text-2xl">Valores de recarga</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {montos.map((m) => (
-          <div key={m} className="rounded-xl border border-grafito bg-carbon px-4 py-4 text-center font-display text-xl text-champagne-claro">{formatoCOP(m)}</div>
-        ))}
-      </div>
-
-      {pagosActivos ? (
-        <section className="mt-8 rounded-2xl border border-grafito bg-carbon p-6">
-          <h2 className="font-display text-2xl">Cómo recargar con Bre-B</h2>
-          <ol className="mt-4 space-y-2 text-niebla">
-            <li>1. Desde la app de tu banco o billetera, envía el valor con la llave Bre-B <strong className="text-marfil">{breB.llave}</strong>.</li>
-            <li>2. Verifica que el titular sea <strong className="text-marfil">{breB.titular}</strong>.</li>
-            <li>3. En el mensaje escribe tu nombre artístico: <strong className="text-marfil">{r.perfil.artistico}</strong>.</li>
-            <li>4. Envía el comprobante desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>. Cargamos el saldo en menos de {breB.horasConfirmacion} horas.</li>
-          </ol>
-        </section>
+      {publicado ? (
+        <FormularioRecarga
+          llave={breB.llave}
+          titular={breB.titular}
+          referencia={referenciaDe(r.id)}
+          bancos={bancosOrigen}
+          minimo={RECARGA_MINIMA}
+          maximo={RECARGA_MAXIMA}
+          horas={breB.horasConfirmacion}
+        />
       ) : (
-        <p className="mt-8 rounded-2xl border border-grafito bg-carbon p-6 text-niebla">
-          Las recargas por transferencia Bre-B se activan muy pronto. Mientras tanto, usa el saldo que ya tienes o escríbenos desde{" "}
-          <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
-        </p>
+        <p className="mt-8 rounded-2xl border border-grafito bg-carbon p-6 text-niebla">Podrás recargar tu cuenta cuando tu perfil esté publicado.</p>
       )}
-      <p className="mt-4 text-xs text-niebla">El saldo solo paga la publicidad de tu perfil: no se retira ni se transfiere.</p>
+
+      {historial.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-2xl">Tus recargas</h2>
+          <ul className="mt-3 divide-y divide-grafito rounded-2xl border border-grafito">
+            {historial.map((h) => (
+              <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                <span className="font-label text-champagne">{formatoCOP(h.monto)}</span>
+                <span className="text-niebla">{fecha(h.creado)}</span>
+                <span className={`ml-auto rounded-full px-2.5 py-0.5 text-xs ${estados[h.estado].clase}`}>{estados[h.estado].texto}</span>
+                {h.motivo && <span className="w-full text-xs text-niebla">{h.motivo}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="mt-6 text-xs text-niebla">El saldo solo paga la publicidad de tu perfil: no se retira ni se transfiere.</p>
     </div>
   );
 }
