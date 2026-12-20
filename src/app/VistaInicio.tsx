@@ -2,6 +2,7 @@ import Link from "next/link";
 import BuscadorRapido from "@/components/BuscadorRapido";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import Estados from "@/components/Estados";
+import CuentaCupos from "@/components/CuentaCupos";
 import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
 import { perfiles as ejemplos, ordenar, type Perfil } from "@/data/perfiles";
 import { ciudadesPrincipales } from "@/data/colombia";
@@ -42,6 +43,7 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
                 Perfiles <em className="text-champagne-claro">verificados</em> en Colombia
               </h1>
               <p className="mt-0.5 text-sm text-niebla">Mayores de 18 años, con identidad revisada a mano.</p>
+              <CuentaCupos className="mt-2 max-w-md" />
             </div>
             <BuscadorRapido compacto />
           </div>
@@ -55,7 +57,7 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
             <p className="mx-auto mt-2 max-w-lg text-niebla">
               Estamos revisando los primeros registros. Cada perfil se publica solo después de comprobar la mayoría de edad y la identidad.
             </p>
-            <Link href="/publica-gratis" className="boton mt-6">Publicar y ganar {formatoCOP(CREDITOS_FUNDADORA)}</Link>
+            <Link href="/publica-gratis" className="boton mt-6">Publicar y ganar hasta {formatoCOP(CREDITOS_FUNDADORA)}</Link>
           </div>
         </Seccion>
       ) : (
@@ -104,12 +106,12 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
             <h2 className="font-display text-4xl leading-tight text-balance">¿Eres mayor de edad y quieres publicar tu perfil?</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-niebla">
               Regístrate gratis, verifica tu identidad y decide qué mostrar. Tus datos personales y documentos nunca se publican.
-              Puedes pausar o eliminar tu perfil cuando quieras. Las primeras {CUPOS_FUNDADORAS} verificadas reciben {formatoCOP(CREDITOS_FUNDADORA)} en
+              Puedes pausar o eliminar tu perfil cuando quieras. Las primeras {CUPOS_FUNDADORAS} verificadas reciben hasta {formatoCOP(CREDITOS_FUNDADORA)} en
               créditos publicitarios para Premium, VIP y estados.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-            <Link href="/publica-gratis" className="boton">Ganar {formatoCOP(CREDITOS_FUNDADORA)} en créditos</Link>
+            <Link href="/publica-gratis" className="boton">Ganar hasta {formatoCOP(CREDITOS_FUNDADORA)} en créditos</Link>
             <Link href="/planes" className="boton-linea">Ver planes en COP</Link>
           </div>
         </div>

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { CREDITOS_FUNDADORA } from "@/data/fundadoras";
 import { formatoCOP } from "@/lib/slug";
+import { useCupos } from "@/lib/useCupos";
 
 /** Anuncio de la oferta Fundadoras, pegado al botón de publicar. */
 function AnuncioCreditos({ className = "" }: { className?: string }) {
+  const cupos = useCupos();
   return (
     <Link
       href="/publica-gratis"
@@ -16,8 +18,18 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5"><path d="M8 1.5 L13 6 L8 14.5 L3 6 Z" fill="currentColor" /></svg>
       </span>
       <span className="leading-none">
-        <span className="block text-[10px] tracking-widest uppercase opacity-80">Publica y gana</span>
-        <span className="block text-sm font-semibold whitespace-nowrap">{formatoCOP(CREDITOS_FUNDADORA)} <span className="font-normal">en créditos</span></span>
+        <span className="hidden text-[10px] tracking-widest whitespace-nowrap uppercase opacity-80 sm:block">
+          {cupos && cupos.quedan > 0 ? <>Quedan <strong className="tabular-nums">{cupos.quedanTramo}</strong> cupos · gana</> : "Publica y gana"}
+        </span>
+        <span className="block text-sm font-semibold whitespace-nowrap">
+          {cupos?.quedan === 0 ? (
+            "Publica tu perfil gratis"
+          ) : (
+            <>
+              <span className="sm:hidden">Gana </span>{formatoCOP(cupos?.creditos || CREDITOS_FUNDADORA)} <span className="hidden font-normal sm:inline">en créditos</span>
+            </>
+          )}
+        </span>
       </span>
     </Link>
   );
@@ -38,7 +50,7 @@ export default function Encabezado() {
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <Link href="/" aria-label="VIP Directory Colombia, inicio" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/logo-horizontal-fondo-oscuro.svg" alt="VIP Directory Colombia" className="h-8 w-auto sm:h-11" />
+          <img src="/marca/logo-horizontal-fondo-oscuro.svg" alt="VIP Directory Colombia" className="h-7 w-auto sm:h-11" />
         </Link>
         <nav className="hidden items-center gap-6 font-label text-sm tracking-widest text-niebla uppercase lg:flex">
           {enlaces.filter((e) => e.href !== "/publica-gratis").map((e) => (

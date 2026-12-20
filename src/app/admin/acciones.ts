@@ -8,7 +8,6 @@ import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion";
 import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
-import { CREDITOS_FUNDADORA } from "@/data/fundadoras";
 import { formatoCOP } from "@/lib/slug";
 import type { Registro } from "@/lib/servidor/almacen";
 
@@ -63,7 +62,7 @@ export async function aprobar(form: FormData) {
   }
   const [aprobado] = await db().buscar("registros", { id });
   const extra = aprobado?.perfil.fundadora
-    ? `\n\nEres Fundadora: te regalamos ${formatoCOP(CREDITOS_FUNDADORA)} en créditos publicitarios. Úsalos en «Mi perfil» para activar Premium, VIP o estados en la portada. Ahí también encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días de Premium.`
+    ? `\n\nEres Fundadora: te regalamos ${formatoCOP(aprobado.perfil.creditos ?? 0)} en créditos publicitarios. Úsalos en «Mi perfil» para activar Premium, VIP o estados en la portada. Ahí también encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días de Premium.`
     : "\n\nEn «Mi perfil» encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días de Premium gratis.";
   await avisar(r, "Tu perfil fue aprobado", `Tu perfil ya está publicado en el directorio.${extra}`);
   revalidatePath("/", "layout");

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
 import { formatoCOP } from "@/lib/slug";
+import { promocionActual } from "@/lib/servidor/fundadoras";
+import { BarraTramos } from "@/components/CuentaCupos";
 
-const CREDITOS = formatoCOP(CREDITOS_FUNDADORA);
-import { cuposFundadoras } from "@/lib/servidor/fundadoras";
+const CREDITOS = `hasta ${formatoCOP(CREDITOS_FUNDADORA)}`;
 import GuardarReferido from "./GuardarReferido";
 
 export const metadata = {
@@ -15,7 +16,7 @@ export const metadata = {
 };
 
 const beneficios = [
-  [`${CREDITOS} en créditos`, "Saldo publicitario para activar Premium, VIP o estados en la portada desde «Mi perfil», sin pagar nada."],
+  [`Hasta ${formatoCOP(CREDITOS_FUNDADORA)} en créditos`, "Saldo publicitario para activar Premium, VIP o estados en la portada desde «Mi perfil», sin pagar nada."],
   ["Estados en la portada", "Tu foto en los círculos de arriba de la página de inicio, donde todos la ven primero. Desde $10.000 en créditos por 24 horas."],
   ["Distintivo Fundadora", "Una marca permanente en tu perfil que muestra que estuviste desde el comienzo."],
   ["Perfil verificado", "Revisamos tu identidad y tu edad a mano. Eso da confianza a quien ve tu perfil."],
@@ -33,25 +34,36 @@ const pasos = [
 
 async function Cupos() {
   await connection();
-  let quedan: number | null = null;
+  let promo: Awaited<ReturnType<typeof promocionActual>> | null = null;
   try {
-    quedan = await cuposFundadoras();
+    promo = await promocionActual();
   } catch {
-    quedan = null;
+    promo = null;
   }
-  if (quedan === null) return null;
-  if (quedan === 0) {
+  if (!promo) return null;
+  if (promo.quedan === 0) {
     return <p className="mt-8 font-label text-sm tracking-widest text-niebla uppercase">Los cupos Fundadoras se agotaron. Publicar sigue siendo gratis.</p>;
   }
-  const usados = CUPOS_FUNDADORAS - quedan;
   return (
-    <div className="mt-8 max-w-md">
-      <div className="flex items-baseline justify-between font-label text-sm tracking-widest uppercase">
-        <span className="text-champagne">Quedan {quedan} de {CUPOS_FUNDADORAS} cupos</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-grafito" role="progressbar" aria-valuemin={0} aria-valuemax={CUPOS_FUNDADORAS} aria-valuenow={usados} aria-label="Cupos Fundadoras usados">
-        <div className="h-full rounded-full bg-champagne" style={{ width: `${Math.max(2, (usados / CUPOS_FUNDADORAS) * 100)}%` }} />
-      </div>
+    <div className="mt-8 max-w-xl">
+      <p className="font-label text-sm tracking-widest text-champagne uppercase">
+        Quedan <strong className="text-xl text-champagne-claro tabular-nums">{promo.quedanTramo}</strong> cupos con {formatoCOP(promo.creditos)}
+        <span className="text-niebla"> · {promo.quedan} de {promo.total} en total</span>
+      </p>
+      <div className="mt-3 flex"><BarraTramos usados={promo.usados} /></div>
+      <ol className="mt-3 grid grid-cols-3 gap-1 text-center font-label text-xs tracking-wider uppercase">
+        {TRAMOS_FUNDADORAS.map((t, i) => {
+          const desde = i ? TRAMOS_FUNDADORAS[i - 1].hasta : 0;
+          const actual = promo.usados >= desde && promo.usados < t.hasta;
+          const agotado = promo.usados >= t.hasta;
+          return (
+            <li key={t.hasta} className={actual ? "text-champagne-claro" : agotado ? "text-niebla/50 line-through" : "text-niebla"}>
+              <span className="block font-display text-lg normal-case">{formatoCOP(t.creditos)}</span>
+              Cupos {desde + 1}–{t.hasta}
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
@@ -66,8 +78,8 @@ export default function PublicaGratis() {
           Publica gratis y gana <span className="text-champagne">{CREDITOS}</span> en créditos
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-niebla">
-          Las primeras {CUPOS_FUNDADORAS} perfiles verificadas reciben {CREDITOS} en créditos publicitarios y el distintivo Fundadora. Con ellos activas
-          Premium, VIP o estados en la portada. Solo para personas mayores de 18 años en Colombia.
+          Las primeras {CUPOS_FUNDADORAS} perfiles verificadas reciben créditos publicitarios y el distintivo Fundadora. El premio baja a medida que se
+          llenan los cupos: entre más pronto publiques, más créditos recibes. Con ellos activas Premium, VIP o estados en la portada. Solo para personas mayores de 18 años en Colombia.
         </p>
         <Suspense fallback={<div className="mt-8 h-10" />}>
           <Cupos />

@@ -1,5 +1,5 @@
 import "server-only";
-import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
+import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, estadoPromocion } from "@/data/fundadoras";
 import { db, registrarBitacora, type DatosPrivados, type DatosPublicos } from "./almacen";
 import { descifrarTexto } from "./cifrado";
 
@@ -35,6 +35,11 @@ export async function cuposFundadoras() {
   return Math.max(0, CUPOS_FUNDADORAS - (await contarFundadoras()));
 }
 
+/** Tramo vigente de la promoción (cupos y créditos que recibe la próxima Fundadora). */
+export async function promocionActual() {
+  return estadoPromocion(await contarFundadoras());
+}
+
 /**
  * Se llama al aprobar un perfil: le da el distintivo Fundadora y los créditos de bienvenida si quedan cupos y,
  * si llegó con un enlace de referido, suma Premium a quien la refirió. Cada beneficio se da una sola vez.
@@ -44,10 +49,11 @@ export async function otorgarBeneficios(id: string) {
   if (!r || r.estado !== "aprobado") return;
   const hechos = await db().buscar("bitacora", { registro_id: id });
 
-  if (!r.perfil.fundadora && !hechos.some((b) => b.accion === "fundadora") && (await contarFundadoras()) < CUPOS_FUNDADORAS) {
-    const creditos = (r.perfil.creditos ?? 0) + CREDITOS_FUNDADORA;
+  const promo = await promocionActual();
+  if (!r.perfil.fundadora && !hechos.some((b) => b.accion === "fundadora") && promo.creditos > 0) {
+    const creditos = (r.perfil.creditos ?? 0) + promo.creditos;
     await db().actualizar("registros", id, { perfil: { ...r.perfil, fundadora: true, creditos } });
-    await registrarBitacora(id, "fundadora", `Créditos de bienvenida: +${CREDITOS_FUNDADORA}. Saldo ${creditos}`);
+    await registrarBitacora(id, "fundadora", `Fundadora n.º ${promo.usados + 1}. Créditos de bienvenida: +${promo.creditos}. Saldo ${creditos}`);
   }
 
   const privado = JSON.parse(descifrarTexto(r.privado_cifrado)) as DatosPrivados;

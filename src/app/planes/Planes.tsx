@@ -6,7 +6,8 @@ import { bancosOrigen, breB, duraciones, planes, precioPlan, type IdPlan } from 
 import { crearSolicitud, nuevaReferencia, type SolicitudPago } from "@/lib/pagosStore";
 import { formatoCOP } from "@/lib/slug";
 import { productosEstado } from "@/data/creditos";
-import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
+import CuentaCupos from "@/components/CuentaCupos";
 
 // Sesión de ejemplo del prototipo: en producción viene de la cuenta de la modelo.
 const SESION = { perfil: "Valentina Rossi", slug: "valentina-rossi" };
@@ -107,10 +108,14 @@ export default function Planes({ pagosActivos = false }: { pagosActivos?: boolea
       >
         <span>
           <span className="block font-label text-xs tracking-[.25em] uppercase">Oferta Fundadoras · primeras {CUPOS_FUNDADORAS}</span>
-          <span className="mt-1 block font-display text-2xl sm:text-3xl">Publica gratis y recibe {formatoCOP(CREDITOS_FUNDADORA)} en créditos</span>
+          <span className="mt-1 block font-display text-2xl sm:text-3xl">Publica gratis y recibe hasta {formatoCOP(CREDITOS_FUNDADORA)} en créditos</span>
+          <span className="mt-1 block text-sm">
+            {TRAMOS_FUNDADORAS.map((t, i) => `Cupos ${i ? TRAMOS_FUNDADORAS[i - 1].hasta + 1 : 1} a ${t.hasta}: ${formatoCOP(t.creditos)}`).join(" · ")}
+          </span>
         </span>
         <span className="shrink-0 rounded-full bg-onix px-5 py-2.5 font-label text-sm tracking-wider text-champagne uppercase">Quiero mis créditos</span>
       </Link>
+      <CuentaCupos className="mx-auto mt-4 max-w-md" />
       <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-niebla">
         Con los créditos pagas cualquiera de estos planes desde «Mi perfil». Son saldo publicitario: no son dinero ni se pueden retirar.
       </p>
