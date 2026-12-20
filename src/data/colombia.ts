@@ -1,16 +1,19 @@
 import { slugify } from "@/lib/slug";
+import { municipiosPorDepartamento } from "./municipios";
 
 /**
  * Estructura geográfica de Colombia: 32 departamentos + Bogotá D.C.
  * En producción vendrá de PostgreSQL (tabla `departamentos` y `municipios`,
  * cargada desde la codificación DIVIPOLA del DANE) y será administrable.
- * Aquí se incluye la capital y los municipios principales de cada uno.
+ * `principales` son las ciudades con página propia; `municipios` es la lista completa
+ * (src/data/municipios.ts) que se usa en los formularios y en la validación.
  */
 export interface Departamento {
   nombre: string;
   slug: string;
   capital: string;
-  municipios: string[];
+  principales: string[];
+  municipios: readonly string[];
 }
 
 const base: Array<[string, string, string[]]> = [
@@ -49,12 +52,21 @@ const base: Array<[string, string, string[]]> = [
   ["Vichada", "Puerto Carreño", ["Puerto Carreño", "La Primavera", "Cumaribo"]],
 ];
 
-export const departamentos: Departamento[] = base.map(([nombre, capital, municipios]) => ({
+export const departamentos: Departamento[] = base.map(([nombre, capital, principales]) => ({
   nombre,
   slug: slugify(nombre),
   capital,
-  municipios,
+  principales,
+  municipios: municipiosPorDepartamento[nombre] ?? principales,
 }));
+
+/** País donde se publican perfiles. Por ahora solo Colombia. */
+export const PAIS_PUBLICACION = "Colombia";
+
+/** true si la ciudad existe en la lista oficial de municipios de ese departamento. */
+export function ciudadValida(departamento: string, ciudad: string): boolean {
+  return !!departamentos.find((d) => d.nombre === departamento)?.municipios.includes(ciudad);
+}
 
 export interface Ciudad {
   nombre: string;
@@ -62,12 +74,18 @@ export interface Ciudad {
   departamento: string;
 }
 
+/** Ciudades principales: tienen página propia generada de antemano. */
 export const ciudades: Ciudad[] = departamentos.flatMap((d) =>
+  d.principales.map((m) => ({ nombre: m, slug: slugify(m), departamento: d.nombre })),
+);
+
+const todas: Ciudad[] = departamentos.flatMap((d) =>
   d.municipios.map((m) => ({ nombre: m, slug: slugify(m), departamento: d.nombre })),
 );
 
+/** Busca primero entre las principales y luego en todos los municipios. */
 export function buscarCiudad(slug: string): Ciudad | undefined {
-  return ciudades.find((c) => c.slug === slug);
+  return ciudades.find((c) => c.slug === slug) ?? todas.find((c) => c.slug === slug);
 }
 
 export const ciudadesPrincipales = [

@@ -1,6 +1,6 @@
 import "server-only";
 import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
-import { departamentos } from "@/data/colombia";
+import { PAIS_PUBLICACION, ciudadValida, departamentos } from "@/data/colombia";
 import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Cuenta, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
@@ -53,9 +53,15 @@ export function construirPublico(u: Record<string, unknown>, priv: Contactos, ub
   const estatura = aCentimetros(estaturaTxt);
   if (estaturaTxt && estatura === null) throw new ErrorUsuario("Escribe la estatura en metros, por ejemplo 1,65.");
 
+  // Ubicación pública: solo de la lista oficial (sin texto libre) y solo en Colombia.
+  if (u.pais !== undefined && txt(u.pais, 40) !== PAIS_PUBLICACION) throw new ErrorUsuario("Por ahora solo publicamos perfiles en Colombia.");
+  const depPublico = txt(u.departamento, 60) || ubicacion.departamento;
+  const ciudadPublica = txt(u.ciudad, 60) || ubicacion.ciudad;
+  if (!ciudadValida(depPublico, ciudadPublica)) throw new ErrorUsuario("Elige el departamento y la ciudad de la lista.");
+
   const publico: DatosPublicos = {
     artistico: txt(u.artistico, 40), edadPublica: num(u.edadPublica) ?? 0,
-    ciudad: txt(u.ciudad, 60) || ubicacion.ciudad, departamento: ubicacion.departamento,
+    ciudad: ciudadPublica, departamento: depPublico,
     nacionalidad: txt(u.nacionalidad, 40), estatura, peso: num(txt(u.peso, 12).replace(/[^\d]/g, "")),
     cabello: atributos.colorCabello ?? "", ojos: atributos.ojos ?? "", caracteristicas: "", descripcion: txt(u.descripcion, 600),
     contacto, datosContacto: {}, categoria, atributos, medidas: medidasLimpias, servicios: serviciosLimpios,
@@ -113,7 +119,7 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
     nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
     telefono: normalizarTelefono(p.telefono) || txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30),
     telegram: limpiarTelegram(p.telegram), correo: cuenta.correo,
-    pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
+    pais: txt(p.pais, 40), paisResidencia: txt(p.paisResidencia, 40) || PAIS_PUBLICACION, departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
     tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
   };
   const referidoPor = await referenteValido(cuerpo.referido, cuenta.id);
@@ -126,6 +132,8 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   if (edad === null || edad < 18 || edad > 100) throw new ErrorUsuario("Solo pueden registrarse personas mayores de 18 años.");
   const dep = departamentos.find((d) => d.nombre === privado.departamento);
   if (!dep) throw new ErrorUsuario("Departamento no válido.");
+  if (privado.paisResidencia !== PAIS_PUBLICACION) throw new ErrorUsuario("Por ahora solo aceptamos registros de personas que viven en Colombia.");
+  if (!ciudadValida(privado.departamento, privado.ciudad)) throw new ErrorUsuario("Elige tu ciudad de residencia de la lista.");
 
   const publico = construirPublico(u, privado, privado);
   if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");

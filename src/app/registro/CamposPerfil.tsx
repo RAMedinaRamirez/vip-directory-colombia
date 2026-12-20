@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveCaracteristica, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { normalizarTelefono } from "@/lib/telefono";
+import SelectorUbicacion from "@/components/SelectorUbicacion";
+import { PAIS_PUBLICACION, ciudadValida } from "@/data/colombia";
 import { api } from "./subida";
 
 export function Seccion({ titulo, children, ayuda }: { titulo: string; children: React.ReactNode; ayuda?: string }) {
@@ -46,6 +48,9 @@ export interface FormPerfil {
   categoria: string;
   artistico: string;
   edadPublica: string;
+  /** Lugar donde se publica el perfil: siempre de las listas, nunca texto libre. */
+  pais: string;
+  departamento: string;
   ciudad: string;
   nacionalidad: string;
   estatura: string;
@@ -64,7 +69,7 @@ export interface FormContactos {
 }
 
 export const perfilVacio = (): FormPerfil => ({
-  categoria: "", artistico: "", edadPublica: "", ciudad: "", nacionalidad: "Colombiana", estatura: "", peso: "", descripcion: "",
+  categoria: "", artistico: "", edadPublica: "", pais: PAIS_PUBLICACION, departamento: "", ciudad: "", nacionalidad: "Colombiana", estatura: "", peso: "", descripcion: "",
   atributos: {}, medidas: { tallaPantalon: "", tallaBrasier: "" }, servicios: [],
   contacto: { whatsapp: true, llamadas: false, sms: false, telegram: false, correo: false },
 });
@@ -73,6 +78,8 @@ export function validarPerfil(publico: FormPerfil, c: FormContactos, smsExigido:
   if (!publico.categoria) return "Elige una categoría.";
   if (!publico.artistico || !publico.edadPublica || !publico.descripcion) return "Completa nombre artístico, edad pública y descripción.";
   if (Number(publico.edadPublica) < 18) return "La edad pública debe ser de 18 años o más.";
+  if (publico.pais !== PAIS_PUBLICACION) return "Por ahora solo publicamos perfiles en Colombia.";
+  if (!publico.departamento || !ciudadValida(publico.departamento, publico.ciudad)) return "Elige el departamento y la ciudad donde se publicará tu perfil.";
   if (publico.estatura && aCentimetros(publico.estatura) === null) return "Escribe la estatura en metros, por ejemplo 1,65.";
   if (!Object.values(publico.contacto).some(Boolean)) return "Marca al menos un medio de contacto.";
   if (!normalizarTelefono(c.telefono)) return "Escribe un celular válido, por ejemplo 300 123 4567.";
@@ -148,11 +155,9 @@ type Props = {
   smsExigido: boolean;
   telVerificado: string;
   setTelVerificado: (v: string) => void;
-  /** En la edición la ciudad depende de los datos personales ya registrados. */
-  ayudaCiudad?: string;
 };
 
-export default function CamposPerfil({ publico, setPublico, contactos, setContacto, correo, smsExigido, telVerificado, setTelVerificado, ayudaCiudad }: Props) {
+export default function CamposPerfil({ publico, setPublico, contactos, setContacto, correo, smsExigido, telVerificado, setTelVerificado }: Props) {
   function setPub<K extends keyof FormPerfil>(k: K, v: FormPerfil[K]) { setPublico((s) => ({ ...s, [k]: v })); }
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -171,7 +176,16 @@ export default function CamposPerfil({ publico, setPublico, contactos, setContac
         <input id="art" className="campo" maxLength={40} value={publico.artistico} onChange={(e) => setPub("artistico", e.target.value)} />
       </Campo>
       <Campo id="edadp" etiqueta="Edad pública *"><input id="edadp" type="number" min={18} className="campo" value={publico.edadPublica} onChange={(e) => setPub("edadPublica", e.target.value)} /></Campo>
-      <Campo id="ciup" etiqueta="Ciudad que se muestra" ayuda={ayudaCiudad ?? "Si la dejas vacía, usamos la ciudad de tus datos personales."}><input id="ciup" className="campo" value={publico.ciudad} onChange={(e) => setPub("ciudad", e.target.value)} /></Campo>
+      <SelectorUbicacion
+        idPrefijo="pub"
+        requerido
+        etiquetaPais="País donde se publica tu perfil"
+        pais={publico.pais}
+        onPais={(v) => setPub("pais", v)}
+        departamento={publico.departamento}
+        ciudad={publico.ciudad}
+        onCambio={(d, c) => setPublico((s) => ({ ...s, departamento: d, ciudad: c }))}
+      />
       <Campo id="nacp" etiqueta="Nacionalidad"><input id="nacp" className="campo" value={publico.nacionalidad} onChange={(e) => setPub("nacionalidad", e.target.value)} /></Campo>
 
       <Seccion titulo="Características físicas">
