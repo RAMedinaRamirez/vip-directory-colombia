@@ -1,5 +1,5 @@
 import "server-only";
-import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, estadoPromocion } from "@/data/fundadoras";
+import { CREDITOS_REFERIDO, CUPOS_FUNDADORAS, estadoPromocion } from "@/data/fundadoras";
 import { db, registrarBitacora, type DatosPrivados, type DatosPublicos } from "./almacen";
 import { descifrarTexto } from "./cifrado";
 
@@ -42,7 +42,7 @@ export async function promocionActual() {
 
 /**
  * Se llama al aprobar un perfil: le da el distintivo Fundadora y los créditos de bienvenida si quedan cupos y,
- * si llegó con un enlace de referido, suma Premium a quien la refirió. Cada beneficio se da una sola vez.
+ * si llegó con un enlace de referido, suma créditos a quien la refirió. Cada beneficio se da una sola vez.
  */
 export async function otorgarBeneficios(id: string) {
   const [r] = await db().buscar("registros", { id });
@@ -60,13 +60,13 @@ export async function otorgarBeneficios(id: string) {
   if (!privado.referidoPor || hechos.some((b) => b.accion === "referido_premiado")) return;
   const [ref] = await db().buscar("registros", { slug: privado.referidoPor, estado: "aprobado" });
   if (!ref || ref.id === r.id || (ref.cuenta_id && ref.cuenta_id === r.cuenta_id)) return;
-  const premiumHasta = extender(ref.perfil.premiumHasta, DIAS_PREMIUM_REFERIDO);
-  await db().actualizar("registros", ref.id, { perfil: { ...ref.perfil, premiumHasta } });
-  await registrarBitacora(ref.id, "premio_referido", `Referida: ${r.slug}. Premium hasta ${premiumHasta.slice(0, 10)}`);
+  const creditos = (ref.perfil.creditos ?? 0) + CREDITOS_REFERIDO;
+  await db().actualizar("registros", ref.id, { perfil: { ...ref.perfil, creditos } });
+  await registrarBitacora(ref.id, "premio_referido", `Referida: ${r.slug}. Créditos +${CREDITOS_REFERIDO}. Saldo ${creditos}`);
   await registrarBitacora(id, "referido_premiado", `Premio para ${ref.slug}`);
 }
 
-/** Referidas que ya fueron aprobadas y le dieron Premium a este perfil. */
+/** Referidas que ya fueron aprobadas y le dieron créditos a este perfil. */
 export async function referidasPremiadas(id: string) {
   return (await db().buscar("bitacora", { registro_id: id })).filter((b) => b.accion === "premio_referido").length;
 }

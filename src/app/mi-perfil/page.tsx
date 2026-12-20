@@ -14,7 +14,8 @@ import Creditos from "./Creditos";
 import { vigente } from "@/lib/servidor/creditos";
 import { premiumVigente, referidasPremiadas } from "@/lib/servidor/fundadoras";
 import { headers } from "next/headers";
-import { DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
+import { CREDITOS_REFERIDO } from "@/data/fundadoras";
+import { formatoCOP } from "@/lib/slug";
 
 export const metadata = { title: "Mi perfil", robots: { index: false } };
 
@@ -105,7 +106,7 @@ export default async function MiPerfil() {
           )}
           <p className="font-label text-xs tracking-widest text-niebla uppercase">Tu enlace de referido</p>
           <p className="mt-1 text-sm text-niebla">
-            Por cada persona que se registre con tu enlace y sea verificada, sumas {DIAS_PREMIUM_REFERIDO} días de Premium gratis.
+            Por cada persona que se registre con tu enlace y sea verificada, sumas {formatoCOP(CREDITOS_REFERIDO)} en créditos.
             Compártelo solo con personas mayores de edad que ya se anuncian por su cuenta.
           </p>
           <EnlaceReferido enlace={`${origen}/publica-gratis?ref=${r.slug}`} />

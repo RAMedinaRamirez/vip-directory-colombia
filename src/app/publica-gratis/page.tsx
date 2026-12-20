@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CREDITOS_REFERIDO, CUPOS_FUNDADORAS, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
 import { formatoCOP } from "@/lib/slug";
 import { promocionActual } from "@/lib/servidor/fundadoras";
 import { BarraTramos } from "@/components/CuentaCupos";
@@ -119,13 +119,13 @@ export default function PublicaGratis() {
         <div className="grid gap-8 rounded-2xl border border-champagne/30 bg-gradient-to-br from-carbon to-onix p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
             <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Programa de referidos</p>
-            <h2 className="mt-3 font-display text-4xl leading-tight text-balance">Invita y suma Premium</h2>
+            <h2 className="mt-3 font-display text-4xl leading-tight text-balance">Invita y suma créditos</h2>
             <p className="mt-4 max-w-xl leading-relaxed text-niebla">
               Cuando tu perfil esté publicado, en «Mi perfil» encontrarás tu enlace personal. Por cada persona que se registre con tu enlace
-              y sea verificada, sumas {DIAS_PREMIUM_REFERIDO} días más de Premium gratis. Se acumulan sin límite.
+              y sea verificada, sumas {formatoCOP(CREDITOS_REFERIDO)} en créditos. Se acumulan sin límite.
             </p>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-niebla">
-              Comparte tu enlace solo con personas mayores de edad que ya se anuncian por su cuenta. El premio es tiempo de Premium, nunca dinero.
+              Comparte tu enlace solo con personas mayores de edad que ya se anuncian por su cuenta. El premio son créditos publicitarios, nunca dinero.
             </p>
           </div>
           <div className="lg:justify-self-end">

@@ -39,7 +39,8 @@ export function estadoPromocion(usados: number): EstadoPromocion {
     creditosSiguiente: i >= 0 ? (TRAMOS_FUNDADORAS[i + 1]?.creditos ?? 0) : 0,
   };
 }
-export const DIAS_PREMIUM_REFERIDO = 30;
+/** Créditos publicitarios que gana quien refiere, por cada referida aprobada. */
+export const CREDITOS_REFERIDO = 50_000;
 /** Clave en localStorage del navegador donde se guarda quién refirió a la persona. */
 export const CLAVE_REFERIDO = "vip-referido";
 /** El enlace de referido se recuerda 30 días. */
