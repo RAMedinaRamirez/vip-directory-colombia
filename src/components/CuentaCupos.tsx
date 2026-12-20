@@ -27,7 +27,7 @@ export default function CuentaCupos({ className = "" }: { className?: string }) 
   const cupos = useCupos();
   if (!cupos) return null;
   if (cupos.quedan === 0) {
-    return <p className={`font-label text-xs tracking-widest text-niebla uppercase ${className}`}>Los cupos con créditos de regalo se agotaron</p>;
+    return <p className={`font-label text-xs tracking-widest text-niebla uppercase ${className}`}>Los cupos con saldo de regalo se agotaron</p>;
   }
   return (
     <Link href="/publica-gratis" className={`group flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>

@@ -25,8 +25,8 @@ export interface PlanPago {
 /** Precios DE EJEMPLO en COP. En producción los define el administrador. */
 export const planes: PlanPago[] = [
   { id: "gratuito", nombre: "Gratuito", mensual: 0, beneficios: ["Registro y verificación", "Perfil básico", "Hasta 6 fotografías", "Aparición en resultados normales"] },
-  { id: "premium", nombre: "Premium", mensual: 89900, beneficios: ["Mayor visibilidad", "Hasta 15 fotografías y 2 videos", "Distintivo premium", "Posición destacada en resultados", "Estadísticas de visitas"] },
-  { id: "vip", nombre: "VIP", mensual: 189900, beneficios: ["Posición preferencial en portada", "Destacado en tu ciudad", "Galería ampliada: 20 fotos y 5 videos", "Estadísticas avanzadas", "Máxima exposición"] },
+  { id: "premium", nombre: "Premium", mensual: 103900, beneficios: ["Mayor visibilidad", "Hasta 15 fotografías y 2 videos", "Distintivo premium", "Posición destacada en resultados", "Estadísticas de visitas"] },
+  { id: "vip", nombre: "VIP", mensual: 218900, beneficios: ["Posición preferencial en portada", "Destacado en tu ciudad", "Galería ampliada: 20 fotos y 5 videos", "Estadísticas avanzadas", "Máxima exposición"] },
 ];
 
 export const duraciones = [

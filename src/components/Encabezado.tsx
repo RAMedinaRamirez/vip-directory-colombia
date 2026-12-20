@@ -26,7 +26,7 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
             "Publica tu perfil gratis"
           ) : (
             <>
-              <span className="sm:hidden">Gana </span>{formatoCOP(cupos?.creditos || CREDITOS_FUNDADORA)} <span className="hidden font-normal sm:inline">en créditos</span>
+              <span className="sm:hidden">Gana </span>{formatoCOP(cupos?.creditos || CREDITOS_FUNDADORA)} <span className="hidden font-normal sm:inline">de saldo</span>
             </>
           )}
         </span>

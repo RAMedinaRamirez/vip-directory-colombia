@@ -17,13 +17,13 @@ export async function canjearCreditos(cuerpo: Record<string, unknown>) {
   const producto = productos.find((p) => p.id === (cuerpo.producto as IdProducto));
   if (!producto) throw new ErrorUsuario("Elige una opción válida.");
   const r = await miRegistro(cuenta.id);
-  if (!r || r.estado !== "aprobado") throw new ErrorUsuario("Tu perfil debe estar publicado para usar créditos.");
+  if (!r || r.estado !== "aprobado") throw new ErrorUsuario("Tu perfil debe estar publicado para usar tu saldo.");
 
   // Se vuelve a leer justo antes de descontar para usar el saldo más reciente.
   const [actual] = await db().buscar("registros", { id: r.id });
   const perfil: DatosPublicos = actual.perfil;
   const saldo = perfil.creditos ?? 0;
-  if (saldo < producto.precio) throw new ErrorUsuario("No tienes créditos suficientes para esta opción.");
+  if (saldo < producto.precio) throw new ErrorUsuario("No tienes saldo suficiente para esta opción. Recarga tu cuenta.");
 
   const campo = campoVigencia[producto.tipo];
   const hasta = extender(perfil[campo], producto.dias);
