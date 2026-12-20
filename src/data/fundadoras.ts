@@ -1,6 +1,7 @@
 /** Oferta de lanzamiento «Fundadoras» y programa de referidos. */
-export const CUPOS_FUNDADORAS = 100;
-export const MESES_PREMIUM_FUNDADORA = 6;
+export const CUPOS_FUNDADORAS = 300;
+/** Créditos publicitarios (en COP) que recibe cada Fundadora al ser aprobada. No son dinero ni se pueden retirar. */
+export const CREDITOS_FUNDADORA = 300_000;
 export const DIAS_PREMIUM_REFERIDO = 30;
 /** Clave en localStorage del navegador donde se guarda quién refirió a la persona. */
 export const CLAVE_REFERIDO = "vip-referido";

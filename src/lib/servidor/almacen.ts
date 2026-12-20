@@ -35,6 +35,12 @@ export interface DatosPublicos {
   fundadora?: boolean;
   /** Premium gratis hasta esta fecha (Fundadoras y referidos). Lo asigna el servidor. */
   premiumHasta?: string;
+  /** VIP hasta esta fecha (pagado con créditos). Lo asigna el servidor. */
+  vipHasta?: string;
+  /** Estado (círculo en la portada) visible hasta esta fecha. Lo asigna el servidor. */
+  estadoHasta?: string;
+  /** Saldo de créditos publicitarios en COP. Lo asigna el servidor. */
+  creditos?: number;
 }
 
 export interface DatosPrivados {

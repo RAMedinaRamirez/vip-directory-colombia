@@ -10,6 +10,8 @@ import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import EditorPerfil from "./EditorPerfil";
 import EnlaceReferido from "./EnlaceReferido";
+import Creditos from "./Creditos";
+import { vigente } from "@/lib/servidor/creditos";
 import { premiumVigente, referidasPremiadas } from "@/lib/servidor/fundadoras";
 import { headers } from "next/headers";
 import { DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
@@ -87,11 +89,18 @@ export default async function MiPerfil() {
       </div>
 
       {r.estado === "aprobado" && (
+        <Creditos
+          saldo={r.perfil.creditos ?? 0}
+          vigencias={{ estado: vigente(r.perfil.estadoHasta), premium: vigente(r.perfil.premiumHasta), vip: vigente(r.perfil.vipHasta) }}
+        />
+      )}
+
+      {r.estado === "aprobado" && (
         <div className="mt-4 rounded-2xl border border-champagne/30 bg-carbon p-5">
           {(r.perfil.fundadora || premiumHasta) && (
             <p className="mb-4 text-sm">
               {r.perfil.fundadora && <span className="mr-2 font-label tracking-widest text-champagne uppercase">Fundadora</span>}
-              {premiumHasta ? <>Tienes Premium gratis hasta el <strong className="text-champagne-claro">{fecha(premiumHasta)}</strong>.</> : null}
+              {premiumHasta ? <>Tienes Premium hasta el <strong className="text-champagne-claro">{fecha(premiumHasta)}</strong>.</> : null}
             </p>
           )}
           <p className="font-label text-xs tracking-widest text-niebla uppercase">Tu enlace de referido</p>

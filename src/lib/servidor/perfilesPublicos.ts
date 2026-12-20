@@ -5,6 +5,8 @@ import { categorias, normalizarContacto, type Categoria } from "@/data/catalogo"
 import { db, type Archivo, type Registro } from "./almacen";
 import { config } from "./config";
 
+const vigente = (fecha?: string) => Boolean(fecha && Date.parse(fecha) > Date.now());
+
 function tono(slug: string) {
   let h = 0;
   for (const c of slug) h = (h * 31 + c.charCodeAt(0)) % 360;
@@ -25,7 +27,8 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
     estatura: u.estatura ?? 0,
     cabello: u.cabello,
     ojos: u.ojos,
-    plan: u.premiumHasta && Date.parse(u.premiumHasta) > Date.now() ? "premium" : "gratuito",
+    plan: vigente(u.vipHasta) ? "vip" : vigente(u.premiumHasta) ? "premium" : "gratuito",
+    estado: Boolean(vigente(u.estadoHasta)),
     fundadora: u.fundadora === true,
     verificado: r.edad_verificada,
     fotos: medios.filter((m) => m.tipo === "foto").length,

@@ -2,6 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CREDITOS_FUNDADORA } from "@/data/fundadoras";
+import { formatoCOP } from "@/lib/slug";
+
+/** Anuncio de la oferta Fundadoras, pegado al botón de publicar. */
+function AnuncioCreditos({ className = "" }: { className?: string }) {
+  return (
+    <Link
+      href="/publica-gratis"
+      className={`brillo inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-oro via-champagne to-champagne-claro py-1.5 pr-3.5 pl-1.5 font-label text-onix shadow-[0_0_24px_rgba(203,182,138,.35)] transition hover:brightness-110 ${className}`}
+    >
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-onix text-champagne" aria-hidden="true">
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5"><path d="M8 1.5 L13 6 L8 14.5 L3 6 Z" fill="currentColor" /></svg>
+      </span>
+      <span className="leading-none">
+        <span className="block text-[10px] tracking-widest uppercase opacity-80">Publica y gana</span>
+        <span className="block text-sm font-semibold whitespace-nowrap">{formatoCOP(CREDITOS_FUNDADORA)} <span className="font-normal">en créditos</span></span>
+      </span>
+    </Link>
+  );
+}
 
 const enlaces = [
   { href: "/buscar", texto: "Directorio" },
@@ -15,39 +35,42 @@ export default function Encabezado() {
   const [abierto, setAbierto] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-grafito/70 bg-onix/90 backdrop-blur">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 py-3">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <Link href="/" aria-label="VIP Directory Colombia, inicio" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/logo-horizontal-fondo-oscuro.svg" alt="VIP Directory Colombia" className="h-10 w-auto sm:h-11" />
+          <img src="/marca/logo-horizontal-fondo-oscuro.svg" alt="VIP Directory Colombia" className="h-8 w-auto sm:h-11" />
         </Link>
-        <nav className="hidden items-center gap-8 font-label text-sm tracking-widest text-niebla uppercase md:flex">
-          {enlaces.map((e) => (
+        <nav className="hidden items-center gap-6 font-label text-sm tracking-widest text-niebla uppercase lg:flex">
+          {enlaces.filter((e) => e.href !== "/publica-gratis").map((e) => (
             <Link key={e.href} href={e.href} className="transition hover:text-champagne">
               {e.texto}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 md:flex">
-          <Link href="/ingresar" className="font-label text-sm tracking-widest text-marfil uppercase hover:text-champagne">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/ingresar" className="hidden font-label text-sm tracking-widest text-marfil uppercase hover:text-champagne lg:inline">
             Ingresar
           </Link>
-          <Link href="/registro" className="boton">Publicar perfil</Link>
-        </div>
-        <button
-          type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-grafito md:hidden"
-          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={abierto}
-          onClick={() => setAbierto(!abierto)}
-        >
-          <span className="relative block h-3 w-5">
-            <span className={`absolute left-0 h-px w-5 bg-champagne transition ${abierto ? "top-1.5 rotate-45" : "top-0"}`} />
-            <span className={`absolute left-0 h-px w-5 bg-champagne transition ${abierto ? "top-1.5 -rotate-45" : "top-3"}`} />
+          <AnuncioCreditos />
+          <span className="hidden md:block">
+            <Link href="/registro" className="boton">Publicar perfil</Link>
           </span>
-        </button>
+          <button
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-grafito lg:hidden"
+            aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={abierto}
+            onClick={() => setAbierto(!abierto)}
+          >
+            <span className="relative block h-3 w-5">
+              <span className={`absolute left-0 h-px w-5 bg-champagne transition ${abierto ? "top-1.5 rotate-45" : "top-0"}`} />
+              <span className={`absolute left-0 h-px w-5 bg-champagne transition ${abierto ? "top-1.5 -rotate-45" : "top-3"}`} />
+            </span>
+          </button>
+        </div>
       </div>
       {abierto && (
-        <nav className="border-t border-grafito px-5 pt-2 pb-6 md:hidden">
+        <nav className="border-t border-grafito px-5 pt-2 pb-6 lg:hidden">
           {[...enlaces, { href: "/ingresar", texto: "Ingresar" }].map((e) => (
             <Link
               key={e.href}

@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, MESES_PREMIUM_FUNDADORA } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
+import { formatoCOP } from "@/lib/slug";
+
+const CREDITOS = formatoCOP(CREDITOS_FUNDADORA);
 import { cuposFundadoras } from "@/lib/servidor/fundadoras";
 import GuardarReferido from "./GuardarReferido";
 
 export const metadata = {
-  title: "Publica tu perfil gratis · Oferta Fundadoras",
-  description: `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${MESES_PREMIUM_FUNDADORA} meses de Premium gratis y el distintivo Fundadora. Directorio independiente, solo mayores de 18 años en Colombia.`,
+  title: `Publica tu perfil gratis y gana ${CREDITOS} en créditos`,
+  description: `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${CREDITOS} en créditos publicitarios y el distintivo Fundadora. Directorio independiente, solo mayores de 18 años en Colombia.`,
   alternates: { canonical: "/publica-gratis" },
 };
 
 const beneficios = [
-  [`${MESES_PREMIUM_FUNDADORA} meses de Premium gratis`, "Tu perfil aparece antes en el directorio y lleva el distintivo Premium, sin pagar nada."],
+  [`${CREDITOS} en créditos`, "Saldo publicitario para activar Premium, VIP o estados en la portada desde «Mi perfil», sin pagar nada."],
+  ["Estados en la portada", "Tu foto en los círculos de arriba de la página de inicio, donde todos la ven primero. Desde $10.000 en créditos por 24 horas."],
   ["Distintivo Fundadora", "Una marca permanente en tu perfil que muestra que estuviste desde el comienzo."],
   ["Perfil verificado", "Revisamos tu identidad y tu edad a mano. Eso da confianza a quien ve tu perfil."],
   ["Tú decides", "Eliges qué mostrar y por qué medios te contactan. Puedes pausar o eliminar tu perfil cuando quieras."],
@@ -58,10 +62,12 @@ export default function PublicaGratis() {
       <GuardarReferido />
       <section className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
         <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Oferta Fundadoras · cupos limitados</p>
-        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] text-balance sm:text-7xl">Publica tu perfil gratis y sé Fundadora</h1>
+        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] text-balance sm:text-7xl">
+          Publica gratis y gana <span className="text-champagne">{CREDITOS}</span> en créditos
+        </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-niebla">
-          Las primeras {CUPOS_FUNDADORAS} perfiles verificadas reciben {MESES_PREMIUM_FUNDADORA} meses de Premium sin costo y el distintivo Fundadora.
-          Solo para personas mayores de 18 años en Colombia.
+          Las primeras {CUPOS_FUNDADORAS} perfiles verificadas reciben {CREDITOS} en créditos publicitarios y el distintivo Fundadora. Con ellos activas
+          Premium, VIP o estados en la portada. Solo para personas mayores de 18 años en Colombia.
         </p>
         <Suspense fallback={<div className="mt-8 h-10" />}>
           <Cupos />
@@ -123,7 +129,8 @@ export default function PublicaGratis() {
           <li>VIP Directory Colombia es un directorio publicitario independiente. No somos agencia, no ofrecemos empleo, no contratamos personas, no gestionamos citas y no intermediamos pagos por servicios personales.</li>
           <li>Publicar es voluntario. Puedes pedir que retiremos o eliminemos tu perfil y tus datos cuando quieras.</li>
           <li>
-            Cuando terminen los {MESES_PREMIUM_FUNDADORA} meses, tu perfil sigue publicado gratis. Consulta los{" "}
+            Los créditos son saldo publicitario: no son dinero, no se retiran ni se transfieren y solo pagan la visibilidad de tu perfil. Cuando se
+            acaben, tu perfil sigue publicado gratis. Consulta los{" "}
             <Link href="/terminos" className="text-champagne hover:underline">términos</Link> y la{" "}
             <Link href="/privacidad" className="text-champagne hover:underline">política de privacidad</Link>.
           </li>

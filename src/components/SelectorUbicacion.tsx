@@ -9,12 +9,15 @@ export default function SelectorUbicacion({
   onCambio,
   idPrefijo = "ubic",
   requerido = false,
+  vacios = ["Todos", "Todas"],
 }: {
   departamento: string;
   ciudad: string;
   onCambio: (departamento: string, ciudad: string) => void;
   idPrefijo?: string;
   requerido?: boolean;
+  /** Texto de la opción vacía de departamento y de ciudad. */
+  vacios?: [string, string];
 }) {
   const dep = departamentos.find((d) => d.nombre === departamento);
   return (
@@ -28,7 +31,7 @@ export default function SelectorUbicacion({
           required={requerido}
           onChange={(e) => onCambio(e.target.value, "")}
         >
-          <option value="">{requerido ? "Elige uno" : "Todos"}</option>
+          <option value="">{requerido ? "Elige uno" : vacios[0]}</option>
           {departamentos.map((d) => (
             <option key={d.slug} value={d.nombre}>{d.nombre}</option>
           ))}
@@ -44,7 +47,7 @@ export default function SelectorUbicacion({
           disabled={!dep}
           onChange={(e) => onCambio(departamento, e.target.value)}
         >
-          <option value="">{requerido && dep ? "Elige una" : "Todas"}</option>
+          <option value="">{requerido && dep ? "Elige una" : vacios[1]}</option>
           {dep?.municipios.map((m) => (
             <option key={m} value={m}>{m}</option>
           ))}

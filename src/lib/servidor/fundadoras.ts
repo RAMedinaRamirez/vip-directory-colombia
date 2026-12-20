@@ -1,10 +1,10 @@
 import "server-only";
-import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, MESES_PREMIUM_FUNDADORA } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
 import { db, registrarBitacora, type DatosPrivados, type DatosPublicos } from "./almacen";
 import { descifrarTexto } from "./cifrado";
 
 /** Suma días a partir de la fecha más lejana entre hoy y `desde` (el Premium se acumula). */
-function extender(desde: string | undefined, dias: number) {
+export function extender(desde: string | undefined, dias: number) {
   const base = Math.max(Date.now(), desde ? Date.parse(desde) || 0 : 0);
   return new Date(base + dias * 24 * 3600_000).toISOString();
 }
@@ -14,10 +14,16 @@ export function conservarBeneficios(anterior: DatosPublicos, nuevo: DatosPublico
   const copia = { ...nuevo };
   delete copia.fundadora;
   delete copia.premiumHasta;
+  delete copia.vipHasta;
+  delete copia.estadoHasta;
+  delete copia.creditos;
   return {
     ...copia,
     ...(anterior.fundadora ? { fundadora: true } : {}),
     ...(anterior.premiumHasta ? { premiumHasta: anterior.premiumHasta } : {}),
+    ...(anterior.vipHasta ? { vipHasta: anterior.vipHasta } : {}),
+    ...(anterior.estadoHasta ? { estadoHasta: anterior.estadoHasta } : {}),
+    ...(typeof anterior.creditos === "number" ? { creditos: anterior.creditos } : {}),
   };
 }
 
@@ -30,7 +36,7 @@ export async function cuposFundadoras() {
 }
 
 /**
- * Se llama al aprobar un perfil: le da el distintivo Fundadora si quedan cupos y,
+ * Se llama al aprobar un perfil: le da el distintivo Fundadora y los créditos de bienvenida si quedan cupos y,
  * si llegó con un enlace de referido, suma Premium a quien la refirió. Cada beneficio se da una sola vez.
  */
 export async function otorgarBeneficios(id: string) {
@@ -39,9 +45,9 @@ export async function otorgarBeneficios(id: string) {
   const hechos = await db().buscar("bitacora", { registro_id: id });
 
   if (!r.perfil.fundadora && !hechos.some((b) => b.accion === "fundadora") && (await contarFundadoras()) < CUPOS_FUNDADORAS) {
-    const premiumHasta = extender(r.perfil.premiumHasta, MESES_PREMIUM_FUNDADORA * 30);
-    await db().actualizar("registros", id, { perfil: { ...r.perfil, fundadora: true, premiumHasta } });
-    await registrarBitacora(id, "fundadora", `Premium gratis hasta ${premiumHasta.slice(0, 10)}`);
+    const creditos = (r.perfil.creditos ?? 0) + CREDITOS_FUNDADORA;
+    await db().actualizar("registros", id, { perfil: { ...r.perfil, fundadora: true, creditos } });
+    await registrarBitacora(id, "fundadora", `Créditos de bienvenida: +${CREDITOS_FUNDADORA}. Saldo ${creditos}`);
   }
 
   const privado = JSON.parse(descifrarTexto(r.privado_cifrado)) as DatosPrivados;

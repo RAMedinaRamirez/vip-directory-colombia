@@ -5,6 +5,8 @@ import { useState } from "react";
 import { bancosOrigen, breB, duraciones, planes, precioPlan, type IdPlan } from "@/data/pagos";
 import { crearSolicitud, nuevaReferencia, type SolicitudPago } from "@/lib/pagosStore";
 import { formatoCOP } from "@/lib/slug";
+import { productosEstado } from "@/data/creditos";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
 
 // Sesión de ejemplo del prototipo: en producción viene de la cuenta de la modelo.
 const SESION = { perfil: "Valentina Rossi", slug: "valentina-rossi" };
@@ -43,7 +45,7 @@ function Dato({ k, v, copiar, destacado }: { k: string; v: string; copiar?: stri
   );
 }
 
-export default function Planes() {
+export default function Planes({ pagosActivos = false }: { pagosActivos?: boolean }) {
   const [dur, setDur] = useState(duraciones[0]);
   const [plan, setPlan] = useState<IdPlan | null>(null);
   const [paso, setPaso] = useState<Paso>("instrucciones");
@@ -92,13 +94,28 @@ export default function Planes() {
     <div className="mx-auto max-w-7xl px-5 pt-12">
       <div className="mx-auto max-w-2xl text-center">
         <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Planes de publicidad</p>
-        <h1 className="mt-3 font-display text-5xl text-balance">Más visibilidad para tu perfil</h1>
+        <h1 className="mt-3 font-display text-4xl text-balance sm:text-5xl">Más visibilidad para tu perfil</h1>
         <p className="mt-4 text-niebla">
-          Precios en pesos colombianos. Pagas por transferencia Bre-B desde la app de tu banco o billetera. Solo cobramos la publicidad
-          de tu perfil: no cobramos comisiones ni intermediamos servicios.
+          Precios en pesos colombianos. Publicar es gratis; solo cobramos la publicidad de tu perfil. No cobramos comisiones ni
+          intermediamos servicios.
         </p>
       </div>
 
+      <Link
+        href="/publica-gratis"
+        className="brillo mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 rounded-2xl bg-gradient-to-r from-oro via-champagne to-champagne-claro px-6 py-5 text-center text-onix sm:flex-row sm:justify-between sm:text-left"
+      >
+        <span>
+          <span className="block font-label text-xs tracking-[.25em] uppercase">Oferta Fundadoras · primeras {CUPOS_FUNDADORAS}</span>
+          <span className="mt-1 block font-display text-2xl sm:text-3xl">Publica gratis y recibe {formatoCOP(CREDITOS_FUNDADORA)} en créditos</span>
+        </span>
+        <span className="shrink-0 rounded-full bg-onix px-5 py-2.5 font-label text-sm tracking-wider text-champagne uppercase">Quiero mis créditos</span>
+      </Link>
+      <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-niebla">
+        Con los créditos pagas cualquiera de estos planes desde «Mi perfil». Son saldo publicitario: no son dinero ni se pueden retirar.
+      </p>
+
+      {pagosActivos && (
       <div className="mt-8 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Duración">
         {duraciones.map((d) => (
           <button key={d.meses} type="button" role="radio" aria-checked={dur.meses === d.meses} onClick={() => setDur(d)}
@@ -107,6 +124,7 @@ export default function Planes() {
           </button>
         ))}
       </div>
+      )}
 
       <div className="mt-10 grid gap-5 lg:grid-cols-3">
         {planes.map((p) => {
@@ -121,9 +139,13 @@ export default function Planes() {
                 {p.beneficios.map((b) => <li key={b} className="flex gap-2"><span className="text-champagne">◆</span>{b}</li>)}
               </ul>
               {p.id !== "gratuito" ? (
-                <button type="button" className={destacado ? "boton mt-8" : "boton-linea mt-8"} onClick={() => abrir(p.id as IdPlan)}>
-                  Elegir {p.nombre}
-                </button>
+                pagosActivos ? (
+                  <button type="button" className={destacado ? "boton mt-8" : "boton-linea mt-8"} onClick={() => abrir(p.id as IdPlan)}>
+                    Elegir {p.nombre}
+                  </button>
+                ) : (
+                  <Link href="/mi-perfil#creditos" className={destacado ? "boton mt-8" : "boton-linea mt-8"}>Activar con créditos</Link>
+                )
               ) : (
                 <Link href="/registro" className="boton-linea mt-8">Crear perfil</Link>
               )}
@@ -132,6 +154,34 @@ export default function Planes() {
         })}
       </div>
 
+      <section className="mt-14">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Publicidad adicional</p>
+          <h2 className="mt-3 font-display text-4xl">Estados en la portada</h2>
+          <p className="mt-3 text-niebla">
+            Tu foto en los círculos de arriba de la página de inicio, como los estados de las redes sociales. Es lo primero que ve cada visitante y al
+            tocarlo se abre tu perfil. Se paga con créditos y se suma a tu plan.
+          </p>
+        </div>
+        <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
+          {productosEstado.map((e) => (
+            <div key={e.id} className="flex flex-col items-center rounded-2xl border border-grafito bg-carbon p-6 text-center">
+              <span className="rounded-full bg-[conic-gradient(from_200deg,#8C7347,#E9DCC2,#CBB68A,#8C7347)] p-[3px]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-onix font-display text-xl text-champagne-claro">{e.dias === 1 ? "24h" : `${e.dias}d`}</span>
+              </span>
+              <h3 className="mt-4 font-display text-2xl">{e.nombre}</h3>
+              <p className="mt-1 font-display text-3xl text-champagne">{formatoCOP(e.precio)}</p>
+              <p className="mt-1 text-xs text-niebla">en créditos</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex justify-center">
+          <Link href="/mi-perfil#creditos" className="boton-linea">Publicar mi estado</Link>
+        </div>
+      </section>
+
+      {pagosActivos && (
+      <>
       <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-grafito bg-carbon p-6 sm:p-8">
         <h2 className="font-display text-3xl">Cómo funciona el pago con Bre-B</h2>
         <ol className="mt-5 space-y-3 text-niebla">
@@ -141,6 +191,8 @@ export default function Planes() {
         </ol>
       </section>
       <p className="mt-6 text-center text-xs text-niebla">Precios, llave y datos de la cuenta son de ejemplo. El administrador podrá cambiarlos.</p>
+      </>
+      )}
 
       {elegido && (
         <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-onix/85 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Pago con Bre-B">

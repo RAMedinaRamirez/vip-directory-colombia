@@ -1,5 +1,6 @@
 import { empresa } from "@/data/empresa";
-import { CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO, MESES_PREMIUM_FUNDADORA } from "@/data/fundadoras";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
+import { formatoCOP } from "@/lib/slug";
 
 export const metadata = { title: "Ayuda y soporte" };
 
@@ -7,8 +8,9 @@ const preguntas = [
   ["¿Qué es VIP Directory Colombia?", "Un directorio publicitario independiente donde personas adultas verificadas publican su perfil. No somos agencia: no contratamos personas, no gestionamos citas y no intermediamos pagos por servicios personales."],
   ["¿Cómo verifican la edad y la identidad?", "Nuestro equipo revisa a mano las dos caras de tu documento y una foto de tu rostro sosteniéndolo, y comprueba que tengas 18 años o más. Ningún perfil se publica sin esa revisión. Más adelante usaremos un proveedor especializado de verificación."],
   ["¿Mis datos personales son públicos?", "No. Nombre legal, documento, dirección y datos de contacto privados nunca aparecen en el perfil. Solo se muestra lo que tú autorizas."],
-  ["¿Cuánto cuesta publicar?", "Por ahora publicar es gratis. Los planes Premium y VIP, con más visibilidad y pago en pesos colombianos, se activarán más adelante."],
-  ["¿Qué es la oferta Fundadoras?", `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${MESES_PREMIUM_FUNDADORA} meses de Premium gratis y el distintivo Fundadora. Además, cada perfil publicado tiene un enlace de referido: por cada persona que se registre con él y sea verificada, suma ${DIAS_PREMIUM_REFERIDO} días de Premium. El premio es tiempo de Premium, nunca dinero.`],
+  ["¿Cuánto cuesta publicar?", "Publicar es gratis. Si quieres más visibilidad, en la sección Planes ves los precios de Premium, VIP y estados en pesos colombianos. Se pagan con créditos publicitarios."],
+  ["¿Qué es la oferta Fundadoras?", `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${formatoCOP(CREDITOS_FUNDADORA)} en créditos publicitarios y el distintivo Fundadora. Los créditos se usan desde «Mi perfil» para pagar Premium, VIP o estados en la portada. Además, cada perfil publicado tiene un enlace de referido: por cada persona que se registre con él y sea verificada, suma ${DIAS_PREMIUM_REFERIDO} días de Premium.`],
+  ["¿Qué son los créditos y los estados?", "Los créditos son saldo publicitario dentro del directorio: 1 crédito equivale a 1 peso colombiano de publicidad. No son dinero, no se pueden retirar ni transferir y solo pagan la visibilidad de tu propio perfil. Los estados son los círculos de la parte de arriba de la portada: tu foto aparece ahí durante el tiempo que elijas y al tocarla se abre tu perfil."],
 ];
 
 export default function Ayuda() {
