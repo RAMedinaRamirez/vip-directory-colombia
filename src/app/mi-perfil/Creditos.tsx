@@ -2,14 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { productos, type IdProducto } from "@/data/creditos";
+import { grupos, productos, productosDe, textoDuracion, type IdProducto, type TipoProducto } from "@/data/creditos";
 import { formatoCOP } from "@/lib/slug";
 
 const fecha = (iso: string) =>
   new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" });
 
-/** Saldo de créditos y canje por estados, Premium o VIP. */
-export default function Creditos({ saldo, vigencias }: { saldo: number; vigencias: { estado: string; premium: string; vip: string } }) {
+const iconos: Record<TipoProducto, React.ReactNode> = {
+  portada: <path d="M3 4h18v6H3zM3 13h8v7H3zM13 13h8v7h-8z" />,
+  estado: <circle cx="12" cy="12" r="8" />,
+  premium: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  vip: <path d="M12 2.5l7 6-7 13-7-13zM5 8.5h14" />,
+};
+
+/** Panel de compra de visibilidad con créditos: portada, estados, Premium y VIP. */
+export default function Creditos({ saldo, vigencias }: { saldo: number; vigencias: Record<TipoProducto, string> }) {
   const router = useRouter();
   const [elegido, setElegido] = useState<IdProducto | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -39,15 +46,9 @@ export default function Creditos({ saldo, vigencias }: { saldo: number; vigencia
     }
   }
 
-  const activos = [
-    vigencias.estado && `Estado en portada hasta el ${fecha(vigencias.estado)}`,
-    vigencias.vip && `VIP hasta el ${fecha(vigencias.vip)}`,
-    vigencias.premium && `Premium hasta el ${fecha(vigencias.premium)}`,
-  ].filter(Boolean) as string[];
-
   return (
-    <div id="creditos" className="mt-4 scroll-mt-24 rounded-2xl border border-champagne/50 bg-gradient-to-b from-champagne/10 to-carbon p-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div id="creditos" className="scroll-mt-24">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-champagne/50 bg-gradient-to-b from-champagne/10 to-carbon p-5">
         <div>
           <p className="font-label text-xs tracking-widest text-niebla uppercase">Tus créditos publicitarios</p>
           <p className="mt-1 font-display text-4xl text-champagne">{formatoCOP(saldo)}</p>
@@ -55,53 +56,63 @@ export default function Creditos({ saldo, vigencias }: { saldo: number; vigencia
         <p className="max-w-xs text-xs text-niebla">Saldo para publicidad de tu perfil. No es dinero: no se retira ni se transfiere.</p>
       </div>
 
-      {activos.length > 0 && (
-        <ul className="mt-4 space-y-1 text-sm text-champagne-claro">
-          {activos.map((a) => <li key={a}>◆ {a}</li>)}
-        </ul>
+      {mensaje && (
+        <p role="status" className={`mt-4 rounded-lg px-4 py-3 text-sm ${mensaje.ok ? "border border-champagne/40 bg-champagne/10" : "border border-red-400/40 bg-red-400/10 text-red-200"}`}>
+          {mensaje.texto}
+        </p>
       )}
 
-      <div className="mt-5 grid gap-2 sm:grid-cols-2">
-        {productos.map((p) => {
-          const alcanza = saldo >= p.precio;
-          const activo = elegido === p.id;
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {grupos.map((g) => {
+          const activo = vigencias[g.tipo];
           return (
-            <button
-              key={p.id}
-              type="button"
-              disabled={!alcanza || enviando}
-              onClick={() => { setElegido(activo ? null : p.id); setMensaje(null); }}
-              aria-pressed={activo}
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                activo ? "border-champagne bg-champagne/10" : "border-grafito bg-onix/60 hover:border-champagne/60"
-              }`}
-            >
-              <span className="min-w-0">
-                <span className="block font-display text-lg">{p.nombre}</span>
-                <span className="block text-xs text-niebla">{p.detalle}</span>
-              </span>
-              <span className="shrink-0 font-label text-sm text-champagne">{formatoCOP(p.precio)}</span>
-            </button>
+            <section key={g.tipo} className={`flex flex-col rounded-2xl border p-5 ${g.tipo === "vip" ? "border-champagne bg-gradient-to-b from-champagne/10 to-carbon" : "border-grafito bg-carbon"}`}>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-champagne/15 text-champagne">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">{iconos[g.tipo]}</svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-label text-[11px] tracking-widest text-champagne uppercase">{g.gancho}</p>
+                  <h3 className="font-display text-2xl leading-tight">{g.titulo}</h3>
+                </div>
+              </div>
+              <p className="mt-2 text-sm text-niebla">{g.detalle}</p>
+              {activo && <p className="mt-2 text-xs text-champagne-claro">◆ Activo hasta el {fecha(activo)}. Si compras más, se suma.</p>}
+              <div className="mt-4 grid flex-1 content-end gap-2">
+                {productosDe(g.tipo).map((p) => {
+                  const marcado = elegido === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={saldo < p.precio || enviando}
+                      onClick={() => { setElegido(marcado ? null : p.id); setMensaje(null); }}
+                      aria-pressed={marcado}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                        marcado ? "border-champagne bg-champagne/15" : "border-grafito bg-onix/60 hover:border-champagne/60"
+                      }`}
+                    >
+                      <span className="text-sm">{textoDuracion(p.dias)}</span>
+                      <span className="font-label text-sm text-champagne">{formatoCOP(p.precio)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </div>
 
       {producto && (
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-champagne/40 bg-onix p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-3 z-10 mt-4 flex flex-col gap-3 rounded-xl border border-champagne/60 bg-onix/95 p-4 shadow-2xl shadow-black backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm">
-            Usar <strong className="text-champagne">{formatoCOP(producto.precio)}</strong> en {producto.nombre}. Te quedarán{" "}
-            {formatoCOP(saldo - producto.precio)}.
+            Usar <strong className="text-champagne">{formatoCOP(producto.precio)}</strong> en {producto.nombre}. Te quedarán {formatoCOP(saldo - producto.precio)}.
           </p>
-          <button type="button" className="boton shrink-0" disabled={enviando} onClick={confirmar}>
-            {enviando ? "Activando…" : "Confirmar"}
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" className="boton-linea" disabled={enviando} onClick={() => setElegido(null)}>Cancelar</button>
+            <button type="button" className="boton" disabled={enviando} onClick={confirmar}>{enviando ? "Activando…" : "Confirmar"}</button>
+          </div>
         </div>
-      )}
-
-      {mensaje && (
-        <p role="status" className={`mt-4 rounded-lg px-4 py-3 text-sm ${mensaje.ok ? "border border-champagne/40 bg-champagne/10" : "border border-red-400/40 bg-red-400/10 text-red-200"}`}>
-          {mensaje.texto}
-        </p>
       )}
     </div>
   );

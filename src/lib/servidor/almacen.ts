@@ -37,6 +37,8 @@ export interface DatosPublicos {
   premiumHasta?: string;
   /** VIP hasta esta fecha (pagado con créditos). Lo asigna el servidor. */
   vipHasta?: string;
+  /** Tarjeta en los primeros lugares de la portada hasta esta fecha. Lo asigna el servidor. */
+  portadaHasta?: string;
   /** Estado (círculo en la portada) visible hasta esta fecha. Lo asigna el servidor. */
   estadoHasta?: string;
   /** Saldo de créditos publicitarios en COP. Lo asigna el servidor. */

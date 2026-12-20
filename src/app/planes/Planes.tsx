@@ -5,7 +5,7 @@ import { useState } from "react";
 import { bancosOrigen, breB, duraciones, planes, precioPlan, type IdPlan } from "@/data/pagos";
 import { crearSolicitud, nuevaReferencia, type SolicitudPago } from "@/lib/pagosStore";
 import { formatoCOP } from "@/lib/slug";
-import { productosEstado } from "@/data/creditos";
+import { grupos, productosDe, textoDuracion } from "@/data/creditos";
 import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
 import CuentaCupos from "@/components/CuentaCupos";
 
@@ -149,7 +149,7 @@ export default function Planes({ pagosActivos = false }: { pagosActivos?: boolea
                     Elegir {p.nombre}
                   </button>
                 ) : (
-                  <Link href="/mi-perfil#creditos" className={destacado ? "boton mt-8" : "boton-linea mt-8"}>Activar con créditos</Link>
+                  <Link href="/mi-perfil/visibilidad" className={destacado ? "boton mt-8" : "boton-linea mt-8"}>Activar con créditos</Link>
                 )
               ) : (
                 <Link href="/registro" className="boton-linea mt-8">Crear perfil</Link>
@@ -161,27 +161,31 @@ export default function Planes({ pagosActivos = false }: { pagosActivos?: boolea
 
       <section className="mt-14">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Publicidad adicional</p>
-          <h2 className="mt-3 font-display text-4xl">Estados en la portada</h2>
+          <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Sé más visible</p>
+          <h2 className="mt-3 font-display text-4xl">Aumenta tus visitas</h2>
           <p className="mt-3 text-niebla">
-            Tu foto en los círculos de arriba de la página de inicio, como los estados de las redes sociales. Es lo primero que ve cada visitante y al
-            tocarlo se abre tu perfil. Se paga con créditos y se suma a tu plan.
+            Servicios de visibilidad por días, pagados con tus créditos desde «Mi perfil». Se activan al instante y se suman si ya los tienes.
           </p>
         </div>
-        <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-3">
-          {productosEstado.map((e) => (
-            <div key={e.id} className="flex flex-col items-center rounded-2xl border border-grafito bg-carbon p-6 text-center">
-              <span className="rounded-full bg-[conic-gradient(from_200deg,#8C7347,#E9DCC2,#CBB68A,#8C7347)] p-[3px]">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-onix font-display text-xl text-champagne-claro">{e.dias === 1 ? "24h" : `${e.dias}d`}</span>
-              </span>
-              <h3 className="mt-4 font-display text-2xl">{e.nombre}</h3>
-              <p className="mt-1 font-display text-3xl text-champagne">{formatoCOP(e.precio)}</p>
-              <p className="mt-1 text-xs text-niebla">en créditos</p>
+        <div className="mx-auto mt-8 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {grupos.map((g) => (
+            <div key={g.tipo} className={`flex flex-col rounded-2xl border p-6 ${g.tipo === "vip" ? "border-champagne bg-gradient-to-b from-champagne/10 to-carbon" : "border-grafito bg-carbon"}`}>
+              <p className="font-label text-[11px] tracking-widest text-champagne uppercase">{g.gancho}</p>
+              <h3 className="mt-1 font-display text-2xl leading-tight">{g.titulo}</h3>
+              <p className="mt-2 flex-1 text-sm text-niebla">{g.detalle}</p>
+              <ul className="mt-4 divide-y divide-grafito border-t border-grafito text-sm">
+                {productosDe(g.tipo).map((p) => (
+                  <li key={p.id} className="flex justify-between gap-3 py-2">
+                    <span>{textoDuracion(p.dias)}</span>
+                    <span className="text-champagne">{formatoCOP(p.precio)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
         <div className="mt-6 flex justify-center">
-          <Link href="/mi-perfil#creditos" className="boton-linea">Publicar mi estado</Link>
+          <Link href="/mi-perfil/visibilidad" className="boton">Usar mis créditos</Link>
         </div>
       </section>
 

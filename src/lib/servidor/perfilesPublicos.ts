@@ -29,6 +29,7 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
     ojos: u.ojos,
     plan: vigente(u.vipHasta) ? "vip" : vigente(u.premiumHasta) ? "premium" : "gratuito",
     estado: Boolean(vigente(u.estadoHasta)),
+    portada: Boolean(vigente(u.portadaHasta)),
     fundadora: u.fundadora === true,
     verificado: r.edad_verificada,
     fotos: medios.filter((m) => m.tipo === "foto").length,

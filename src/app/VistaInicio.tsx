@@ -27,7 +27,9 @@ function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: { href
 /** Portada (la usa la página de Next con perfiles reales y la vista previa con ejemplos). */
 export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil[] }) {
   // Los perfiles se ven desde el primer pantallazo: VIP y Premium primero.
-  const principales = ordenar(perfiles, "destacados").slice(0, 15);
+  // Primero quienes pagaron portada (o tienen VIP, que la incluye).
+  const enPortada = (p: Perfil) => (p.portada || p.plan === "vip" ? 1 : 0);
+  const principales = ordenar(perfiles, "destacados").sort((a, b) => enPortada(b) - enPortada(a)).slice(0, 15);
   const mostrados = new Set(principales.map((p) => p.slug));
   const recientes = ordenar(perfiles, "recientes").filter((p) => !mostrados.has(p.slug)).slice(0, 5);
   const conEstado = ordenar(perfiles.filter((p) => p.estado), "destacados");

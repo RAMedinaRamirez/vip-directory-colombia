@@ -16,6 +16,7 @@ export function conservarBeneficios(anterior: DatosPublicos, nuevo: DatosPublico
   delete copia.premiumHasta;
   delete copia.vipHasta;
   delete copia.estadoHasta;
+  delete copia.portadaHasta;
   delete copia.creditos;
   return {
     ...copia,
@@ -23,6 +24,7 @@ export function conservarBeneficios(anterior: DatosPublicos, nuevo: DatosPublico
     ...(anterior.premiumHasta ? { premiumHasta: anterior.premiumHasta } : {}),
     ...(anterior.vipHasta ? { vipHasta: anterior.vipHasta } : {}),
     ...(anterior.estadoHasta ? { estadoHasta: anterior.estadoHasta } : {}),
+    ...(anterior.portadaHasta ? { portadaHasta: anterior.portadaHasta } : {}),
     ...(typeof anterior.creditos === "number" ? { creditos: anterior.creditos } : {}),
   };
 }

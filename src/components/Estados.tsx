@@ -64,7 +64,7 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
     <>
       <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden" aria-label="Estados">
         <li className="shrink-0">
-          <Link href="/mi-perfil#creditos" className="group flex w-[68px] flex-col items-center gap-1.5 sm:w-20">
+          <Link href="/mi-perfil/visibilidad" className="group flex w-[68px] flex-col items-center gap-1.5 sm:w-20">
             <span className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-champagne/70 bg-carbon text-3xl leading-none text-champagne transition group-hover:bg-champagne/10 sm:h-[72px] sm:w-[72px]">
               +
             </span>

@@ -41,6 +41,8 @@ export interface Perfil {
   fundadora?: boolean;
   /** Tiene un estado vigente (círculo en la portada, pagado con créditos). */
   estado?: boolean;
+  /** Pagó aparecer en los primeros lugares de la portada. */
+  portada?: boolean;
 }
 
 type Fila = [string, number, string, string, string, number, string, string, Plan, boolean, number, number, string, number];

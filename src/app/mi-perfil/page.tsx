@@ -10,7 +10,6 @@ import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import EditorPerfil from "./EditorPerfil";
 import EnlaceReferido from "./EnlaceReferido";
-import Creditos from "./Creditos";
 import { vigente } from "@/lib/servidor/creditos";
 import { premiumVigente, referidasPremiadas } from "@/lib/servidor/fundadoras";
 import { headers } from "next/headers";
@@ -61,6 +60,12 @@ export default async function MiPerfil() {
   const telVerificado = cuenta.telefono_huella && cuenta.telefono_huella === huellaTelefono(privado.telefono) ? normalizarTelefono(privado.telefono) : "";
   const e = estados[r.estado] ?? estados.pendiente;
   const premiumHasta = premiumVigente(r.perfil);
+  const activos = [
+    vigente(r.perfil.vipHasta) && "VIP",
+    vigente(r.perfil.premiumHasta) && "Premium",
+    vigente(r.perfil.portadaHasta) && "Portada",
+    vigente(r.perfil.estadoHasta) && "Estado",
+  ].filter(Boolean) as string[];
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "directoriovip.com"}`;
   const referidas = r.estado === "aprobado" ? await referidasPremiadas(r.id) : 0;
@@ -90,10 +95,23 @@ export default async function MiPerfil() {
       </div>
 
       {r.estado === "aprobado" && (
-        <Creditos
-          saldo={r.perfil.creditos ?? 0}
-          vigencias={{ estado: vigente(r.perfil.estadoHasta), premium: vigente(r.perfil.premiumHasta), vip: vigente(r.perfil.vipHasta) }}
-        />
+        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-champagne/50 bg-gradient-to-br from-champagne/15 via-carbon to-carbon p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-label text-xs tracking-widest text-niebla uppercase">Tus créditos</p>
+            <p className="font-display text-4xl text-champagne">{formatoCOP(r.perfil.creditos ?? 0)}</p>
+            {activos.length > 0 && <p className="mt-1 text-xs text-champagne-claro">Activo: {activos.join(" · ")}</p>}
+          </div>
+          <Link
+            href="/mi-perfil/visibilidad"
+            className="brillo inline-flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-oro via-champagne to-champagne-claro px-6 py-3 text-onix shadow-[0_0_28px_rgba(203,182,138,.35)] transition hover:brightness-110"
+          >
+            <span className="leading-tight">
+              <span className="block font-label text-[11px] tracking-widest uppercase opacity-80">Sé más visible</span>
+              <span className="block font-display text-xl">Aumenta tus visitas</span>
+            </span>
+            <span aria-hidden="true" className="text-2xl">→</span>
+          </Link>
+        </div>
       )}
 
       {r.estado === "aprobado" && (

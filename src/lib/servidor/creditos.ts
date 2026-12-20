@@ -1,5 +1,5 @@
 import "server-only";
-import { productos, type IdProducto } from "@/data/creditos";
+import { campoVigencia, productos, type IdProducto } from "@/data/creditos";
 import { db, registrarBitacora, type DatosPublicos } from "./almacen";
 import { exigirCuenta } from "./cuentas";
 import { ErrorUsuario } from "./errores";
@@ -25,7 +25,7 @@ export async function canjearCreditos(cuerpo: Record<string, unknown>) {
   const saldo = perfil.creditos ?? 0;
   if (saldo < producto.precio) throw new ErrorUsuario("No tienes créditos suficientes para esta opción.");
 
-  const campo = producto.tipo === "estado" ? "estadoHasta" : producto.tipo === "vip" ? "vipHasta" : "premiumHasta";
+  const campo = campoVigencia[producto.tipo];
   const hasta = extender(perfil[campo], producto.dias);
   const creditos = saldo - producto.precio;
   await db().actualizar("registros", r.id, { perfil: { ...perfil, [campo]: hasta, creditos } });
