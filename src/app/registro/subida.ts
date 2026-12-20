@@ -26,7 +26,7 @@ export async function comprimir(f: File): Promise<Blob> {
   return f;
 }
 
-function subirConProgreso(url: string, archivo: File, mime: string, alAvanzar: (p: number) => void) {
+export function subirConProgreso(url: string, archivo: File, mime: string, alAvanzar: (p: number) => void) {
   return new Promise<void>((ok, falla) => {
     const x = new XMLHttpRequest();
     x.open("PUT", url);

@@ -10,6 +10,8 @@ import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import EditorPerfil from "./EditorPerfil";
 import EnlaceReferido from "./EnlaceReferido";
+import FotosPerfil from "./FotosPerfil";
+import { misMedios } from "@/lib/servidor/fotosPerfil";
 import { premiumVigente, referidasPremiadas } from "@/lib/servidor/fundadoras";
 import { headers } from "next/headers";
 import { DIAS_PREMIUM_REFERIDO } from "@/data/fundadoras";
@@ -61,6 +63,7 @@ export default async function MiPerfil() {
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "directoriovip.com"}`;
   const referidas = r.estado === "aprobado" ? await referidasPremiadas(r.id) : 0;
+  const medios = await misMedios(r);
   const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Bogota" });
 
   return (
@@ -105,9 +108,11 @@ export default async function MiPerfil() {
       )}
 
       <p className="mt-6 text-sm text-niebla">
-        Aquí solo puedes editar tu perfil público. Cada cambio lo revisa nuestro equipo antes de publicarse. Para cambiar tus datos personales, fotos o
+        Aquí puedes editar tu perfil público y tus fotos. Cada cambio lo revisa nuestro equipo antes de publicarse. Para cambiar tus datos personales o
         documentos, escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
       </p>
+
+      {r.estado !== "retirado" && <FotosPerfil inicial={medios} aprobado={r.estado === "aprobado"} />}
 
       {r.estado !== "retirado" && (
         <EditorPerfil

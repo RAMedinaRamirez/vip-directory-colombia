@@ -12,7 +12,7 @@ function tono(slug: string) {
 }
 
 function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
-  const propios = archivos.filter((a) => a.registro_id === r.id && a.subido && (a.clase === "foto" || a.clase === "video")).sort((a, b) => a.orden - b.orden);
+  const propios = archivos.filter((a) => a.registro_id === r.id && a.subido && !a.pendiente && (a.clase === "foto" || a.clase === "video")).sort((a, b) => a.orden - b.orden);
   const medios = propios.map((a) => ({ url: `/api/medios/${a.id}`, tipo: a.clase as "foto" | "video" }));
   const u = r.perfil;
   return {

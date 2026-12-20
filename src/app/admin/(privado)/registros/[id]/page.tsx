@@ -38,6 +38,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
   const archivos = (await db().buscar("archivos", { registro_id: id })).filter((a) => a.subido).sort((a, b) => a.orden - b.orden);
   const docs = archivos.filter((a) => a.cifrado);
   const medios = archivos.filter((a) => !a.cifrado);
+  const nuevos = medios.filter((a) => a.pendiente);
   const consentimientos = await db().buscar("consentimientos", { registro_id: id });
   const bitacora = await db().buscar("bitacora", { registro_id: id }, { campo: "creado", desc: true });
   const u = r.perfil;
@@ -60,11 +61,28 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
           <section className="mt-8 rounded-2xl border border-champagne/50 bg-champagne/5 p-5">
             <h2 className="font-display text-2xl">Cambios del perfil por revisar</h2>
             <p className="mt-1 text-sm text-niebla">Enviados {r.cambios_en ? fecha(r.cambios_en) : ""}. El perfil publicado no cambia hasta que los apruebes.</p>
+            {nuevos.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm">Fotos y videos nuevos ({nuevos.length}). Si rechazas los cambios, se borran.</p>
+                <div className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-6">
+                  {nuevos.map((a) => (
+                    <a key={a.id} href={`/api/admin/archivo/${a.id}`} target="_blank" rel="noopener" className="block">
+                      {a.clase === "foto" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/api/admin/archivo/${a.id}`} alt="" className="aspect-[3/4] w-full rounded-lg border border-champagne/60 object-cover" />
+                      ) : (
+                        <video src={`/api/admin/archivo/${a.id}`} preload="metadata" className="aspect-[3/4] w-full rounded-lg border border-champagne/60 bg-onix object-cover" />
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="text-niebla"><tr><th className="py-2 pr-4 font-normal">Campo</th><th className="py-2 pr-4 font-normal">Antes</th><th className="py-2 font-normal">Después</th></tr></thead>
                 <tbody className="divide-y divide-grafito">
-                  {cambios.length === 0 && <tr><td colSpan={3} className="py-2 text-niebla">Sin diferencias visibles.</td></tr>}
+                  {cambios.length === 0 && <tr><td colSpan={3} className="py-2 text-niebla">{nuevos.length ? "Sin cambios de texto." : "Sin diferencias visibles."}</td></tr>}
                   {cambios.map(([k, a, d]) => (
                     <tr key={k}><td className="py-2 pr-4 text-niebla">{k}</td><td className="py-2 pr-4 line-through opacity-70">{a || "—"}</td><td className="py-2 text-champagne-claro">{d || "—"}</td></tr>
                   ))}
@@ -74,7 +92,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <form action={aprobarCambios} className="space-y-3">
                 <input type="hidden" name="id" value={r.id} />
-                <label className="flex gap-3 text-sm"><input type="checkbox" name="confirmo_cambios" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> Los cambios cumplen las políticas (sin datos privados ni contenido prohibido).</label>
+                <label className="flex gap-3 text-sm"><input type="checkbox" name="confirmo_cambios" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> Los cambios{nuevos.length ? " y las fotos nuevas" : ""} cumplen las políticas (sin datos privados, sin menores, sin terceros ni contenido prohibido).</label>
                 <button type="submit" className="boton w-full">Aprobar y publicar cambios</button>
               </form>
               <form action={rechazarCambios} className="space-y-3">
