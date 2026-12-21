@@ -16,6 +16,17 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
   const [abierto, setAbierto] = useState<number | null>(null);
   const [vistos, setVistos] = useState<Set<string>>(new Set());
   const [progreso, setProgreso] = useState(0);
+  // «Anúnciate aquí» solo para modelos con sesión iniciada y perfil publicado.
+  const [esModelo, setEsModelo] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/cuenta/estado", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vivo && d?.sesion && d.registro === "aprobado") setEsModelo(true); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
 
   const cerrar = useCallback(() => setAbierto(null), []);
   const ir = useCallback(
@@ -63,14 +74,16 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
   return (
     <>
       <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden" aria-label="Estados">
+        {esModelo && (
         <li className="shrink-0">
-          <Link href="/mi-perfil/visibilidad" className="group flex w-[68px] flex-col items-center gap-1.5 sm:w-20">
+          <Link href="/mi-perfil#creditos" className="group flex w-[68px] flex-col items-center gap-1.5 sm:w-20">
             <span className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-champagne/70 bg-carbon text-3xl leading-none text-champagne transition group-hover:bg-champagne/10 sm:h-[72px] sm:w-[72px]">
               +
             </span>
-            <span className="w-full truncate text-center text-[11px] text-champagne-claro">Tu estado</span>
+            <span className="w-full text-center text-[11px] leading-tight text-champagne-claro">Anúnciate aquí</span>
           </Link>
         </li>
+        )}
         {perfiles.map((p, i) => {
           const visto = vistos.has(p.slug);
           return (
