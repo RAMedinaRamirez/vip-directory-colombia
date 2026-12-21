@@ -46,6 +46,8 @@ export interface DatosPrivados {
   telegram?: string;
   correo: string;
   pais: string;
+  /** País donde vive. Por ahora solo se aceptan registros en Colombia. */
+  paisResidencia?: string;
   departamento: string;
   ciudad: string;
   tipoDoc: string;

@@ -45,7 +45,9 @@ export default async function MiPerfil() {
     categoria: u.categoria ?? "",
     artistico: u.artistico,
     edadPublica: String(u.edadPublica || ""),
-    ciudad: u.ciudad === privado.ciudad ? "" : u.ciudad,
+    pais: "Colombia",
+    departamento: u.departamento || privado.departamento,
+    ciudad: u.ciudad || privado.ciudad,
     nacionalidad: u.nacionalidad,
     estatura: u.estatura ? (u.estatura / 100).toFixed(2).replace(".", ",") : "",
     peso: u.peso ? String(u.peso) : "",
@@ -116,7 +118,6 @@ export default async function MiPerfil() {
           correo={cuenta.correo}
           smsExigido={smsExigido()}
           telVerificadoInicial={telVerificado}
-          ciudadRegistro={privado.ciudad}
           aprobado={r.estado === "aprobado"}
         />
       )}
