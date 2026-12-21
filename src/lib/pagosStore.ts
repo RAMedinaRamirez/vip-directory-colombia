@@ -36,7 +36,7 @@ const CLAVE = "vipdc-pagos-v1";
 
 const ejemplos: SolicitudPago[] = [
   {
-    id: "p1", referencia: "VIP-4K7Q2M", perfil: "Camila Duarte", perfilSlug: "camila-duarte", plan: "vip", meses: 1, monto: 189900,
+    id: "p1", referencia: "VIP-4K7Q2M", perfil: "Camila Duarte", perfilSlug: "camila-duarte", plan: "vip", meses: 1, monto: 218900,
     bancoOrigen: "Nequi", titularOrigen: "C. Duarte", numeroComprobante: "M8812301", comprobante: "comprobante-nequi.jpg",
     fechaTransferencia: "2026-12-06T21:14", creado: "2026-12-06T21:16:00.000Z", estado: "pendiente",
   },
@@ -46,13 +46,13 @@ const ejemplos: SolicitudPago[] = [
     fechaTransferencia: "2026-12-06T18:02", creado: "2026-12-06T18:05:00.000Z", estado: "pendiente",
   },
   {
-    id: "p3", referencia: "VIP-2H8N5R", perfil: "Valentina Rossi", perfilSlug: "valentina-rossi", plan: "vip", meses: 1, monto: 189900,
+    id: "p3", referencia: "VIP-2H8N5R", perfil: "Valentina Rossi", perfilSlug: "valentina-rossi", plan: "vip", meses: 1, monto: 218900,
     bancoOrigen: "Davivienda", titularOrigen: "V. Rossi", numeroComprobante: "771203", comprobante: "pago-davivienda.pdf",
     fechaTransferencia: "2026-12-05T10:40", creado: "2026-12-05T10:42:00.000Z", estado: "confirmado",
     revisadoPor: "admin@ejemplo.co", revisadoEl: "2026-12-05T11:30:00.000Z", vigenteHasta: "2027-01-05",
   },
   {
-    id: "p4", referencia: "VIP-7C1D9W", perfil: "Daniela Cruz", perfilSlug: "daniela-cruz", plan: "premium", meses: 1, monto: 89900,
+    id: "p4", referencia: "VIP-7C1D9W", perfil: "Daniela Cruz", perfilSlug: "daniela-cruz", plan: "premium", meses: 1, monto: 103900,
     bancoOrigen: "Daviplata", titularOrigen: "D. Cruz", numeroComprobante: "DP55120", comprobante: "daviplata.jpg",
     fechaTransferencia: "2026-12-04T15:20", creado: "2026-12-04T15:22:00.000Z", estado: "rechazado",
     revisadoPor: "admin@ejemplo.co", revisadoEl: "2026-12-04T17:00:00.000Z", motivoRechazo: "El dinero no aparece en la cuenta. Monto distinto al del plan.",

@@ -102,6 +102,23 @@ alter table public.registros add column if not exists cambios_en timestamptz;
 alter table public.archivos add column if not exists pendiente boolean not null default false;
 create index if not exists registros_cuenta on public.registros (cuenta_id);
 
+-- Recargas de saldo por Bre-B (la modelo sube el comprobante; el administrador confirma).
+create table if not exists public.recargas (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  registro_id uuid not null references public.registros(id) on delete cascade,
+  monto int not null check (monto > 0),
+  referencia text not null,
+  banco text not null default '',
+  comprobante_ruta text not null,
+  comprobante_mime text not null,
+  estado text not null default 'pendiente' check (estado in ('pendiente','confirmada','rechazada')),
+  revisado_en timestamptz,
+  motivo text
+);
+create index if not exists recargas_registro on public.recargas (registro_id);
+create index if not exists recargas_estado on public.recargas (estado);
+
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
 alter table public.consentimientos enable row level security;
@@ -109,6 +126,7 @@ alter table public.reportes enable row level security;
 alter table public.bitacora enable row level security;
 alter table public.cuentas enable row level security;
 alter table public.codigos enable row level security;
+alter table public.recargas enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
 revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos from anon, authenticated;

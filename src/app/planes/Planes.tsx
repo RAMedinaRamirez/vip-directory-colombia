@@ -5,11 +5,24 @@ import { useState } from "react";
 import { bancosOrigen, breB, duraciones, planes, precioPlan, type IdPlan } from "@/data/pagos";
 import { crearSolicitud, nuevaReferencia, type SolicitudPago } from "@/lib/pagosStore";
 import { formatoCOP } from "@/lib/slug";
+import TarjetasVisibilidad from "@/components/TarjetasVisibilidad";
+import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS, TRAMOS_FUNDADORAS } from "@/data/fundadoras";
+import CuentaCupos from "@/components/CuentaCupos";
 
 // Sesión de ejemplo del prototipo: en producción viene de la cuenta de la modelo.
 const SESION = { perfil: "Valentina Rossi", slug: "valentina-rossi" };
 
 type Paso = "instrucciones" | "comprobante" | "enviado";
+
+/** Fila, Gratis, Premium, VIP. */
+const comparacion: [string, ...(string | boolean)[]][] = [
+  ["Perfil verificado y publicado", true, true, true],
+  ["Fotos y videos", "6 fotos", "15 fotos y 2 videos", "20 fotos y 5 videos"],
+  ["Etiqueta en tu perfil", false, "Premium", "VIP"],
+  ["Lugar en búsquedas y en tu ciudad", "Normal", "Destacado", "Primeros lugares"],
+  ["Aparecer en portada", false, false, true],
+  ["Estadísticas de visitas", false, true, "Avanzadas"],
+];
 
 function Copiar({ texto, etiqueta }: { texto: string; etiqueta: string }) {
   const [hecho, setHecho] = useState(false);
@@ -43,7 +56,7 @@ function Dato({ k, v, copiar, destacado }: { k: string; v: string; copiar?: stri
   );
 }
 
-export default function Planes() {
+export default function Planes({ pagosActivos = false }: { pagosActivos?: boolean }) {
   const [dur, setDur] = useState(duraciones[0]);
   const [plan, setPlan] = useState<IdPlan | null>(null);
   const [paso, setPaso] = useState<Paso>("instrucciones");
@@ -92,14 +105,95 @@ export default function Planes() {
     <div className="mx-auto max-w-7xl px-5 pt-12">
       <div className="mx-auto max-w-2xl text-center">
         <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Planes de publicidad</p>
-        <h1 className="mt-3 font-display text-5xl text-balance">Más visibilidad para tu perfil</h1>
+        <h1 className="mt-3 font-display text-4xl text-balance sm:text-5xl">Más visibilidad para tu perfil</h1>
         <p className="mt-4 text-niebla">
-          Precios en pesos colombianos. Pagas por transferencia Bre-B desde la app de tu banco o billetera. Solo cobramos la publicidad
-          de tu perfil: no cobramos comisiones ni intermediamos servicios.
+          Precios en pesos colombianos. Publicar es gratis; solo cobramos la publicidad de tu perfil. No cobramos comisiones ni
+          intermediamos servicios.
         </p>
       </div>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Duración">
+      <Link
+        href="/publica-gratis"
+        className="brillo mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 rounded-2xl bg-gradient-to-r from-oro via-champagne to-champagne-claro px-6 py-5 text-center text-onix sm:flex-row sm:justify-between sm:text-left"
+      >
+        <span>
+          <span className="block font-label text-xs tracking-[.25em] uppercase">Oferta Fundadoras · primeras {CUPOS_FUNDADORAS}</span>
+          <span className="mt-1 block font-display text-2xl sm:text-3xl">Publica gratis y recibe hasta {formatoCOP(CREDITOS_FUNDADORA)} de saldo</span>
+          <span className="mt-1 block text-sm">
+            {TRAMOS_FUNDADORAS.map((t, i) => `Cupos ${i ? TRAMOS_FUNDADORAS[i - 1].hasta + 1 : 1} a ${t.hasta}: ${formatoCOP(t.creditos)}`).join(" · ")}
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-onix px-5 py-2.5 font-label text-sm tracking-wider text-champagne uppercase">Quiero mi saldo</span>
+      </Link>
+      <CuentaCupos className="mx-auto mt-4 max-w-md" />
+      <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-niebla">
+        Con el saldo de tu cuenta pagas cualquiera de estos planes desde «Mi perfil». Puedes recargarlo cuando quieras.
+      </p>
+
+
+      <ol className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-3">
+        {[
+          ["Publica gratis", "Crea tu perfil y verifícate. Publicar no cuesta nada."],
+          ["Usa tu saldo", "Las Fundadoras ya traen saldo. Si se te acaba, recargas tu cuenta."],
+          ["Compra con un toque", "Desde «Mi perfil» eliges el servicio y se activa al instante."],
+        ].map(([t, d], i) => (
+          <li key={t} className="flex gap-3 rounded-2xl border border-grafito bg-carbon p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-champagne font-label text-sm text-onix">{i + 1}</span>
+            <span>
+              <span className="block font-display text-xl">{t}</span>
+              <span className="mt-0.5 block text-sm text-niebla">{d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <section className="mt-14" aria-labelledby="visibilidad">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Sé más visible</p>
+          <h2 id="visibilidad" className="mt-3 font-display text-4xl">Aumenta tus visitas</h2>
+          <p className="mt-3 text-niebla">Elige el servicio y por cuánto tiempo. Mientras más días, menos pagas por día.</p>
+        </div>
+        <TarjetasVisibilidad className="mx-auto mt-10 grid max-w-7xl gap-5 sm:grid-cols-2 xl:grid-cols-4" />
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/mi-perfil/recargar" className="boton-linea">Recargar cuenta</Link>
+          <Link href="/registro" className="boton-linea">Crear perfil gratis</Link>
+        </div>
+      </section>
+
+      <section className="mx-auto mt-16 max-w-4xl" aria-labelledby="comparar">
+        <h2 id="comparar" className="text-center font-display text-3xl">Compara Gratis, Premium y VIP</h2>
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-grafito">
+          <table className="w-full min-w-[520px] text-left text-sm">
+            <thead className="bg-carbon">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-label text-xs tracking-widest text-niebla uppercase">Incluye</th>
+                {planes.map((p) => (
+                  <th key={p.id} scope="col" className={`px-4 py-3 text-center font-display text-xl ${p.id === "vip" ? "text-champagne" : ""}`}>
+                    {p.nombre}
+                    <span className="block font-label text-xs font-normal text-niebla">{p.mensual ? `${formatoCOP(p.mensual)} / 30 días` : "Siempre gratis"}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-grafito">
+              {comparacion.map(([fila, ...valores]) => (
+                <tr key={fila}>
+                  <th scope="row" className="px-4 py-3 font-normal">{fila}</th>
+                  {valores.map((v, i) => (
+                    <td key={i} className="px-4 py-3 text-center">
+                      {v === true ? <span className="text-champagne" aria-label="Sí">✓</span> : v === false ? <span className="text-grafito" aria-label="No">—</span> : <span className="text-niebla">{v}</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {pagosActivos && (
+      <>
+      <div className="mt-14 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Duración">
         {duraciones.map((d) => (
           <button key={d.meses} type="button" role="radio" aria-checked={dur.meses === d.meses} onClick={() => setDur(d)}
             className={`min-h-11 rounded-full border px-5 font-label text-sm transition ${dur.meses === d.meses ? "border-champagne bg-champagne text-onix" : "border-grafito text-niebla hover:text-marfil"}`}>
@@ -107,8 +201,7 @@ export default function Planes() {
           </button>
         ))}
       </div>
-
-      <div className="mt-10 grid gap-5 lg:grid-cols-3">
+      <div className="mt-8 grid gap-5 lg:grid-cols-3">
         {planes.map((p) => {
           const precio = precioPlan(p.mensual, dur.meses);
           const destacado = p.id === "vip";
@@ -131,7 +224,11 @@ export default function Planes() {
           );
         })}
       </div>
+      </>
+      )}
 
+      {pagosActivos && (
+      <>
       <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-grafito bg-carbon p-6 sm:p-8">
         <h2 className="font-display text-3xl">Cómo funciona el pago con Bre-B</h2>
         <ol className="mt-5 space-y-3 text-niebla">
@@ -141,6 +238,8 @@ export default function Planes() {
         </ol>
       </section>
       <p className="mt-6 text-center text-xs text-niebla">Precios, llave y datos de la cuenta son de ejemplo. El administrador podrá cambiarlos.</p>
+      </>
+      )}
 
       {elegido && (
         <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-onix/85 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Pago con Bre-B">
@@ -159,7 +258,7 @@ export default function Planes() {
               <>
                 <div className="mt-4 divide-y divide-grafito border-y border-grafito">
                   <Dato k="Monto exacto" v={formatoCOP(total)} destacado copiar={String(total)} />
-                  <Dato k={`Llave Bre-B · ${breB.tipoLlave}`} v={breB.llave} copiar={breB.llave} />
+                  <Dato k="Llave Bre-B" v={breB.llave} copiar={breB.llave} />
                   <Dato k="Titular que debe aparecer" v={`${breB.titular} · NIT ${breB.nit}`} />
                   <Dato k="Referencia (escríbela en el mensaje)" v={referencia} copiar={referencia} />
                 </div>

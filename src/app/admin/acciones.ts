@@ -2,12 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { calcularEdad } from "@/data/consentimientos";
 import { ahora, db, registrarBitacora, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion";
 import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
+import { correoAprobacion } from "@/lib/servidor/correoAprobacion";
+import { confirmarRecarga, rechazarRecarga } from "@/lib/servidor/recargas";
 import type { Registro } from "@/lib/servidor/almacen";
 import { descartarPendientes, publicarPendientes } from "@/lib/servidor/fotosPerfil";
 
@@ -62,10 +65,17 @@ export async function aprobar(form: FormData) {
     console.error("Beneficios Fundadora/referido", e);
   }
   const [aprobado] = await db().buscar("registros", { id });
-  const extra = aprobado?.perfil.fundadora
-    ? "\n\nEres Fundadora: tienes Premium gratis por 6 meses. En «Mi perfil» encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días más de Premium."
-    : "\n\nEn «Mi perfil» encontrarás tu enlace de referido: por cada persona verificada que llegue con él sumas 30 días de Premium gratis.";
-  await avisar(r, "Tu perfil fue aprobado", `Tu perfil ya está publicado en el directorio.${extra}`);
+  try {
+    const [c] = r.cuenta_id ? await db().buscar("cuentas", { id: r.cuenta_id }) : [];
+    if (c && aprobado) {
+      const h = await headers();
+      const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "directoriovip.com"}`;
+      const m = correoAprobacion({ nombre: aprobado.perfil.artistico, creditos: aprobado.perfil.creditos ?? 0, fundadora: aprobado.perfil.fundadora === true, origen });
+      await enviarCorreo(c.correo, m.asunto, m.texto, m.html);
+    }
+  } catch (e) {
+    console.error("Aviso por correo", e);
+  }
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
 }
@@ -139,4 +149,17 @@ export async function atenderReporte(form: FormData) {
   await exigirAdmin();
   await db().actualizar("reportes", String(form.get("id")), { atendido: true });
   revalidatePath("/admin/reportes");
+}
+
+export async function confirmarRecargaAdmin(form: FormData) {
+  await exigirAdmin();
+  await confirmarRecarga(String(form.get("id")));
+  revalidatePath("/admin/recargas");
+  revalidatePath("/", "layout");
+}
+
+export async function rechazarRecargaAdmin(form: FormData) {
+  await exigirAdmin();
+  await rechazarRecarga(String(form.get("id")), String(form.get("motivo") ?? ""));
+  revalidatePath("/admin/recargas");
 }
