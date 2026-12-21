@@ -10,6 +10,8 @@ import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import Cabecera from "../Cabecera";
 import EditorPerfil from "../EditorPerfil";
+import FotosPerfil from "../FotosPerfil";
+import { misMedios } from "@/lib/servidor/fotosPerfil";
 
 export const metadata = { title: "Editar perfil", robots: { index: false } };
 
@@ -38,6 +40,7 @@ export default async function EditarPerfil() {
     servicios: u.servicios ?? [],
     contacto: normalizarContacto(u.contacto),
   };
+  const medios = await misMedios(r);
   const telVerificado = cuenta.telefono_huella && cuenta.telefono_huella === huellaTelefono(privado.telefono) ? normalizarTelefono(privado.telefono) : "";
 
   return (
@@ -45,9 +48,15 @@ export default async function EditarPerfil() {
       <Cabecera r={r} correo={cuenta.correo} activa="editar" />
 
       <p className="mt-6 text-sm text-niebla">
-        Aquí editas tu perfil público. Cada cambio lo revisa nuestro equipo antes de publicarse. Para cambiar tus datos personales o documentos,
+        Aquí editas tu perfil público y tus fotos y videos. Cada cambio lo revisa nuestro equipo antes de publicarse. Para cambiar tus datos personales o documentos,
         escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
       </p>
+
+      {r.estado !== "retirado" && (
+        <div id="fotos" className="scroll-mt-24">
+          <FotosPerfil inicial={medios} aprobado={r.estado === "aprobado"} />
+        </div>
+      )}
 
       {r.estado !== "retirado" && (
         <EditorPerfil
@@ -60,12 +69,6 @@ export default async function EditarPerfil() {
         />
       )}
 
-      <section id="fotos" className="mt-10 rounded-2xl border border-grafito bg-carbon p-5">
-        <h2 className="font-display text-2xl">Fotos y videos</h2>
-        <p className="mt-2 text-sm text-niebla">
-          Para cambiar tus fotos o videos, escríbenos desde <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
-        </p>
-      </section>
     </div>
   );
 }

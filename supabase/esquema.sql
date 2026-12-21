@@ -98,6 +98,8 @@ create index if not exists codigos_cuenta on public.codigos (cuenta_id);
 alter table public.registros add column if not exists cuenta_id uuid references public.cuentas(id) on delete set null;
 alter table public.registros add column if not exists perfil_pendiente jsonb;
 alter table public.registros add column if not exists cambios_en timestamptz;
+-- Fotos/videos nuevos de un perfil publicado: ocultos hasta que el administrador los apruebe.
+alter table public.archivos add column if not exists pendiente boolean not null default false;
 create index if not exists registros_cuenta on public.registros (cuenta_id);
 
 -- Recargas de saldo por Bre-B (la modelo sube el comprobante; el administrador confirma).
