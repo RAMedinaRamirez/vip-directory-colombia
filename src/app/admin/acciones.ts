@@ -9,6 +9,7 @@ import { cerrarSesion, exigirAdmin, iniciarSesion } from "@/lib/servidor/sesion"
 import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
 import type { Registro } from "@/lib/servidor/almacen";
+import { descartarPendientes, publicarPendientes } from "@/lib/servidor/fotosPerfil";
 
 /** Aviso por correo a la modelo; si falla, no detiene la acción del administrador. */
 async function avisar(r: Registro, asunto: string, texto: string) {
@@ -52,6 +53,7 @@ export async function aprobar(form: FormData) {
   for (const c of ["documento_frente", "documento_reverso", "selfie"]) {
     if (!archivos.some((a) => a.clase === c && a.subido)) redirect(`/admin/registros/${id}?error=documentos`);
   }
+  await publicarPendientes(id);
   await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
   await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años`);
   try {
@@ -87,6 +89,7 @@ export async function aprobarCambios(form: FormData) {
   if (!r.perfil_pendiente) redirect(`/admin/registros/${id}`);
   if (form.get("confirmo_cambios") !== "si") redirect(`/admin/registros/${id}?error=confirmar_cambios`);
   await db().actualizar("registros", id, { perfil: conservarBeneficios(r.perfil, r.perfil_pendiente), perfil_pendiente: null, revisado_en: ahora() });
+  await publicarPendientes(id);
   await registrarBitacora(id, "cambios_aprobados");
   await avisar(r, "Tus cambios fueron publicados", "Revisamos y publicamos los cambios de tu perfil.");
   revalidatePath("/", "layout");
@@ -99,6 +102,7 @@ export async function rechazarCambios(form: FormData) {
   const r = await cargar(id);
   const motivo = String(form.get("motivo") ?? "").slice(0, 300) || "Sin motivo";
   await db().actualizar("registros", id, { perfil_pendiente: null, revisado_en: ahora() });
+  await descartarPendientes(id);
   await registrarBitacora(id, "cambios_rechazados", motivo);
   await avisar(r, "Tus cambios no fueron aprobados", `Motivo: ${motivo}. Tu perfil sigue publicado con la versión anterior.`);
   revalidatePath("/admin");

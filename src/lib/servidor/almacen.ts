@@ -115,6 +115,8 @@ export interface Archivo {
   subido: boolean;
   cifrado: boolean;
   creado: string;
+  /** Foto o video nuevo de un perfil publicado: oculto al público hasta que el administrador lo apruebe. */
+  pendiente?: boolean;
 }
 
 export interface Consentimiento {
