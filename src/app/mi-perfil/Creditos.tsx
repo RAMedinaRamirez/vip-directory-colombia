@@ -11,7 +11,7 @@ const fecha = (iso: string) =>
   new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" });
 
 /** Panel de compra de visibilidad con el saldo: portada, estados, Premium y VIP. */
-export default function Creditos({ saldo, vigencias }: { saldo: number; vigencias: Record<TipoProducto, string> }) {
+export default function Creditos({ saldo, vigencias, lateral }: { saldo: number; vigencias: Record<TipoProducto, string>; lateral?: React.ReactNode }) {
   const router = useRouter();
   const [elegido, setElegido] = useState<IdProducto | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -43,12 +43,16 @@ export default function Creditos({ saldo, vigencias }: { saldo: number; vigencia
 
   return (
     <div id="creditos" className="scroll-mt-24">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-champagne/50 bg-gradient-to-b from-champagne/10 to-carbon p-5">
-        <div>
-          <p className="font-label text-xs tracking-widest text-niebla uppercase">Saldo de tu cuenta</p>
-          <p className="mt-1 font-display text-4xl text-champagne">{formatoCOP(saldo)}</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-champagne/50 bg-gradient-to-b from-champagne/10 to-carbon p-5">
+          <div>
+            <p className="font-label text-xs tracking-widest text-niebla uppercase">Saldo de tu cuenta</p>
+            <p className="mt-1 font-display text-5xl text-champagne">{formatoCOP(saldo)}</p>
+            <p className="mt-2 text-sm text-niebla">Úsalo abajo para aparecer en más lugares. Si se te acaba, recarga cuando quieras.</p>
+          </div>
+          <Link href="/mi-perfil/recargar" className="boton self-start">Recargar cuenta</Link>
         </div>
-        <Link href="/mi-perfil/recargar" className="boton">Recargar cuenta</Link>
+        {lateral}
       </div>
 
       {mensaje && (

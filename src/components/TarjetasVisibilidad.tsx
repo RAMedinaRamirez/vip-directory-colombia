@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ahorro, grupos, precioDia, productos, productosDe, textoDuracion, type Grupo, type IdProducto, type TipoProducto } from "@/data/creditos";
 import { formatoCOP } from "@/lib/slug";
+import VistaPreviaAnuncio from "./VistaPreviaAnuncio";
 
 const iconos: Record<TipoProducto, React.ReactNode> = {
   portada: <path d="M3 4h18v6H3zM3 13h8v7H3zM13 13h8v7h-8z" />,
@@ -67,6 +68,8 @@ function Tarjeta({ grupo: g, saldo, activo, alComprar, ocupado }: { grupo: Grupo
           <p className="font-label text-[11px] tracking-widest text-champagne uppercase">{g.gancho}</p>
         </div>
       </div>
+
+      <VistaPreviaAnuncio tipo={g.tipo} />
 
       <ul className="mt-4 space-y-2 text-[15px] leading-snug">
         {g.beneficios.map((b) => (

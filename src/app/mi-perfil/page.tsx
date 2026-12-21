@@ -50,18 +50,24 @@ export default async function MiPerfil() {
             <Creditos
               saldo={u.creditos ?? 0}
               vigencias={{ portada: vigente(u.portadaHasta), estado: vigente(u.estadoHasta), premium: vigente(u.premiumHasta), vip: vigente(u.vipHasta) }}
+              lateral={
+                <div className="flex flex-col rounded-2xl border border-champagne/30 bg-carbon p-5">
+                  <p className="font-label text-xs tracking-widest text-champagne uppercase">Recuerda: invita y gana saldo</p>
+                  <p className="mt-1 font-display text-2xl leading-tight">
+                    {formatoCOP(CREDITOS_REFERIDO)} por cada persona verificada
+                  </p>
+                  <p className="mt-1 text-sm text-niebla">
+                    Comparte tu enlace con modelos mayores de edad que ya se anuncian. Cuando las aprobemos, el saldo se suma a tu cuenta.
+                  </p>
+                  <div className="mt-auto">
+                    <EnlaceReferido enlace={`${origen}/publica-gratis?ref=${r.slug}`} compacto />
+                    <p className="mt-2 text-xs text-niebla">Referidas aprobadas: {referidas}</p>
+                  </div>
+                </div>
+              }
             />
           </div>
 
-          <div className="mt-6 rounded-xl border border-grafito bg-carbon p-4">
-            <p className="text-sm">
-              <span className="font-label text-xs tracking-widest text-champagne uppercase">Invita y gana · </span>
-              <span className="text-niebla">
-                {formatoCOP(CREDITOS_REFERIDO)} por cada persona verificada que llegue con tu enlace. Solo para mayores de edad que ya se anuncian. Referidas: {referidas}
-              </span>
-            </p>
-            <EnlaceReferido enlace={`${origen}/publica-gratis?ref=${r.slug}`} compacto />
-          </div>
         </>
       ) : (
         <div className="mt-6 rounded-2xl border border-grafito bg-carbon p-6">

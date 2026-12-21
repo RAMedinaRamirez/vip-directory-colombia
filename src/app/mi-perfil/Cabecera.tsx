@@ -24,10 +24,17 @@ export default function Cabecera({ r, correo, activa }: { r: Registro; correo: s
         </div>
         <div className="flex flex-col items-end gap-2">
           <span title={e.d} className={`rounded-full border px-3 py-1 font-label text-[11px] tracking-widest uppercase ${e.color}`}>● {e.t}</span>
-          <div className="flex gap-3 font-label text-xs tracking-widest uppercase">
-            {r.estado === "aprobado" && <Link href={`/modelos/${r.slug}`} className="text-champagne hover:underline">Ver mi perfil</Link>}
+          <div className="flex flex-wrap items-center justify-end gap-2 font-label text-xs tracking-widest uppercase">
+            {r.estado === "aprobado" && (
+              <Link href={`/modelos/${r.slug}`} className="inline-flex min-h-9 items-center rounded-full border border-champagne/50 px-4 text-champagne hover:bg-champagne/10">
+                Ver mi perfil
+              </Link>
+            )}
             <form action="/mi-perfil/salir" method="post">
-              <button className="text-niebla uppercase hover:text-marfil">Salir</button>
+              <button className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-grafito px-4 text-marfil uppercase hover:border-red-300/60 hover:text-red-200">
+                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" /></svg>
+                Cerrar sesión
+              </button>
             </form>
           </div>
         </div>
