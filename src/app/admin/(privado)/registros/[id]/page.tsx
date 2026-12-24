@@ -6,6 +6,7 @@ import { db, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { aprobar, aprobarCambios, eliminar, quitarArchivo, rechazar, rechazarCambios, retirar } from "../../../acciones";
+import FormAccion from "../../FormAccion";
 import { filasPerfil } from "@/lib/filasPerfil";
 
 const errores: Record<string, string> = {
@@ -95,11 +96,10 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
               </table>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <form action={aprobarCambios} className="space-y-3">
+              <FormAccion accion={aprobarCambios} className="space-y-3" boton="Aprobar y publicar cambios" claseBoton="boton w-full">
                 <input type="hidden" name="id" value={r.id} />
                 <label className="flex gap-3 text-sm"><input type="checkbox" name="confirmo_cambios" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> Los cambios{nuevos.length ? " y las fotos nuevas" : ""} cumplen las políticas (sin datos privados, sin menores, sin terceros ni contenido prohibido).</label>
-                <button type="submit" className="boton w-full">Aprobar y publicar cambios</button>
-              </form>
+              </FormAccion>
               <form action={rechazarCambios} className="space-y-3">
                 <input type="hidden" name="id" value={r.id} />
                 <input name="motivo" className="campo" placeholder="Motivo del rechazo" />
@@ -175,7 +175,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
 
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         {r.estado !== "aprobado" && (
-          <form action={aprobar} className="rounded-2xl border border-champagne/40 p-5">
+          <FormAccion accion={aprobar} className="rounded-2xl border border-champagne/40 p-5" boton="Aprobar y publicar" claseBoton="boton mt-5 w-full" deshabilitado={edad === null || edad < 18}>
             <input type="hidden" name="id" value={r.id} />
             <h2 className="font-display text-2xl">Aprobar y publicar</h2>
             {[
@@ -187,8 +187,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
                 <input type="checkbox" name={n} value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> {t}
               </label>
             ))}
-            <button type="submit" className="boton mt-5 w-full" disabled={edad === null || edad < 18}>Aprobar y publicar</button>
-          </form>
+          </FormAccion>
         )}
         <div className="space-y-6">
           {r.estado !== "rechazado" && r.estado !== "aprobado" && (

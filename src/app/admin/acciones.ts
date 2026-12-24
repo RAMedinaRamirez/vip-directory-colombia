@@ -46,6 +46,14 @@ async function cargar(id: string) {
   return r;
 }
 
+/** ¿Ya salió el correo de la última aprobación? Evita duplicarlo si la aprobación se repite tras un corte. */
+async function correoDeAprobacionEnviado(id: string) {
+  const [ultimo] = (await db().buscar("bitacora", { registro_id: id }, { campo: "creado", desc: true }))
+    .filter((b) => b.accion === "aprobado" || b.accion === "correo_anuncio_enviado");
+  return ultimo?.accion === "correo_anuncio_enviado";
+}
+
+/** Se puede repetir sin riesgo: si se cortó a la mitad, completa lo que faltó sin duplicar correo ni saldo. */
 export async function aprobar(form: FormData) {
   const admin = await exigirAdmin();
   const id = String(form.get("id"));
@@ -60,16 +68,18 @@ export async function aprobar(form: FormData) {
   for (const c of ["documento_frente", "documento_reverso", "selfie"]) {
     if (!archivos.some((a) => a.clase === c && a.subido)) redirect(`/admin/registros/${id}?error=documentos`);
   }
-  await publicarPendientes(id);
-  await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
-  await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años · por ${admin.usuario}`);
+  if (r.estado !== "aprobado") {
+    await publicarPendientes(id);
+    await db().actualizar("registros", id, { estado: "aprobado", edad_verificada: true, revisado_en: ahora(), publicado_en: r.publicado_en ?? ahora(), motivo: null });
+    await registrarBitacora(id, "aprobado", `Edad comprobada en documento: ${edad} años · por ${admin.usuario}`);
+  }
   try {
     await otorgarBeneficios(id);
   } catch (e) {
     console.error("Beneficios Fundadora/referido", e);
   }
   const [aprobado] = await db().buscar("registros", { id });
-  try {
+  if (!(await correoDeAprobacionEnviado(id))) try {
     // Registros sin cuenta (anteriores a las cuentas de modelo): se usa el correo que dieron al registrarse.
     const [c] = r.cuenta_id ? await db().buscar("cuentas", { id: r.cuenta_id }) : [];
     const { artistico, creditos, fundadora } = aprobado.perfil;
