@@ -8,5 +8,5 @@ const MARCADA = /-vip\.(jpg|mp4)$/;
 export const tieneMarca = (ruta: string) => MARCADA.test(ruta);
 export const rutaMarcada = (base: string, mime: string) => `${base}-vip.${mime === "video/mp4" ? "mp4" : "jpg"}`;
 export const rutaMini = (ruta: string) => ruta.replace(MARCADA, "-vip.min.jpg");
-/** Todo lo que hay que borrar junto con un archivo: él mismo, su miniatura y el original. */
-export const rutasRelacionadas = (ruta: string) => (tieneMarca(ruta) ? [ruta, rutaMini(ruta), ruta.replace(MARCADA, "")] : [ruta]);
+/** Todo lo que hay que borrar junto con un archivo: él mismo, su miniatura, el original y copias marcadas a medio subir. */
+export const rutasRelacionadas = (ruta: string) => (tieneMarca(ruta) ? [ruta, rutaMini(ruta), ruta.replace(MARCADA, "")] : [ruta, `${ruta}-vip.jpg`, `${ruta}-vip.mp4`, `${ruta}-vip.min.jpg`]);
