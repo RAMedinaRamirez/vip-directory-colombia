@@ -40,7 +40,7 @@ export default function VistaPerfil({ p, otros = perfiles, resenas }: { p: Perfi
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0">
           <div className="relative overflow-hidden rounded-2xl border border-grafito">
-            <FotoMarcador src={p.foto} tono={p.tono} nombre={p.nombre} className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" />
+            <FotoMarcador src={p.foto} mini={p.fotoMini} marcada={p.fotoMarcada} prioridad tono={p.tono} nombre={p.nombre} className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" />
             <div className="absolute top-4 left-4 flex gap-2">
               <InsigniaPlan plan={p.plan} />
               <InsigniaFundadora fundadora={p.fundadora} />

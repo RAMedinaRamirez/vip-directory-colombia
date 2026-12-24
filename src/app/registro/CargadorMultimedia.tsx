@@ -162,7 +162,7 @@ export default function CargadorMultimedia({ archivos, setArchivos, envio }: Pro
                 ) : (
                   <div className="absolute inset-x-0 bottom-0 bg-onix/85 p-2">
                     <div className="h-1 overflow-hidden rounded bg-grafito"><div className="h-full bg-champagne transition-all" style={{ width: `${a.progreso}%` }} /></div>
-                    <p className="mt-1 text-[11px] text-niebla">{a.progreso ? `Subiendo ${a.progreso} %` : "En espera…"}</p>
+                    <p className="mt-1 text-[11px] text-niebla">{a.progreso ? `${a.tipo === "video" && a.progreso < 70 ? "Preparando" : "Subiendo"} ${a.progreso} %` : "En espera…"}</p>
                   </div>
                 )}
               </div>
@@ -181,7 +181,7 @@ export default function CargadorMultimedia({ archivos, setArchivos, envio }: Pro
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-niebla">Cada archivo se sube en privado apenas lo eliges. Marca la casilla «Portada» en la foto que quieres que se vea primero en tu perfil.</p>
+      <p className="mt-4 text-xs text-niebla">Cada archivo se sube en privado apenas lo eliges, con la marca de agua del directorio para proteger tu contenido. Los videos tardan un poco más: no cierres esta página mientras se preparan. Marca la casilla «Portada» en la foto que quieres que se vea primero en tu perfil.</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
+import { rutasRelacionadas } from "@/lib/medios";
 import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
@@ -217,9 +218,12 @@ interface Controlador {
   borrar<T extends NombreTabla>(tabla: T, id: string): Promise<void>;
   subirObjeto(ruta: string, datos: Buffer, mime: string): Promise<void>;
   descargarObjeto(ruta: string): Promise<Buffer>;
+  /** Borra también la miniatura y el original de cada archivo, si existen. */
   borrarObjetos(rutas: string[]): Promise<void>;
+  /** Lee un objeto como respuesta HTTP, completo o por partes (Range, para videos). */
+  leerObjeto(ruta: string, rango?: string | null): Promise<Response>;
   /** URL a la que el navegador hace PUT con el archivo (subida directa, sin pasar por el servidor). */
-  urlSubida(ruta: string): Promise<string>;
+  urlSubida(ruta: string, reemplazar?: boolean): Promise<string>;
   /** URL temporal de lectura. */
   urlLectura(ruta: string, segundos: number): Promise<string>;
 }
@@ -266,11 +270,18 @@ const supabase: Controlador = {
   },
   async borrarObjetos(rutas) {
     if (!rutas.length) return;
-    const { error } = await cliente().storage.from(config.bucket).remove(rutas);
+    const { error } = await cliente().storage.from(config.bucket).remove(rutas.flatMap(rutasRelacionadas));
     revisar(error, "borrar archivos");
   },
-  async urlSubida(ruta) {
-    const { data, error } = await cliente().storage.from(config.bucket).createSignedUploadUrl(ruta);
+  leerObjeto(ruta, rango) {
+    const clave = config.supabaseServiceKey;
+    return fetch(`${config.supabaseUrl.replace(/\/$/, "")}/storage/v1/object/${config.bucket}/${ruta.split("/").map(encodeURIComponent).join("/")}`, {
+      headers: { apikey: clave, Authorization: `Bearer ${clave}`, ...(rango ? { Range: rango } : {}) },
+      cache: "no-store",
+    });
+  },
+  async urlSubida(ruta, reemplazar = false) {
+    const { data, error } = await cliente().storage.from(config.bucket).createSignedUploadUrl(ruta, { upsert: reemplazar });
     revisar(error, "preparar subida");
     return data!.signedUrl;
   },
@@ -336,7 +347,20 @@ const local: Controlador = {
   },
   descargarObjeto: (ruta) => readFile(rutaLocal(ruta)),
   async borrarObjetos(rutas) {
-    await Promise.all(rutas.map((r) => rm(rutaLocal(r), { force: true })));
+    await Promise.all(rutas.flatMap(rutasRelacionadas).map((r) => rm(rutaLocal(r), { force: true })));
+  },
+  async leerObjeto(ruta, rango) {
+    const datos = await readFile(rutaLocal(ruta)).catch(() => null);
+    if (!datos) return new Response(null, { status: 404 });
+    const m = /^bytes=(\d+)-(\d*)$/.exec(rango ?? "");
+    if (!m) return new Response(new Uint8Array(datos), { headers: { "Content-Length": String(datos.length) } });
+    const desde = Number(m[1]);
+    const hasta = Math.min(m[2] ? Number(m[2]) : Infinity, datos.length - 1);
+    if (desde > hasta) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${datos.length}` } });
+    return new Response(new Uint8Array(datos.subarray(desde, hasta + 1)), {
+      status: 206,
+      headers: { "Content-Length": String(hasta - desde + 1), "Content-Range": `bytes ${desde}-${hasta}/${datos.length}` },
+    });
   },
   async urlSubida(ruta) {
     const exp = String(Date.now() + 2 * 3600_000);

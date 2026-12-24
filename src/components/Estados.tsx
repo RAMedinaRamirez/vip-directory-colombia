@@ -95,7 +95,7 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
                   }`}
                 >
                   <span className="block rounded-full bg-onix p-[2px]">
-                    <FotoMarcador src={p.foto} tono={p.tono} nombre={p.nombre} className="h-[56px] w-[56px] rounded-full sm:h-16 sm:w-16" />
+                    <FotoMarcador src={p.foto} mini={p.fotoMini} marcada={p.fotoMarcada} chica tono={p.tono} nombre={p.nombre} className="h-[56px] w-[56px] rounded-full sm:h-16 sm:w-16" />
                   </span>
                 </span>
                 <span className={`w-full truncate text-center text-[11px] ${visto ? "text-niebla" : "text-marfil"}`}>{p.nombre.split(" ")[0]}</span>
@@ -108,7 +108,7 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
       {actual && abierto !== null && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-onix/95" role="dialog" aria-modal="true" aria-label={`Estado de ${actual.nombre}`}>
           <div className="relative h-full max-h-[100dvh] w-full max-w-[440px] sm:h-[86vh] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-grafito">
-            <FotoMarcador src={actual.foto} tono={actual.tono} nombre={actual.nombre} className="absolute inset-0 h-full w-full" />
+            <FotoMarcador src={actual.foto} mini={actual.fotoMini} marcada={actual.fotoMarcada} prioridad tono={actual.tono} nombre={actual.nombre} className="absolute inset-0 h-full w-full" />
             <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-onix/80 to-transparent p-3 pb-10">
               <div className="flex gap-1">
                 {perfiles.map((p, i) => (

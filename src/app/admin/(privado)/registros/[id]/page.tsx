@@ -7,6 +7,8 @@ import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { aprobar, aprobarCambios, eliminar, rechazar, rechazarCambios, retirar } from "../../../acciones";
 import { filasPerfil } from "@/lib/filasPerfil";
+import { tieneMarca } from "@/lib/medios";
+import PonerMarca from "./PonerMarca";
 
 const errores: Record<string, string> = {
   confirmar: "Marca las tres comprobaciones antes de aprobar.",
@@ -69,7 +71,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
                     <a key={a.id} href={`/api/admin/archivo/${a.id}`} target="_blank" rel="noopener" className="block">
                       {a.clase === "foto" ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={`/api/admin/archivo/${a.id}`} alt="" className="aspect-[3/4] w-full rounded-lg border border-champagne/60 object-cover" />
+                        <img src={`/api/admin/archivo/${a.id}?v=mini`} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg border border-champagne/60 object-cover" />
                       ) : (
                         <video src={`/api/admin/archivo/${a.id}`} preload="metadata" className="aspect-[3/4] w-full rounded-lg border border-champagne/60 bg-onix object-cover" />
                       )}
@@ -147,12 +149,13 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
 
       <section className="mt-8">
         <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Fotos y videos ({medios.length})</h2>
+        <PonerMarca pendientes={medios.filter((a) => !tieneMarca(a.ruta)).map((a) => ({ id: a.id, tipo: a.clase as "foto" | "video" }))} />
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {medios.map((a) =>
             a.clase === "foto" ? (
               <a key={a.id} href={`/api/admin/archivo/${a.id}`} target="_blank" rel="noopener">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/admin/archivo/${a.id}`} alt="" className="aspect-[3/4] w-full rounded-lg border border-grafito object-cover" />
+                <img src={`/api/admin/archivo/${a.id}?v=mini`} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg border border-grafito object-cover" />
               </a>
             ) : (
               <video key={a.id} src={`/api/admin/archivo/${a.id}`} controls preload="metadata" className="aspect-[3/4] w-full rounded-lg border border-grafito bg-onix object-cover" />
