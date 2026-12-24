@@ -138,7 +138,7 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   if (!ciudadValida(privado.departamento, privado.ciudad)) throw new ErrorUsuario("Elige tu ciudad de residencia de la lista.");
 
   const publico = construirPublico(u, privado, privado);
-  if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");
+  if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Para enviar tu registro debes aceptar todas las autorizaciones.");
 
   const propios = await db().buscar("registros", { cuenta_id: cuenta.id });
   if (propios.some((r) => r.estado !== "borrador" && r.id !== existente?.id)) throw new ErrorUsuario("Ya tienes un perfil registrado. Puedes editarlo en «Mi perfil».");

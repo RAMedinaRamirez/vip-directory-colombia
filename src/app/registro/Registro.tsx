@@ -60,6 +60,23 @@ export default function Registro() {
   const [archivos, setArchivos] = useState<Archivo[]>([]);
   const [aceptados, setAceptados] = useState<Record<string, string>>({});
 
+  const cuantosAceptados = consentimientos.filter((c) => aceptados[c.id]).length;
+  const todosAceptados = cuantosAceptados === consentimientos.length;
+
+  /** Marca o desmarca autorizaciones. Las que ya estaban aceptadas conservan su fecha y hora. */
+  function aceptar(ids: readonly string[], marcar: boolean) {
+    setError("");
+    const fecha = new Date().toLocaleString("es-CO", { dateStyle: "short", timeStyle: "medium" });
+    setAceptados((s) => {
+      const n = { ...s };
+      for (const id of ids) {
+        if (!marcar) delete n[id];
+        else n[id] ??= fecha;
+      }
+      return n;
+    });
+  }
+
   const edad = calcularEdad(personal.nacimiento);
   const hoyMenos18 = (() => {
     const h = new Date();
@@ -113,7 +130,7 @@ export default function Registro() {
       if (!docFrente || !docReverso || !selfie) return "Sube las dos caras del documento y la foto de tu rostro sosteniendo el documento.";
     }
     if (paso === 4) {
-      if (consentimientos.some((c) => !aceptados[c.id])) return "Debes aceptar cada autorización por separado.";
+      if (consentimientos.some((c) => !aceptados[c.id])) return "Para enviar tu registro debes aceptar todas las autorizaciones.";
     }
     return "";
   }
@@ -352,22 +369,28 @@ export default function Registro() {
         {paso === 4 && (
           <div className="space-y-3">
             <p className="mb-4 leading-relaxed text-niebla">
-              Cada autorización es independiente. Guardamos evidencia de cada una con la versión del documento, la fecha y la hora.
+              Lee cada autorización. Puedes aceptarlas todas de una vez o una por una. Guardamos evidencia de cada una con la versión del documento, la fecha y la hora.
             </p>
+            <label className="flex cursor-pointer gap-4 rounded-xl border border-champagne bg-champagne/10 p-4">
+              <input
+                type="checkbox"
+                className="mt-1 h-5 w-5 shrink-0 accent-champagne"
+                checked={todosAceptados}
+                ref={(el) => { if (el) el.indeterminate = cuantosAceptados > 0 && !todosAceptados; }}
+                onChange={(e) => aceptar(consentimientos.map((c) => c.id), e.target.checked)}
+              />
+              <span>
+                <span className="block leading-relaxed font-semibold text-champagne">He leído y acepto todas las autorizaciones</span>
+                <span className="mt-1 block text-xs text-niebla" aria-live="polite">{cuantosAceptados} de {consentimientos.length} aceptadas</span>
+              </span>
+            </label>
             {consentimientos.map((c) => (
               <label key={c.id} className={`flex cursor-pointer gap-4 rounded-xl border p-4 transition ${aceptados[c.id] ? "border-champagne/60 bg-champagne/5" : "border-grafito hover:border-champagne/40"}`}>
                 <input
                   type="checkbox"
                   className="mt-1 h-5 w-5 shrink-0 accent-champagne"
                   checked={!!aceptados[c.id]}
-                  onChange={(e) =>
-                    setAceptados((s) => {
-                      const n = { ...s };
-                      if (e.target.checked) n[c.id] = new Date().toLocaleString("es-CO", { dateStyle: "short", timeStyle: "medium" });
-                      else delete n[c.id];
-                      return n;
-                    })
-                  }
+                  onChange={(e) => aceptar([c.id], e.target.checked)}
                 />
                 <span>
                   <span className="block leading-relaxed">{c.texto}</span>
