@@ -5,6 +5,7 @@ const secciones = [
   { href: "/admin", texto: "Registros" },
   { href: "/admin/reportes", texto: "Reportes" },
   { href: "/admin/recargas", texto: "Recargas" },
+  { href: "/admin/resenas", texto: "Reseñas" },
   { href: "/admin/pagos", texto: "Pagos (prototipo)" },
 ];
 

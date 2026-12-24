@@ -10,6 +10,7 @@ import { normalizarTelefono } from "@/lib/telefono";
 import type { FormPerfil } from "@/app/registro/CamposPerfil";
 import Cabecera from "../Cabecera";
 import EditorPerfil from "../EditorPerfil";
+import PreferenciaResenas from "../PreferenciaResenas";
 import FotosPerfil from "../FotosPerfil";
 import { misMedios } from "@/lib/servidor/fotosPerfil";
 
@@ -68,7 +69,7 @@ export default async function EditarPerfil() {
           aprobado={r.estado === "aprobado"}
         />
       )}
-
+      {r.estado !== "retirado" && <PreferenciaResenas inicial={r.acepta_resenas !== false} />}
     </div>
   );
 }

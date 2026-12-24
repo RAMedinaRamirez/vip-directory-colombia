@@ -31,6 +31,7 @@ export default function Pie() {
             <li><Link href="/registro" className="hover:text-marfil">Publicar perfil</Link></li>
             <li><Link href="/planes" className="hover:text-marfil">Planes y precios</Link></li>
             <li><Link href="/ingresar" className="hover:text-marfil">Panel de modelos</Link></li>
+            <li><Link href="/resenas" className="hover:text-marfil">Reseñas de clientes</Link></li>
             <li><Link href="/ayuda" className="hover:text-marfil">Ayuda y soporte</Link></li>
           </ul>
         </div>

@@ -84,6 +84,8 @@ export interface Registro {
   /** Cambios del perfil público que esperan revisión del administrador. */
   perfil_pendiente?: DatosPublicos | null;
   cambios_en?: string | null;
+  /** La modelo decide si recibe reseñas. Solo `false` las apaga. */
+  acepta_resenas?: boolean;
 }
 
 export interface Cuenta {
@@ -169,6 +171,22 @@ export interface Recarga {
   motivo: string | null;
 }
 
+export type EstadoResena = "pendiente" | "aprobada" | "rechazada";
+
+/** Reseña de un cliente sobre un perfil. Solo se publica cuando el administrador la aprueba. */
+export interface Resena {
+  id: string;
+  creado: string;
+  registro_id: string;
+  /** Nombre o apodo que el cliente eligió mostrar. */
+  autor: string;
+  calificacion: number;
+  texto: string;
+  estado: EstadoResena;
+  revisado_en: string | null;
+  ip: string | null;
+}
+
 export interface Bitacora {
   id: string;
   creado: string;
@@ -186,6 +204,7 @@ interface Tablas {
   cuentas: Cuenta;
   codigos: Codigo;
   recargas: Recarga;
+  resenas: Resena;
 }
 type NombreTabla = keyof Tablas;
 
@@ -270,9 +289,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], resenas: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

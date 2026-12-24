@@ -38,6 +38,7 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
 const enlaces = [
   { href: "/buscar", texto: "Directorio" },
   { href: "/#ciudades", texto: "Ciudades" },
+  { href: "/resenas", texto: "Reseñas" },
   { href: "/publica-gratis", texto: "Publica gratis" },
   { href: "/planes", texto: "Planes" },
   { href: "/ayuda", texto: "Ayuda" },
@@ -52,7 +53,7 @@ export default function Encabezado() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marca/logo-horizontal-fondo-oscuro.svg" alt="VIP Directory Colombia" className="h-7 w-auto sm:h-11" />
         </Link>
-        <nav className="hidden items-center gap-6 font-label text-sm tracking-widest text-niebla uppercase lg:flex">
+        <nav className="hidden items-center gap-2.5 font-label text-[13px] tracking-wider text-niebla uppercase lg:flex xl:gap-6 xl:text-sm xl:tracking-widest">
           {enlaces.filter((e) => e.href !== "/publica-gratis").map((e) => (
             <Link key={e.href} href={e.href} className="transition hover:text-champagne">
               {e.texto}
@@ -60,12 +61,12 @@ export default function Encabezado() {
           ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/ingresar" className="hidden font-label text-sm tracking-widest text-marfil uppercase hover:text-champagne lg:inline">
+          <Link href="/ingresar" className="hidden font-label text-[13px] tracking-wider text-marfil uppercase hover:text-champagne lg:inline xl:text-sm xl:tracking-widest">
             Ingresar
           </Link>
           <AnuncioCreditos />
           <span className="hidden md:block">
-            <Link href="/registro" className="boton">Publicar perfil</Link>
+            <Link href="/registro" className="boton whitespace-nowrap lg:px-4 xl:px-6">Publicar perfil</Link>
           </span>
           <button
             type="button"

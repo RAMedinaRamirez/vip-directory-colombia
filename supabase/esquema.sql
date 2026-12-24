@@ -119,6 +119,23 @@ create table if not exists public.recargas (
 create index if not exists recargas_registro on public.recargas (registro_id);
 create index if not exists recargas_estado on public.recargas (estado);
 
+-- Reseñas de clientes: ninguna se publica hasta que el administrador la aprueba.
+create table if not exists public.resenas (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  registro_id uuid not null references public.registros(id) on delete cascade,
+  autor text not null,
+  calificacion int not null check (calificacion between 1 and 5),
+  texto text not null,
+  estado text not null default 'pendiente' check (estado in ('pendiente','aprobada','rechazada')),
+  revisado_en timestamptz,
+  ip text
+);
+create index if not exists resenas_registro on public.resenas (registro_id);
+create index if not exists resenas_estado on public.resenas (estado);
+-- Cada modelo decide si recibe reseñas.
+alter table public.registros add column if not exists acepta_resenas boolean not null default true;
+
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
 alter table public.consentimientos enable row level security;
@@ -127,9 +144,10 @@ alter table public.bitacora enable row level security;
 alter table public.cuentas enable row level security;
 alter table public.codigos enable row level security;
 alter table public.recargas enable row level security;
+alter table public.resenas enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

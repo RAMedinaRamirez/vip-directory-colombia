@@ -11,6 +11,7 @@ import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
 import { correoAprobacion } from "@/lib/servidor/correoAprobacion";
 import { confirmarRecarga, rechazarRecarga } from "@/lib/servidor/recargas";
+import { cambiarEstadoResena, resenasDe } from "@/lib/servidor/resenas";
 import type { Registro } from "@/lib/servidor/almacen";
 import { descartarPendientes, publicarPendientes } from "@/lib/servidor/fotosPerfil";
 
@@ -139,6 +140,7 @@ export async function eliminar(form: FormData) {
   await db().borrarObjetos(archivos.map((a) => a.ruta));
   for (const a of archivos) await db().borrar("archivos", a.id);
   for (const c of await db().buscar("consentimientos", { registro_id: id })) await db().borrar("consentimientos", c.id);
+  for (const x of await resenasDe(id)) await db().borrar("resenas", x.id);
   await db().borrar("registros", id);
   await registrarBitacora(null, "registro_eliminado", `slug ${r.slug}`);
   revalidatePath("/", "layout");
@@ -162,4 +164,16 @@ export async function rechazarRecargaAdmin(form: FormData) {
   await exigirAdmin();
   await rechazarRecarga(String(form.get("id")), String(form.get("motivo") ?? ""));
   revalidatePath("/admin/recargas");
+}
+
+export async function aprobarResena(form: FormData) {
+  await exigirAdmin();
+  await cambiarEstadoResena(String(form.get("id")), "aprobada");
+  revalidatePath("/", "layout");
+}
+
+export async function rechazarResena(form: FormData) {
+  await exigirAdmin();
+  await cambiarEstadoResena(String(form.get("id")), "rechazada");
+  revalidatePath("/", "layout");
 }
