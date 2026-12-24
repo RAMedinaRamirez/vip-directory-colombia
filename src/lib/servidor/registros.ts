@@ -10,6 +10,7 @@ import { smsExigido } from "./mensajes";
 import { conservarBeneficios, referenteValido } from "./fundadoras";
 
 import { ErrorUsuario } from "./errores";
+import { nuevaRutaMultimedia, urlsSubida } from "./multimedia";
 export { ErrorUsuario };
 
 const txt = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -231,8 +232,6 @@ export async function guardarDocumento(form: FormData) {
   await db().insertar("archivos", [{ id: nuevoId(), registro_id: r.id, clase: clase as (typeof CLASES_DOC)[number], ruta, mime: archivo.type, tamano: archivo.size, orden: 0, subido: true, cifrado: true, creado: ahora() }]);
 }
 
-const extension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
-
 export async function prepararArchivo(cuerpo: Record<string, unknown>) {
   const r = await borrador(cuerpo.id, cuerpo.token);
   const mime = String(cuerpo.mime);
@@ -244,9 +243,9 @@ export async function prepararArchivo(cuerpo: Record<string, unknown>) {
   const previos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.clase === (esFoto ? "foto" : "video"));
   if (previos.length >= (esFoto ? LIMITES.fotos : LIMITES.videos)) throw new ErrorUsuario("Superaste el número de archivos permitido.");
   const archivoId = nuevoId();
-  const ruta = `multimedia/${r.id}/${archivoId}.${extension[mime]}`;
+  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo.marca === true);
   await db().insertar("archivos", [{ id: archivoId, registro_id: r.id, clase: esFoto ? "foto" : "video", ruta, mime, tamano, orden: Number(cuerpo.orden) || 0, subido: false, cifrado: false, creado: ahora() }]);
-  return { archivoId, url: await db().urlSubida(ruta) };
+  return { archivoId, ...(await urlsSubida(ruta)) };
 }
 
 export async function confirmarArchivo(cuerpo: Record<string, unknown>) {

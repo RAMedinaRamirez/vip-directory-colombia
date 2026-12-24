@@ -90,3 +90,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .brillo::after { animation: none; display: none; }
 }
+
+/* Fotos y videos protegidos (ver ProteccionMedios). */
+[data-protegido] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-protegido] img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+html[data-oculto] [data-protegido] {
+  filter: blur(32px);
+}
+@media print {
+  [data-protegido] {
+    display: none !important;
+  }
+}

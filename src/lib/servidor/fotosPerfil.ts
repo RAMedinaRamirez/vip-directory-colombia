@@ -4,6 +4,7 @@ import { ahora, db, nuevoId, registrarBitacora, type Archivo, type Registro } fr
 import { exigirCuenta } from "./cuentas";
 import { ErrorUsuario } from "./errores";
 import { miRegistro } from "./registros";
+import { nuevaRutaMultimedia, urlsSubida } from "./multimedia";
 
 /**
  * Fotos y videos desde «Mi perfil».
@@ -19,7 +20,6 @@ export interface MedioPropio {
 }
 
 const esMedio = (a: Archivo) => a.clase === "foto" || a.clase === "video";
-const extension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
 
 async function miPerfilEditable() {
   const cuenta = await exigirCuenta();
@@ -73,14 +73,14 @@ export async function prepararFoto(cuerpo: Record<string, unknown>) {
     throw new ErrorUsuario(esFoto ? `Puedes tener hasta ${LIMITES.fotos} fotos.` : `Puedes tener hasta ${LIMITES.videos} videos.`);
   }
   const archivoId = nuevoId();
-  const ruta = `multimedia/${r.id}/${archivoId}.${extension[mime]}`;
+  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo.marca === true);
   const orden = Math.max(0, ...todos.map((a) => a.orden)) + 1;
   await db().insertar("archivos", [{
     id: archivoId, registro_id: r.id, clase, ruta, mime, tamano, orden, subido: false, cifrado: false, creado: ahora(),
     // Solo se oculta si el perfil ya está publicado; si está en revisión, el administrador lo revisa con todo lo demás.
     ...(r.estado === "aprobado" ? { pendiente: true } : {}),
   }]);
-  return { archivoId, url: await db().urlSubida(ruta) };
+  return { archivoId, ...(await urlsSubida(ruta)) };
 }
 
 export async function confirmarFoto(cuerpo: Record<string, unknown>) {

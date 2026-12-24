@@ -34,7 +34,11 @@ export interface Perfil {
   tono: number; // matiz de la foto de marcador
   /** Perfiles reales: foto principal y medios aprobados (URL servidas por /api/medios). */
   foto?: string;
-  medios?: Array<{ url: string; tipo: "foto" | "video" }>;
+  /** Versión pequeña de la foto principal, para tarjetas y círculos. */
+  fotoMini?: string;
+  /** La foto principal ya trae la marca de agua grabada. */
+  fotoMarcada?: boolean;
+  medios?: Array<{ url: string; mini?: string; marca: boolean; tipo: "foto" | "video" }>;
   caracteristicas?: string;
   datosContacto?: DatosContacto;
   /** Distintivo de la oferta de lanzamiento. */

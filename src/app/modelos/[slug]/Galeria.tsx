@@ -1,13 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import FotoMarcador from "@/components/FotoMarcador";
+import MarcaEncima from "@/components/MarcaEncima";
+import Visor from "./Visor";
 import type { Perfil } from "@/data/perfiles";
 
 export default function Galeria({ perfil }: { perfil: Perfil }) {
   const pista = useRef<HTMLDivElement>(null);
   const fotos = Math.min(perfil.fotos, 8);
   const reales = perfil.medios;
+  const fotosReales = reales?.filter((m) => m.tipo === "foto") ?? [];
+  const [abierta, setAbierta] = useState<number | null>(null);
   function mover(dir: number) {
     const el = pista.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
@@ -28,10 +32,10 @@ export default function Galeria({ perfil }: { perfil: Perfil }) {
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 focus-visible:outline-1 focus-visible:outline-champagne"
       >
         {reales
-          ? reales.filter((m) => m.tipo === "foto").map((m) => (
-              <a key={m.url} href={m.url} target="_blank" rel="noopener" className="w-[38%] flex-none snap-start sm:w-[28%]">
-                <FotoMarcador src={m.url} tono={perfil.tono} nombre={perfil.nombre} className="aspect-[3/4] rounded-xl" />
-              </a>
+          ? fotosReales.map((m, i) => (
+              <button key={m.url} type="button" onClick={() => setAbierta(i)} aria-label={`Ampliar foto ${i + 1} de ${perfil.nombre}`} className="w-[38%] flex-none snap-start sm:w-[28%]">
+                <FotoMarcador src={m.url} mini={m.mini} marcada={m.marca} chica tono={perfil.tono} nombre={perfil.nombre} className="aspect-[3/4] rounded-xl" />
+              </button>
             ))
           : Array.from({ length: fotos }, (_, i) => (
               <FotoMarcador key={i} tono={perfil.tono} indice={i + 1} nombre={perfil.nombre} className="aspect-[3/4] w-[38%] flex-none snap-start rounded-xl sm:w-[28%]" />
@@ -43,7 +47,20 @@ export default function Galeria({ perfil }: { perfil: Perfil }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {reales
               ? reales.filter((m) => m.tipo === "video").map((m) => (
-                  <video key={m.url} src={m.url} controls preload="metadata" playsInline className="aspect-video w-full rounded-xl bg-carbon" />
+                  <div key={m.url} data-protegido="" className="relative">
+                    <video
+                      src={m.url}
+                      poster={m.mini}
+                      controls
+                      controlsList={`nodownload noremoteplayback${m.marca ? "" : " nofullscreen"}`}
+                      disablePictureInPicture
+                      disableRemotePlayback
+                      preload={m.mini ? "none" : "metadata"}
+                      playsInline
+                      className="aspect-video w-full rounded-xl bg-carbon"
+                    />
+                    {!m.marca && <MarcaEncima />}
+                  </div>
                 ))
               : Array.from({ length: perfil.videos }, (_, i) => (
               <div key={i} className="relative">
@@ -54,6 +71,7 @@ export default function Galeria({ perfil }: { perfil: Perfil }) {
           </div>
         </>
       )}
+      {abierta !== null && <Visor fotos={fotosReales} nombre={perfil.nombre} indice={abierta} ir={setAbierta} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
-import { api, subirConProgreso } from "@/app/registro/subida";
+import { api, prepararYSubir } from "@/app/registro/subida";
 
 export interface Medio {
   id: string;
@@ -47,9 +47,8 @@ export default function FotosPerfil({ inicial, aprobado }: { inicial: Medio[]; a
     for (const { file, clave } of lista) {
       const avance = (p: number) => setSubidas((s) => s.map((x) => (x.clave === clave ? { ...x, progreso: p } : x)));
       try {
-        const mime = file.type || (/\.mov$/i.test(file.name) ? "video/quicktime" : "image/jpeg");
-        const { archivoId, url } = await api<{ archivoId: string; url: string }>("/api/cuenta/fotos", { accion: "preparar", mime, tamano: file.size });
-        await subirConProgreso(url, file, mime, (p) => avance(Math.min(99, Math.max(1, p))));
+        const tipo = TIPOS_FOTO.includes(file.type) ? "foto" : "video";
+        const archivoId = await prepararYSubir(file, tipo, (d) => api("/api/cuenta/fotos", { accion: "preparar", ...d }), (p) => avance(Math.min(99, Math.max(1, p))));
         await api("/api/cuenta/fotos", { accion: "confirmar", archivoId });
         avance(100);
         subidos++;
@@ -129,7 +128,7 @@ export default function FotosPerfil({ inicial, aprobado }: { inicial: Medio[]; a
               <div className="relative">
                 {m.tipo === "foto" ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/cuenta/archivo/${m.id}`} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                  <img src={`/api/cuenta/archivo/${m.id}?v=mini`} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
                 ) : (
                   <video src={`/api/cuenta/archivo/${m.id}`} controls preload="metadata" playsInline className="aspect-[3/4] w-full bg-onix object-cover" />
                 )}
