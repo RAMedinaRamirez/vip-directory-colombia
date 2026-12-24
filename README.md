@@ -28,6 +28,7 @@ Abre http://localhost:3000
 | `/planes` | Gratuito, Premium y VIP en COP con duración y descuentos; pago por transferencia Bre-B con referencia única y comprobante |
 | `/admin/pagos` | Panel administrativo: confirmar o rechazar pagos Bre-B a mano, con lista de chequeo y bitácora |
 | `/ingresar` | Inicio de sesión y panel de modelo de ejemplo (estadísticas, pausar, eliminar datos) |
+| `/resenas` | Reseñas de clientes aprobadas; se escriben en cada perfil y se revisan en `/admin/resenas`. Cada modelo puede apagarlas en Mi perfil |
 | `/ayuda`, `/terminos`, `/privacidad` | Ayuda, reportes y textos legales pendientes |
 
 ## Simulado (sin proveedor todavía)

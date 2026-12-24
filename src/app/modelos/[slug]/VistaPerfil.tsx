@@ -8,9 +8,13 @@ import { caracteristicas, clavesCaracteristicas, medidas } from "@/data/catalogo
 import Galeria from "./Galeria";
 import Contacto from "./Contacto";
 import Reportar from "./Reportar";
+import Resenas from "./Resenas";
+import { Estrellas } from "@/components/Estrellas";
+import { resumen, type ResenaPublica } from "@/data/resenas";
 
 /** Vista del perfil público (la usa la página de Next y la vista previa). */
-export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?: Perfil[] }) {
+export default function VistaPerfil({ p, otros = perfiles, resenas }: { p: Perfil; otros?: Perfil[]; /** null o ausente: la modelo no recibe reseñas. */ resenas?: ResenaPublica[] | null }) {
+  const nota = resumen(resenas ?? []);
 
   const datos: Array<[string, string]> = [
     ["Edad", `${p.edad} años`],
@@ -49,6 +53,11 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
         <div className="min-w-0 lg:sticky lg:top-24 lg:h-fit">
           <h1 className="font-display text-5xl leading-none sm:text-6xl">{p.nombre}</h1>
           <p className="mt-3 text-lg text-niebla">{p.categoria} · {p.edad} años · {p.ciudad}</p>
+          {resenas && (
+            <a href="#resenas" className="mt-3 inline-flex items-center gap-2 text-sm text-niebla hover:text-champagne">
+              {nota.total > 0 ? <><Estrellas valor={nota.promedio} /> {nota.texto} · {nota.total} {nota.total === 1 ? "reseña" : "reseñas"}</> : "Escribe la primera reseña"}
+            </a>
+          )}
           <div className="mt-4 flex flex-wrap gap-2">
             <InsigniaPlan plan={p.plan} />
             <InsigniaFundadora fundadora={p.fundadora} grande />
@@ -96,6 +105,8 @@ export default function VistaPerfil({ p, otros = perfiles }: { p: Perfil; otros?
           <Reportar nombre={p.nombre} slug={p.slug} />
         </div>
       </div>
+
+      {resenas && <Resenas slug={p.slug} nombre={p.nombre} lista={resenas} />}
 
       {similares.length > 0 && (
         <section className="mt-20">
