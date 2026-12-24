@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { calcularEdad } from "@/data/consentimientos";
 import { ahora, db, nuevoId, registrarBitacora, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
@@ -10,6 +9,7 @@ import { buscarAdministrador, cerrarSesion, exigirAdmin, iniciarSesion, MIN_CLAV
 import { claveValida, hashClave } from "@/lib/servidor/cuentas";
 import { editarPerfilAdmin } from "@/lib/servidor/registros";
 import { ErrorUsuario } from "@/lib/servidor/errores";
+import { config } from "@/lib/servidor/config";
 import { enviarCorreo } from "@/lib/servidor/mensajes";
 import { conservarBeneficios, otorgarBeneficios } from "@/lib/servidor/fundadoras";
 import { correoAprobacion } from "@/lib/servidor/correoAprobacion";
@@ -70,15 +70,15 @@ export async function aprobar(form: FormData) {
   }
   const [aprobado] = await db().buscar("registros", { id });
   try {
+    // Registros sin cuenta (anteriores a las cuentas de modelo): se usa el correo que dieron al registrarse.
     const [c] = r.cuenta_id ? await db().buscar("cuentas", { id: r.cuenta_id }) : [];
-    if (c && aprobado) {
-      const h = await headers();
-      const origen = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "directoriovip.com"}`;
-      const m = correoAprobacion({ nombre: aprobado.perfil.artistico, creditos: aprobado.perfil.creditos ?? 0, fundadora: aprobado.perfil.fundadora === true, origen });
-      await enviarCorreo(c.correo, m.asunto, m.texto, m.html);
-    }
+    const { artistico, creditos, fundadora } = aprobado.perfil;
+    const m = correoAprobacion({ nombre: artistico, slug: aprobado.slug, creditos: creditos ?? 0, fundadora: fundadora === true, origen: config.sitioUrl });
+    await enviarCorreo(c?.correo ?? privado.correo, m.asunto, m.texto, m.html);
+    await registrarBitacora(id, "correo_anuncio_enviado");
   } catch (e) {
     console.error("Aviso por correo", e);
+    await registrarBitacora(id, "correo_anuncio_fallo", "No se pudo enviar a la modelo el correo con el enlace a su anuncio").catch(() => {});
   }
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
@@ -105,7 +105,7 @@ export async function aprobarCambios(form: FormData) {
   await db().actualizar("registros", id, { perfil: conservarBeneficios(r.perfil, r.perfil_pendiente), perfil_pendiente: null, revisado_en: ahora() });
   await publicarPendientes(id);
   await registrarBitacora(id, "cambios_aprobados", `por ${admin.usuario}`);
-  await avisar(r, "Tus cambios fueron publicados", "Revisamos y publicamos los cambios de tu perfil.");
+  await avisar(r, "Tus cambios fueron publicados", `Revisamos y publicamos los cambios de tu perfil. Míralo aquí: ${config.sitioUrl}/modelos/${encodeURIComponent(r.slug)}`);
   revalidatePath("/", "layout");
   redirect(`/admin/registros/${id}`);
 }
