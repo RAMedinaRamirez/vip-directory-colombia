@@ -18,7 +18,23 @@ export async function urlsSubida(ruta: string, reemplazar = false) {
   return { url, urlMini };
 }
 
-/* ── Poner la marca a archivos que se subieron sin ella (desde el administrador) ── */
+/* ── Poner la marca a archivos que se subieron sin ella (automático, con el panel del administrador abierto) ── */
+
+/** Lo que falta por marcar en perfiles publicados o en revisión. Primero lo que ya ve el público. */
+export async function archivosSinMarca() {
+  const [fotos, videos, aprobados, enRevision] = await Promise.all([
+    db().buscar("archivos", { clase: "foto", subido: true }, { campo: "creado", desc: true }),
+    db().buscar("archivos", { clase: "video", subido: true }, { campo: "creado", desc: true }),
+    db().buscar("registros", { estado: "aprobado" }),
+    db().buscar("registros", { estado: "pendiente" }),
+  ]);
+  const publicos = new Set(aprobados.map((r) => r.id));
+  const vigentes = new Set([...publicos, ...enRevision.map((r) => r.id)]);
+  return [...fotos, ...videos]
+    .filter((a) => !a.cifrado && !tieneMarca(a.ruta) && vigentes.has(a.registro_id))
+    .sort((a, b) => Number(publicos.has(b.registro_id)) - Number(publicos.has(a.registro_id)))
+    .map((a) => ({ id: a.id, tipo: a.clase as "foto" | "video" }));
+}
 
 async function sinMarca(id: unknown) {
   const [a] = await db().buscar("archivos", { id: String(id) });

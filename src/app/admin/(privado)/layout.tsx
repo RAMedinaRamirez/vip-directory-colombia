@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { salir } from "../acciones";
+import MarcaAutomatica from "../MarcaAutomatica";
 
 const secciones = [
   { href: "/admin", texto: "Registros" },
@@ -28,6 +29,7 @@ export default function LayoutPrivado({ children }: { children: React.ReactNode 
         </form>
       </div>
       {children}
+      <MarcaAutomatica />
     </>
   );
 }
