@@ -4,6 +4,7 @@ import "./globals.css";
 import Encabezado from "@/components/Encabezado";
 import Pie from "@/components/Pie";
 import AvisoEdad from "@/components/AvisoEdad";
+import ProteccionMedios from "@/components/ProteccionMedios";
 
 const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"] });
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"] });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <Pie />
         <AvisoEdad />
+        <ProteccionMedios />
       </body>
     </html>
   );

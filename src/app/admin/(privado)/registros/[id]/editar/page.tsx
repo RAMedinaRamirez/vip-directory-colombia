@@ -21,7 +21,9 @@ async function Editar({ params }: { params: Promise<{ id: string }> }) {
     categoria: u.categoria ?? "",
     artistico: u.artistico,
     edadPublica: String(u.edadPublica || ""),
-    ciudad: u.ciudad === privado.ciudad ? "" : u.ciudad,
+    pais: "Colombia",
+    departamento: u.departamento || privado.departamento,
+    ciudad: u.ciudad || privado.ciudad,
     nacionalidad: u.nacionalidad,
     estatura: u.estatura ? (u.estatura / 100).toFixed(2).replace(".", ",") : "",
     peso: u.peso ? String(u.peso) : "",
@@ -47,7 +49,6 @@ async function Editar({ params }: { params: Promise<{ id: string }> }) {
         inicial={inicial}
         contactos={{ telefono: privado.telefono, whatsapp: privado.whatsapp, telegram: privado.telegram ?? "" }}
         correo={privado.correo}
-        ciudadRegistro={privado.ciudad}
       />
     </>
   );

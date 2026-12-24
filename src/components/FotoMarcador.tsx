@@ -1,3 +1,5 @@
+import MarcaEncima from "./MarcaEncima";
+
 /**
  * Fotografía de marcador (sin imágenes reales). En producción se reemplaza
  * por la foto principal aprobada por moderación, servida desde S3/CDN.
@@ -8,6 +10,10 @@ export default function FotoMarcador({
   className = "",
   indice = 0,
   src,
+  mini,
+  marcada = true,
+  chica = false,
+  prioridad = false,
 }: {
   tono: number;
   nombre: string;
@@ -15,12 +21,29 @@ export default function FotoMarcador({
   indice?: number;
   /** Foto real aprobada; si no hay, se dibuja el marcador. */
   src?: string;
+  /** Versión pequeña: se ve de inmediato mientras llega la grande. */
+  mini?: string;
+  /** La foto ya trae la marca de agua grabada; si no, se pone encima. */
+  marcada?: boolean;
+  /** Mostrar solo la versión pequeña (tarjetas, círculos). */
+  chica?: boolean;
+  /** Foto principal de la página: se pide antes que las demás. */
+  prioridad?: boolean;
 }) {
   if (src) {
     return (
-      <div className={`relative overflow-hidden bg-carbon ${className}`}>
+      <div data-protegido="" className={`relative overflow-hidden bg-carbon bg-cover bg-center ${className}`} style={mini && !chica ? { backgroundImage: `url("${mini}")` } : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={`Foto de ${nombre}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={chica && mini ? mini : src}
+          alt={`Foto de ${nombre}`}
+          loading={prioridad ? "eager" : "lazy"}
+          fetchPriority={prioridad ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {!marcada && <MarcaEncima />}
       </div>
     );
   }

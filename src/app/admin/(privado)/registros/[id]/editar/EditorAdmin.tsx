@@ -5,9 +5,9 @@ import { useState } from "react";
 import CamposPerfil, { validarPerfil, type FormContactos, type FormPerfil } from "@/app/registro/CamposPerfil";
 import { guardarPerfilAdmin } from "@/app/admin/acciones";
 
-type Props = { id: string; inicial: FormPerfil; contactos: FormContactos; correo: string; ciudadRegistro: string };
+type Props = { id: string; inicial: FormPerfil; contactos: FormContactos; correo: string };
 
-export default function EditorAdmin({ id, inicial, contactos: c0, correo, ciudadRegistro }: Props) {
+export default function EditorAdmin({ id, inicial, contactos: c0, correo }: Props) {
   const router = useRouter();
   const [publico, setPublico] = useState(inicial);
   const [contactos, setContactos] = useState(c0);
@@ -38,7 +38,6 @@ export default function EditorAdmin({ id, inicial, contactos: c0, correo, ciudad
         smsExigido={false}
         telVerificado=""
         setTelVerificado={() => {}}
-        ayudaCiudad={`Si la dejas vacía, se muestra ${ciudadRegistro}.`}
       />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
       <div className="mt-8 flex justify-end gap-3 border-t border-grafito pt-6">

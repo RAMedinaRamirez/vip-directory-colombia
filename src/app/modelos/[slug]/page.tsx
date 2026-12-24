@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { perfilesPublicos } from "@/lib/servidor/perfilesPublicos";
+import { resenasDelPerfil } from "@/lib/servidor/resenas";
 import VistaPerfil from "./VistaPerfil";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -14,7 +15,7 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
   const todos = await perfilesPublicos();
   const p = todos.find((x) => x.slug === slug);
   if (!p) notFound();
-  return <VistaPerfil p={p} otros={todos} />;
+  return <VistaPerfil p={p} otros={todos} resenas={await resenasDelPerfil(slug)} />;
 }
 
 export default function PaginaPerfil({ params }: { params: Promise<{ slug: string }> }) {

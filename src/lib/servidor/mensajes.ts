@@ -7,7 +7,8 @@ export const smsConfigurado = () => !!config.twilioSid && !!config.twilioToken &
 /** El código por SMS solo se pide cuando Twilio está configurado (o con SMS_OBLIGATORIO=1, p. ej. para probar en local). */
 export const smsExigido = () => smsConfigurado() || config.smsObligatorio;
 
-export async function enviarCorreo(destino: string, asunto: string, texto: string) {
+/** `html` es opcional: si se da, se envía junto al texto plano (que sirve de respaldo). */
+export async function enviarCorreo(destino: string, asunto: string, texto: string, html?: string) {
   if (!correoConfigurado()) {
     if (esModoLocal()) return console.log(`[correo a ${destino}] ${asunto}: ${texto}`);
     throw new ErrorUsuario("El envío de correos aún no está configurado. Intenta más tarde.");
@@ -15,7 +16,7 @@ export async function enviarCorreo(destino: string, asunto: string, texto: strin
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${config.resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: config.correoRemitente, to: [destino], subject: asunto, text: texto }),
+    body: JSON.stringify({ from: config.correoRemitente, to: [destino], subject: asunto, text: texto, ...(html ? { html } : {}) }),
   });
   if (!r.ok) {
     console.error("Resend", r.status, await r.text().catch(() => ""));

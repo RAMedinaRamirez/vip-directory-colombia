@@ -1,6 +1,7 @@
 "use client";
 
 import type { Archivo } from "./CargadorMultimedia";
+import { prepararFoto, prepararVideo } from "@/lib/prepararMedio";
 
 export async function api<T>(ruta: string, cuerpo: unknown): Promise<T> {
   const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -26,17 +27,40 @@ export async function comprimir(f: File): Promise<Blob> {
   return f;
 }
 
-function subirConProgreso(url: string, archivo: File, mime: string, alAvanzar: (p: number) => void) {
+export function subirConProgreso(url: string, archivo: Blob, nombre: string, mime: string, alAvanzar: (p: number) => void) {
   return new Promise<void>((ok, falla) => {
     const x = new XMLHttpRequest();
     x.open("PUT", url);
     x.setRequestHeader("Content-Type", mime);
     x.setRequestHeader("x-upsert", "false");
     x.upload.onprogress = (e) => e.lengthComputable && alAvanzar(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : falla(new Error(`La subida de ${archivo.name} falló (${x.status}).`)));
-    x.onerror = () => falla(new Error(`Se perdió la conexión subiendo ${archivo.name}.`));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : falla(new Error(`La subida de ${nombre} falló (${x.status}).`)));
+    x.onerror = () => falla(new Error(`Se perdió la conexión subiendo ${nombre}.`));
     x.send(archivo);
   });
+}
+
+export interface Destino { archivoId: string; url: string; urlMini?: string }
+
+/** Comprime, pone la marca de agua y sube el archivo con su miniatura. `pedir` reserva el lugar en el servidor. */
+export async function prepararYSubir(
+  file: File,
+  tipo: "foto" | "video",
+  pedir: (d: { mime: string; tamano: number; marca: boolean }) => Promise<Destino>,
+  alAvanzar: (p: number) => void,
+) {
+  // Convertir un video es lo que más tarda: ocupa la primera parte de la barra.
+  const previo = tipo === "video" ? 70 : 10;
+  const listo = tipo === "foto" ? await prepararFoto(file) : await prepararVideo(file, (p) => alAvanzar(Math.round(p * previo)));
+  const cuerpo: Blob = listo?.archivo ?? file;
+  const mime = listo?.mime ?? (file.type || "video/quicktime");
+  const { archivoId, url, urlMini } = await pedir({ mime, tamano: cuerpo.size, marca: !!listo });
+  const desde = listo ? previo : 0;
+  await Promise.all([
+    subirConProgreso(url, cuerpo, file.name, mime, (p) => alAvanzar(Math.round(desde + (p * (100 - desde)) / 100))),
+    listo && urlMini ? subirConProgreso(urlMini, listo.mini, file.name, "image/jpeg", () => {}) : null,
+  ]);
+  return archivoId;
 }
 
 export interface Envio {
@@ -65,10 +89,7 @@ export async function asegurarBorrador(envio: Envio) {
 export async function subirArchivo(envio: Envio, a: Archivo, orden: number, alAvanzar: (p: number) => void) {
   await asegurarBorrador(envio);
   const base = { id: envio.id, token: envio.token };
-  const file = a.file!;
-  const mime = file.type || (a.tipo === "video" ? "video/quicktime" : "image/jpeg");
-  const { archivoId, url } = await api<{ archivoId: string; url: string }>("/api/registro/archivo", { ...base, mime, tamano: file.size, orden });
-  await subirConProgreso(url, file, mime, alAvanzar);
+  const archivoId = await prepararYSubir(a.file!, a.tipo, (d) => api("/api/registro/archivo", { ...base, ...d, orden }), alAvanzar);
   await api("/api/registro/archivo/confirmar", { ...base, archivoId });
   return archivoId;
 }

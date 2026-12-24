@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { calcularEdad, consentimientos } from "@/data/consentimientos";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
+import { PAIS_PUBLICACION, ciudadValida } from "@/data/colombia";
+import { paises } from "@/data/paises";
 import CargadorMultimedia, { type Archivo } from "./CargadorMultimedia";
 import CamposPerfil, { Campo, Seccion, perfilVacio, validarPerfil, type FormPerfil } from "./CamposPerfil";
 import { api, enviarRegistro, type Envio } from "./subida";
@@ -20,7 +22,7 @@ export default function Registro() {
 
   const [personal, setPersonal] = useState({
     nombres: "", apellidos: "", nacimiento: "", telefono: "", whatsapp: "", telegram: "", correo: "",
-    pais: "Colombia", departamento: "", ciudad: "", tipoDoc: "CC", numeroDoc: "",
+    pais: "Colombia", paisResidencia: PAIS_PUBLICACION, departamento: "", ciudad: "", tipoDoc: "CC", numeroDoc: "",
   });
   const [docFrente, setDocFrente] = useState<File | null>(null);
   const [docReverso, setDocReverso] = useState<File | null>(null);
@@ -104,7 +106,9 @@ export default function Registro() {
     }
     if (paso === 3) {
       const req: Array<keyof typeof personal> = ["nombres", "apellidos", "nacimiento", "departamento", "ciudad", "numeroDoc"];
+      if (personal.paisResidencia !== PAIS_PUBLICACION) return "Por ahora solo aceptamos registros de personas que viven en Colombia.";
       if (req.some((k) => !personal[k])) return "Completa todos los campos obligatorios.";
+      if (!ciudadValida(personal.departamento, personal.ciudad)) return "Elige tu ciudad de residencia de la lista.";
       if (edad === null || edad < 18) return "Solo pueden registrarse personas mayores de 18 años.";
       if (!docFrente || !docReverso || !selfie) return "Sube las dos caras del documento y la foto de tu rostro sosteniendo el documento.";
     }
@@ -162,6 +166,8 @@ export default function Registro() {
       void enviar();
       return;
     }
+    // Propone como residencia la ciudad elegida para el perfil; se puede cambiar.
+    if (paso + 1 === 3 && !personal.departamento) setPersonal((s) => ({ ...s, departamento: publico.departamento, ciudad: publico.ciudad }));
     setPaso(paso + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -292,10 +298,14 @@ export default function Registro() {
             </Campo>
             <Campo id="pais" etiqueta="País de nacimiento">
               <select id="pais" className="campo" value={personal.pais} onChange={(e) => setP("pais", e.target.value)}>
-                {["Colombia", "Venezuela", "Ecuador", "Perú", "Argentina", "Brasil", "Otro"].map((p) => <option key={p}>{p}</option>)}
+                {paises.map((p) => <option key={p}>{p}</option>)}
               </select>
             </Campo>
-            <SelectorUbicacion departamento={personal.departamento} ciudad={personal.ciudad} idPrefijo="reg" requerido onCambio={(d, c) => setPersonal((s) => ({ ...s, departamento: d, ciudad: c }))} />
+            <SelectorUbicacion
+              etiquetaPais="País de residencia"
+              pais={personal.paisResidencia}
+              onPais={(v) => setP("paisResidencia", v)}
+              departamento={personal.departamento} ciudad={personal.ciudad} idPrefijo="reg" requerido onCambio={(d, c) => setPersonal((s) => ({ ...s, departamento: d, ciudad: c }))} />
             <Campo id="tdoc" etiqueta="Tipo de documento *">
               <select id="tdoc" className="campo" value={personal.tipoDoc} onChange={(e) => setP("tipoDoc", e.target.value)}>
                 <option value="CC">Cédula de ciudadanía</option>

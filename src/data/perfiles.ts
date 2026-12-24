@@ -34,11 +34,19 @@ export interface Perfil {
   tono: number; // matiz de la foto de marcador
   /** Perfiles reales: foto principal y medios aprobados (URL servidas por /api/medios). */
   foto?: string;
-  medios?: Array<{ url: string; tipo: "foto" | "video" }>;
+  /** Versión pequeña de la foto principal, para tarjetas y círculos. */
+  fotoMini?: string;
+  /** La foto principal ya trae la marca de agua grabada. */
+  fotoMarcada?: boolean;
+  medios?: Array<{ url: string; mini?: string; marca: boolean; tipo: "foto" | "video" }>;
   caracteristicas?: string;
   datosContacto?: DatosContacto;
   /** Distintivo de la oferta de lanzamiento. */
   fundadora?: boolean;
+  /** Tiene un estado vigente (círculo en la portada, pagado con créditos). */
+  estado?: boolean;
+  /** Pagó aparecer en los primeros lugares de la portada. */
+  portada?: boolean;
 }
 
 type Fila = [string, number, string, string, string, number, string, string, Plan, boolean, number, number, string, number];
@@ -98,6 +106,7 @@ export const perfiles: Perfil[] = filas.map((f, i) => ({
     ojos: f[7],
   },
   servicios: listaServicios.filter((_, j) => (i + j) % 3 === 0),
+  estado: [0, 2, 4, 6, 7, 10, 15].includes(i),
 }));
 
 export function buscarPerfil(slug: string) {

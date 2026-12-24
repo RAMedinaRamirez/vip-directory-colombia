@@ -5,6 +5,7 @@ import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
+import { rutasRelacionadas } from "@/lib/medios";
 import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
@@ -35,6 +36,14 @@ export interface DatosPublicos {
   fundadora?: boolean;
   /** Premium gratis hasta esta fecha (Fundadoras y referidos). Lo asigna el servidor. */
   premiumHasta?: string;
+  /** VIP hasta esta fecha (pagado con créditos). Lo asigna el servidor. */
+  vipHasta?: string;
+  /** Tarjeta en los primeros lugares de la portada hasta esta fecha. Lo asigna el servidor. */
+  portadaHasta?: string;
+  /** Estado (círculo en la portada) visible hasta esta fecha. Lo asigna el servidor. */
+  estadoHasta?: string;
+  /** Saldo de créditos publicitarios en COP. Lo asigna el servidor. */
+  creditos?: number;
 }
 
 export interface DatosPrivados {
@@ -46,6 +55,8 @@ export interface DatosPrivados {
   telegram?: string;
   correo: string;
   pais: string;
+  /** País donde vive. Por ahora solo se aceptan registros en Colombia. */
+  paisResidencia?: string;
   departamento: string;
   ciudad: string;
   tipoDoc: string;
@@ -74,6 +85,8 @@ export interface Registro {
   /** Cambios del perfil público que esperan revisión del administrador. */
   perfil_pendiente?: DatosPublicos | null;
   cambios_en?: string | null;
+  /** La modelo decide si recibe reseñas. Solo `false` las apaga. */
+  acepta_resenas?: boolean;
 }
 
 export interface Cuenta {
@@ -126,6 +139,8 @@ export interface Archivo {
   subido: boolean;
   cifrado: boolean;
   creado: string;
+  /** Foto o video nuevo de un perfil publicado: oculto al público hasta que el administrador lo apruebe. */
+  pendiente?: boolean;
 }
 
 export interface Consentimiento {
@@ -152,6 +167,40 @@ export interface Reporte {
   ip: string | null;
 }
 
+export type EstadoRecarga = "pendiente" | "confirmada" | "rechazada";
+
+/** Recarga de saldo por transferencia Bre-B: la modelo sube el comprobante y el administrador la confirma. */
+export interface Recarga {
+  id: string;
+  creado: string;
+  registro_id: string;
+  monto: number;
+  referencia: string;
+  banco: string;
+  /** Comprobante cifrado en el almacenamiento privado. */
+  comprobante_ruta: string;
+  comprobante_mime: string;
+  estado: EstadoRecarga;
+  revisado_en: string | null;
+  motivo: string | null;
+}
+
+export type EstadoResena = "pendiente" | "aprobada" | "rechazada";
+
+/** Reseña de un cliente sobre un perfil. Solo se publica cuando el administrador la aprueba. */
+export interface Resena {
+  id: string;
+  creado: string;
+  registro_id: string;
+  /** Nombre o apodo que el cliente eligió mostrar. */
+  autor: string;
+  calificacion: number;
+  texto: string;
+  estado: EstadoResena;
+  revisado_en: string | null;
+  ip: string | null;
+}
+
 export interface Bitacora {
   id: string;
   creado: string;
@@ -169,6 +218,8 @@ interface Tablas {
   cuentas: Cuenta;
   codigos: Codigo;
   administradores: Administrador;
+  recargas: Recarga;
+  resenas: Resena;
 }
 type NombreTabla = keyof Tablas;
 
@@ -181,9 +232,12 @@ interface Controlador {
   borrar<T extends NombreTabla>(tabla: T, id: string): Promise<void>;
   subirObjeto(ruta: string, datos: Buffer, mime: string): Promise<void>;
   descargarObjeto(ruta: string): Promise<Buffer>;
+  /** Borra también la miniatura y el original de cada archivo, si existen. */
   borrarObjetos(rutas: string[]): Promise<void>;
+  /** Lee un objeto como respuesta HTTP, completo o por partes (Range, para videos). */
+  leerObjeto(ruta: string, rango?: string | null): Promise<Response>;
   /** URL a la que el navegador hace PUT con el archivo (subida directa, sin pasar por el servidor). */
-  urlSubida(ruta: string): Promise<string>;
+  urlSubida(ruta: string, reemplazar?: boolean): Promise<string>;
   /** URL temporal de lectura. */
   urlLectura(ruta: string, segundos: number): Promise<string>;
 }
@@ -230,11 +284,18 @@ const supabase: Controlador = {
   },
   async borrarObjetos(rutas) {
     if (!rutas.length) return;
-    const { error } = await cliente().storage.from(config.bucket).remove(rutas);
+    const { error } = await cliente().storage.from(config.bucket).remove(rutas.flatMap(rutasRelacionadas));
     revisar(error, "borrar archivos");
   },
-  async urlSubida(ruta) {
-    const { data, error } = await cliente().storage.from(config.bucket).createSignedUploadUrl(ruta);
+  leerObjeto(ruta, rango) {
+    const clave = config.supabaseServiceKey;
+    return fetch(`${config.supabaseUrl.replace(/\/$/, "")}/storage/v1/object/${config.bucket}/${ruta.split("/").map(encodeURIComponent).join("/")}`, {
+      headers: { apikey: clave, Authorization: `Bearer ${clave}`, ...(rango ? { Range: rango } : {}) },
+      cache: "no-store",
+    });
+  },
+  async urlSubida(ruta, reemplazar = false) {
+    const { data, error } = await cliente().storage.from(config.bucket).createSignedUploadUrl(ruta, { upsert: reemplazar });
     revisar(error, "preparar subida");
     return data!.signedUrl;
   },
@@ -253,9 +314,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], administradores: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {
@@ -300,7 +361,20 @@ const local: Controlador = {
   },
   descargarObjeto: (ruta) => readFile(rutaLocal(ruta)),
   async borrarObjetos(rutas) {
-    await Promise.all(rutas.map((r) => rm(rutaLocal(r), { force: true })));
+    await Promise.all(rutas.flatMap(rutasRelacionadas).map((r) => rm(rutaLocal(r), { force: true })));
+  },
+  async leerObjeto(ruta, rango) {
+    const datos = await readFile(rutaLocal(ruta)).catch(() => null);
+    if (!datos) return new Response(null, { status: 404 });
+    const m = /^bytes=(\d+)-(\d*)$/.exec(rango ?? "");
+    if (!m) return new Response(new Uint8Array(datos), { headers: { "Content-Length": String(datos.length) } });
+    const desde = Number(m[1]);
+    const hasta = Math.min(m[2] ? Number(m[2]) : Infinity, datos.length - 1);
+    if (desde > hasta) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${datos.length}` } });
+    return new Response(new Uint8Array(datos.subarray(desde, hasta + 1)), {
+      status: 206,
+      headers: { "Content-Length": String(hasta - desde + 1), "Content-Range": `bytes ${desde}-${hasta}/${datos.length}` },
+    });
   },
   async urlSubida(ruta) {
     const exp = String(Date.now() + 2 * 3600_000);

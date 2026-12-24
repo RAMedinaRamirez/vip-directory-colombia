@@ -15,7 +15,7 @@ export default function Pagina() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-12">
       <h1 className="font-display text-5xl">Política de tratamiento de datos personales</h1>
-      <p className="mt-4 text-sm text-niebla">Versión v1.1 · Vigente desde diciembre de 2026</p>
+      <p className="mt-4 text-sm text-niebla">Versión v1.2 · Vigente desde diciembre de 2026</p>
 
       <S t="1. Responsable">
         <p>
@@ -29,6 +29,7 @@ export default function Pagina() {
           <strong className="text-marfil">Datos sensibles:</strong> imágenes del documento de identidad y una fotografía del rostro, que usamos solo para comprobar la identidad y la mayoría de edad.
           Entregarlos es facultativo, pero sin ellos no podemos publicar el perfil, porque está prohibido publicar perfiles de menores de edad.
         </p>
+        <p>De quienes escriben una reseña: el nombre o apodo que elijan, la calificación y el texto, que se publican si los aprobamos, y la dirección IP, que no se publica y sirve para evitar abusos.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
       </S>
       <S t="3. Para qué los usamos">

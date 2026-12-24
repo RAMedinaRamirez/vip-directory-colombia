@@ -1,13 +1,13 @@
 /**
  * Configuración de cobro por transferencia Bre-B (sistema de pagos inmediatos
  * del Banco de la República). En producción estos valores los edita el
- * administrador y se guardan en PostgreSQL. VALORES DE EJEMPLO.
+ * administrador. La llave y el titular son reales; se pueden cambiar con NEXT_PUBLIC_BREB_*.
  */
 export const breB = {
-  titular: "VIP Directory Colombia S.A.S.", // razón social de ejemplo
-  nit: "900.000.000-0", // NIT de ejemplo
-  tipoLlave: "Llave alfanumérica",
-  llave: "@vipdirectory", // llave de ejemplo: reemplazar por la de la cuenta empresarial
+  titular: process.env.NEXT_PUBLIC_BREB_TITULAR ?? "Rafael Medina",
+  nit: process.env.NEXT_PUBLIC_NIT ?? "80024929",
+  tipoLlave: "Llave Bre-B",
+  llave: process.env.NEXT_PUBLIC_BREB_LLAVE ?? "0094113243", // llave real dada por Rafa (2026-12-20)
   banco: "Cuenta empresarial (por definir)",
   horasConfirmacion: 4,
   horario: "Todos los días de 8:00 a. m. a 10:00 p. m.",
@@ -25,8 +25,8 @@ export interface PlanPago {
 /** Precios DE EJEMPLO en COP. En producción los define el administrador. */
 export const planes: PlanPago[] = [
   { id: "gratuito", nombre: "Gratuito", mensual: 0, beneficios: ["Registro y verificación", "Perfil básico", "Hasta 6 fotografías", "Aparición en resultados normales"] },
-  { id: "premium", nombre: "Premium", mensual: 89900, beneficios: ["Mayor visibilidad", "Hasta 15 fotografías y 2 videos", "Distintivo premium", "Posición destacada en resultados", "Estadísticas de visitas"] },
-  { id: "vip", nombre: "VIP", mensual: 189900, beneficios: ["Posición preferencial en portada", "Destacado en tu ciudad", "Galería ampliada: 20 fotos y 5 videos", "Estadísticas avanzadas", "Máxima exposición"] },
+  { id: "premium", nombre: "Premium", mensual: 103900, beneficios: ["Mayor visibilidad", "Hasta 15 fotografías y 2 videos", "Distintivo premium", "Posición destacada en resultados", "Estadísticas de visitas"] },
+  { id: "vip", nombre: "VIP", mensual: 218900, beneficios: ["Posición preferencial en portada", "Destacado en tu ciudad", "Galería ampliada: 20 fotos y 5 videos", "Estadísticas avanzadas", "Máxima exposición"] },
 ];
 
 export const duraciones = [

@@ -1,6 +1,6 @@
 import "server-only";
 import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
-import { departamentos } from "@/data/colombia";
+import { PAIS_PUBLICACION, ciudadValida, departamentos } from "@/data/colombia";
 import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Cuenta, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
@@ -11,6 +11,7 @@ import { conservarBeneficios, referenteValido } from "./fundadoras";
 import { avisarPendientes } from "./avisosAdmin";
 
 import { ErrorUsuario } from "./errores";
+import { nuevaRutaMultimedia, urlsSubida } from "./multimedia";
 export { ErrorUsuario };
 
 const txt = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -54,9 +55,15 @@ export function construirPublico(u: Record<string, unknown>, priv: Contactos, ub
   const estatura = aCentimetros(estaturaTxt);
   if (estaturaTxt && estatura === null) throw new ErrorUsuario("Escribe la estatura en metros, por ejemplo 1,65.");
 
+  // Ubicación pública: solo de la lista oficial (sin texto libre) y solo en Colombia.
+  if (u.pais !== undefined && txt(u.pais, 40) !== PAIS_PUBLICACION) throw new ErrorUsuario("Por ahora solo publicamos perfiles en Colombia.");
+  const depPublico = txt(u.departamento, 60) || ubicacion.departamento;
+  const ciudadPublica = txt(u.ciudad, 60) || ubicacion.ciudad;
+  if (!ciudadValida(depPublico, ciudadPublica)) throw new ErrorUsuario("Elige el departamento y la ciudad de la lista.");
+
   const publico: DatosPublicos = {
     artistico: txt(u.artistico, 40), edadPublica: num(u.edadPublica) ?? 0,
-    ciudad: txt(u.ciudad, 60) || ubicacion.ciudad, departamento: ubicacion.departamento,
+    ciudad: ciudadPublica, departamento: depPublico,
     nacionalidad: txt(u.nacionalidad, 40), estatura, peso: num(txt(u.peso, 12).replace(/[^\d]/g, "")),
     cabello: atributos.colorCabello ?? "", ojos: atributos.ojos ?? "", caracteristicas: "", descripcion: txt(u.descripcion, 600),
     contacto, datosContacto: {}, categoria, atributos, medidas: medidasLimpias, servicios: serviciosLimpios,
@@ -114,7 +121,7 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
     nombres: txt(p.nombres), apellidos: txt(p.apellidos), nacimiento: txt(p.nacimiento, 10),
     telefono: normalizarTelefono(p.telefono) || txt(p.telefono, 30), whatsapp: txt(p.whatsapp, 30),
     telegram: limpiarTelegram(p.telegram), correo: cuenta.correo,
-    pais: txt(p.pais, 40), departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
+    pais: txt(p.pais, 40), paisResidencia: txt(p.paisResidencia, 40) || PAIS_PUBLICACION, departamento: txt(p.departamento, 60), ciudad: txt(p.ciudad, 60),
     tipoDoc: txt(p.tipoDoc, 5), numeroDoc: txt(p.numeroDoc, 30).replace(/[\s.]/g, ""),
   };
   const referidoPor = await referenteValido(cuerpo.referido, cuenta.id);
@@ -127,6 +134,8 @@ export async function crearRegistro(cuerpo: Record<string, unknown>, ip: string,
   if (edad === null || edad < 18 || edad > 100) throw new ErrorUsuario("Solo pueden registrarse personas mayores de 18 años.");
   const dep = departamentos.find((d) => d.nombre === privado.departamento);
   if (!dep) throw new ErrorUsuario("Departamento no válido.");
+  if (privado.paisResidencia !== PAIS_PUBLICACION) throw new ErrorUsuario("Por ahora solo aceptamos registros de personas que viven en Colombia.");
+  if (!ciudadValida(privado.departamento, privado.ciudad)) throw new ErrorUsuario("Elige tu ciudad de residencia de la lista.");
 
   const publico = construirPublico(u, privado, privado);
   if (consentimientos.some((c) => typeof acept[c.id] !== "string")) throw new ErrorUsuario("Debes aceptar cada autorización por separado.");
@@ -246,8 +255,6 @@ export async function guardarDocumento(form: FormData) {
   await db().insertar("archivos", [{ id: nuevoId(), registro_id: r.id, clase: clase as (typeof CLASES_DOC)[number], ruta, mime: archivo.type, tamano: archivo.size, orden: 0, subido: true, cifrado: true, creado: ahora() }]);
 }
 
-const extension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
-
 export async function prepararArchivo(cuerpo: Record<string, unknown>) {
   const r = await borrador(cuerpo.id, cuerpo.token);
   const mime = String(cuerpo.mime);
@@ -259,9 +266,9 @@ export async function prepararArchivo(cuerpo: Record<string, unknown>) {
   const previos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.clase === (esFoto ? "foto" : "video"));
   if (previos.length >= (esFoto ? LIMITES.fotos : LIMITES.videos)) throw new ErrorUsuario("Superaste el número de archivos permitido.");
   const archivoId = nuevoId();
-  const ruta = `multimedia/${r.id}/${archivoId}.${extension[mime]}`;
+  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo.marca === true);
   await db().insertar("archivos", [{ id: archivoId, registro_id: r.id, clase: esFoto ? "foto" : "video", ruta, mime, tamano, orden: Number(cuerpo.orden) || 0, subido: false, cifrado: false, creado: ahora() }]);
-  return { archivoId, url: await db().urlSubida(ruta) };
+  return { archivoId, ...(await urlsSubida(ruta)) };
 }
 
 export async function confirmarArchivo(cuerpo: Record<string, unknown>) {

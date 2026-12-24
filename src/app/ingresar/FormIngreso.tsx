@@ -17,8 +17,8 @@ export default function FormIngreso() {
     setError("");
     setCargando(true);
     try {
-      const r = await api<{ correoVerificado: boolean }>("/api/cuenta/ingresar", { correo, clave });
-      router.push(r.correoVerificado ? "/mi-perfil" : "/registro");
+      const r = await api<{ correoVerificado?: boolean; admin?: boolean; destino?: string }>("/api/cuenta/ingresar", { correo, clave });
+      router.push(r.admin && r.destino ? r.destino : r.correoVerificado ? "/mi-perfil" : "/registro");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo ingresar.");
@@ -29,8 +29,8 @@ export default function FormIngreso() {
   return (
     <form onSubmit={enviar} className="mx-auto mt-8 max-w-sm space-y-5 rounded-2xl border border-grafito bg-carbon/60 p-6">
       <div>
-        <label htmlFor="in-correo" className="etiqueta">Correo electrónico</label>
-        <input id="in-correo" type="email" autoComplete="email" required className="campo" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+        <label htmlFor="in-correo" className="etiqueta">Correo electrónico o usuario</label>
+        <input id="in-correo" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="campo" value={correo} onChange={(e) => setCorreo(e.target.value)} />
       </div>
       <div>
         <label htmlFor="in-clave" className="etiqueta">Contraseña</label>
