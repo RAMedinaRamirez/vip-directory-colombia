@@ -16,6 +16,8 @@ export const config = {
   get resendKey() { return process.env.RESEND_API_KEY ?? ""; },
   /** Ej.: "VIP Directory <no-responder@tudominio.com>" */
   get correoRemitente() { return process.env.CORREO_REMITENTE ?? ""; },
+  /** Dirección pública del sitio, para los enlaces de los correos. */
+  get sitioUrl() { return (process.env.SITIO_URL || "https://directoriovip.com").replace(/\/$/, ""); },
   get twilioSid() { return process.env.TWILIO_ACCOUNT_SID ?? ""; },
   get twilioToken() { return process.env.TWILIO_AUTH_TOKEN ?? ""; },
   /** Número de Twilio (+1…) o Messaging Service SID (MG…). */
@@ -42,7 +44,6 @@ export function exigirConfiguracion() {
   if (enProduccion || !modoLocal) {
     if (config.claveCifrado.length < 32) faltan.push("DATA_ENCRYPTION_KEY (mínimo 32 caracteres)");
     if (config.claveSesion.length < 32) faltan.push("SESSION_SECRET (mínimo 32 caracteres)");
-    if (config.claveAdmin.length < 12) faltan.push("ADMIN_PASSWORD (mínimo 12 caracteres)");
   }
   if (faltan.length) throw new Error(`Falta configuración del servidor: ${faltan.join(", ")}`);
 }
@@ -58,7 +59,12 @@ export function claveSesion(): string {
   exigirConfiguracion();
   return config.claveSesion || "clave-de-sesion-solo-para-desarrollo-local";
 }
-export function claveAdmin(): string {
+/**
+ * Contraseña de arranque: solo sirve para crear la primera cuenta (AdminDirectory)
+ * mientras no exista ningún administrador. Luego deja de usarse.
+ */
+export function claveArranque(): string {
   exigirConfiguracion();
-  return config.claveAdmin || "admin-local-123";
+  if (config.claveAdmin) return config.claveAdmin.length >= 12 ? config.claveAdmin : "";
+  return esModoLocal() ? "admin-local-123" : "";
 }

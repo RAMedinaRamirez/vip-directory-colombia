@@ -14,7 +14,7 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key de Supabase |
 | `DATA_ENCRYPTION_KEY` | Frase secreta larga e inventada (mínimo 32 caracteres). **Guárdala: si se pierde, los documentos ya cifrados no se pueden abrir.** |
 | `SESSION_SECRET` | Otra frase secreta distinta, de 32+ caracteres |
-| `ADMIN_PASSWORD` | Contraseña del panel `/admin` (mínimo 12 caracteres) |
+| `ADMIN_PASSWORD` | Contraseña de arranque (mínimo 12 caracteres): solo sirve para el primer ingreso de `AdminDirectory` mientras no exista ningún administrador. Después se puede borrar. |
 | `NEXT_PUBLIC_CORREO_CONTACTO` | Correo para privacidad y soporte (también en `wrangler.jsonc`) |
 | `NEXT_PUBLIC_RESPONSABLE` | Nombre o razón social del responsable de los datos |
 | `NEXT_PUBLIC_NIT` | NIT o cédula (opcional) |
@@ -50,3 +50,12 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 - `/admin/registros/<id>` permite rechazar, despublicar o eliminar todo (derecho de supresión).
 - Sin variables de Supabase la app corre en **modo local** (`.datos-locales/`, contraseña admin `admin-local-123`), solo para desarrollo con `npm run dev` (o `MODO_LOCAL=1 npm start`). No funciona dentro de Workers.
 - `MOSTRAR_EJEMPLOS=1` vuelve a mostrar los 16 perfiles inventados; `PAGOS_ACTIVOS=1` activa la página de planes Bre-B (aún simulada).
+
+## 3. Cuentas de administrador
+
+1. Vuelve a ejecutar `supabase/esquema.sql` (crea la tabla `administradores`; no borra nada).
+2. Primer ingreso en `/admin/ingresar`: usuario **AdminDirectory** y, como contraseña, el valor del secreto `ADMIN_PASSWORD`. Solo funciona mientras no exista ningún administrador.
+3. El panel pide crear de inmediato una contraseña propia (mínimo 12 caracteres). Se guarda con hash PBKDF2; nadie puede leerla. Desde ese momento `ADMIN_PASSWORD` ya no abre el panel.
+4. En **Administradores** se crean más cuentas (con contraseña temporal que deben cambiar), se desactivan o se eliminan.
+5. Avisos: cada vez que llega una solicitud nueva o una modelo envía cambios, se envía un correo (por Resend) a los administradores que tengan correo y avisos activos en **Mi cuenta**; si ninguno tiene correo, va a `NEXT_PUBLIC_CORREO_CONTACTO`. El correo no lleva datos de la persona, solo cuántos perfiles esperan y el enlace al panel. `SITIO_URL` (opcional) cambia el enlace; por defecto `https://directoriovip.com`.
+6. Los administradores pueden editar el perfil público de cualquier registro y quitar fotos o videos. Editar no publica: un registro sin aprobar sigue oculto hasta pasar por «Aprobar y publicar».

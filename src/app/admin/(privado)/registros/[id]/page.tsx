@@ -5,7 +5,7 @@ import { calcularEdad } from "@/data/consentimientos";
 import { db, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
-import { aprobar, aprobarCambios, eliminar, rechazar, rechazarCambios, retirar } from "../../../acciones";
+import { aprobar, aprobarCambios, eliminar, quitarArchivo, rechazar, rechazarCambios, retirar } from "../../../acciones";
 import { filasPerfil } from "@/lib/filasPerfil";
 import { tieneMarca } from "@/lib/medios";
 import PonerMarca from "./PonerMarca";
@@ -29,10 +29,10 @@ function Fila({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-async function Detalle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+async function Detalle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; guardado?: string }> }) {
   await exigirAdmin();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, guardado } = await searchParams;
   const [r] = await db().buscar("registros", { id });
   if (!r) notFound();
   const privado: DatosPrivados = JSON.parse(descifrarTexto(r.privado_cifrado));
@@ -50,8 +50,13 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
       <Link href="/admin" className="font-label text-sm text-niebla hover:text-champagne">← Registros</Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-display text-4xl">{u.artistico}</h1>
-        <p className="rounded-full border border-grafito px-4 py-1.5 font-label text-sm text-champagne">Estado: {r.estado}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          {r.estado !== "borrador" && <Link href={`/admin/registros/${r.id}/editar`} className="boton-linea">Editar perfil</Link>}
+          {r.estado === "aprobado" && <Link href={`/modelos/${r.slug}`} target="_blank" className="boton-linea">Ver publicado</Link>}
+          <p className="rounded-full border border-grafito px-4 py-1.5 font-label text-sm text-champagne">Estado: {r.estado}</p>
+        </div>
       </div>
+      {guardado && <p role="status" className="mt-4 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">Perfil guardado.</p>}
       {r.motivo && <p className="mt-2 text-sm text-red-300">{r.motivo}</p>}
       {error && errores[error] && <p role="alert" className="mt-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{errores[error]}</p>}
 
@@ -151,16 +156,23 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
         <h2 className="font-label text-sm tracking-widest text-champagne uppercase">Fotos y videos ({medios.length})</h2>
         <PonerMarca pendientes={medios.filter((a) => !tieneMarca(a.ruta)).map((a) => ({ id: a.id, tipo: a.clase as "foto" | "video" }))} />
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {medios.map((a) =>
-            a.clase === "foto" ? (
-              <a key={a.id} href={`/api/admin/archivo/${a.id}`} target="_blank" rel="noopener">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/admin/archivo/${a.id}?v=mini`} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg border border-grafito object-cover" />
-              </a>
-            ) : (
-              <video key={a.id} src={`/api/admin/archivo/${a.id}`} controls preload="metadata" className="aspect-[3/4] w-full rounded-lg border border-grafito bg-onix object-cover" />
-            ),
-          )}
+          {medios.map((a) => (
+            <div key={a.id}>
+              {a.clase === "foto" ? (
+                <a href={`/api/admin/archivo/${a.id}`} target="_blank" rel="noopener">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/admin/archivo/${a.id}?v=mini`} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg border border-grafito object-cover" />
+                </a>
+              ) : (
+                <video src={`/api/admin/archivo/${a.id}`} controls preload="metadata" className="aspect-[3/4] w-full rounded-lg border border-grafito bg-onix object-cover" />
+              )}
+              <form action={quitarArchivo} className="mt-1 text-center">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="archivo" value={a.id} />
+                <button type="submit" className="text-xs text-red-300 hover:underline">Quitar {a.clase === "foto" ? "foto" : "video"}</button>
+              </form>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -233,7 +245,7 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
   );
 }
 
-export default function PaginaRegistro(props: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default function PaginaRegistro(props: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; guardado?: string }> }) {
   return (
     <Suspense fallback={<p className="pt-10 text-niebla">Cargando…</p>}>
       <Detalle {...props} />

@@ -100,6 +100,19 @@ export interface Cuenta {
   ultimo_ingreso: string | null;
 }
 
+export interface Administrador {
+  id: string;
+  creado: string;
+  /** Se guarda en minúsculas para que el ingreso no distinga mayúsculas. */
+  usuario: string;
+  clave_hash: string;
+  correo: string | null;
+  recibe_avisos: boolean;
+  activo: boolean;
+  debe_cambiar_clave: boolean;
+  ultimo_ingreso: string | null;
+}
+
 export interface Codigo {
   id: string;
   creado: string;
@@ -204,6 +217,7 @@ interface Tablas {
   bitacora: Bitacora;
   cuentas: Cuenta;
   codigos: Codigo;
+  administradores: Administrador;
   recargas: Recarga;
   resenas: Resena;
 }
@@ -300,9 +314,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], resenas: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {
