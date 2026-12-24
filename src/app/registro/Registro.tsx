@@ -65,6 +65,7 @@ export default function Registro() {
 
   /** Marca o desmarca autorizaciones. Las que ya estaban aceptadas conservan su fecha y hora. */
   function aceptar(ids: readonly string[], marcar: boolean) {
+    setError("");
     const fecha = new Date().toLocaleString("es-CO", { dateStyle: "short", timeStyle: "medium" });
     setAceptados((s) => {
       const n = { ...s };
