@@ -4,10 +4,12 @@ import { Suspense } from "react";
 import { calcularEdad } from "@/data/consentimientos";
 import { db, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
+import { saldoRecargado } from "@/lib/servidor/recargas";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { aprobar, aprobarCambios, eliminar, quitarArchivo, rechazar, rechazarCambios, retirar } from "../../../acciones";
 import FormAccion from "../../FormAccion";
 import { filasPerfil } from "@/lib/filasPerfil";
+import { formatoCOP } from "@/lib/slug";
 
 const errores: Record<string, string> = {
   confirmar: "Marca las tres comprobaciones antes de aprobar.",
@@ -43,6 +45,8 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
   const consentimientos = await db().buscar("consentimientos", { registro_id: id });
   const bitacora = await db().buscar("bitacora", { registro_id: id }, { campo: "creado", desc: true });
   const u = r.perfil;
+  const saldo = u.creditos ?? 0;
+  const recargado = saldo > 0 ? await saldoRecargado(id, saldo) : 0;
 
   return (
     <div className="pt-6">
@@ -210,6 +214,10 @@ async function Detalle({ params, searchParams }: { params: Promise<{ id: string 
             <input type="hidden" name="id" value={r.id} />
             <h2 className="font-display text-2xl text-red-200">Eliminar definitivamente</h2>
             <p className="mt-1 text-xs text-niebla">Borra datos, documentos, fotos y videos. Úsalo cuando la persona pida la supresión de sus datos.</p>
+            <p className={`mt-3 rounded-lg px-3 py-2 text-sm ${saldo > 0 ? "border border-champagne/50 bg-champagne/10" : "bg-onix text-niebla"}`}>
+              Saldo que le queda: <strong className="text-champagne">{formatoCOP(saldo)}</strong>
+              {saldo > 0 && <> ({formatoCOP(recargado)} de recargas y {formatoCOP(saldo - recargado)} de regalo). Se pierde al eliminar: avísale antes y revisa si una recarga sigue en los 5 días hábiles de retracto.</>}
+            </p>
             <input name="confirmar" className="campo mt-3" placeholder="Escribe ELIMINAR" />
             <button type="submit" className="mt-3 w-full rounded-full border border-red-400/60 px-5 py-3 font-label text-sm text-red-200 hover:bg-red-400/10">Eliminar todo</button>
           </form>

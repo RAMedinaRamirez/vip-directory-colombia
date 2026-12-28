@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { empresa } from "@/data/empresa";
+import { VERSION_PRIVACIDAD, VIGENCIA_LEGAL } from "@/data/legal";
 
 export const metadata = { title: "Política de privacidad" };
 
@@ -15,7 +17,7 @@ export default function Pagina() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-12">
       <h1 className="font-display text-5xl">Política de tratamiento de datos personales</h1>
-      <p className="mt-4 text-sm text-niebla">Versión v1.2 · Vigente desde diciembre de 2026</p>
+      <p className="mt-4 text-sm text-niebla">Versión {VERSION_PRIVACIDAD} · Vigente desde el {VIGENCIA_LEGAL}</p>
 
       <S t="1. Responsable">
         <p>
@@ -31,6 +33,7 @@ export default function Pagina() {
         </p>
         <p>De quienes escriben una reseña: el nombre o apodo que elijan, la calificación y el texto, que se publican si los aprobamos, y la dirección IP, que no se publica y sirve para evitar abusos.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
+        <p>Usamos solo cookies y almacenamiento local necesarios para que el sitio y su programa de referidos funcionen. Consulta la <Link href="/cookies" className="text-champagne">Política de cookies</Link>.</p>
       </S>
       <S t="3. Para qué los usamos">
         <ul className="list-disc space-y-1 pl-5">

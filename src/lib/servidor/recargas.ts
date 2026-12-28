@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { empresa } from "@/data/empresa";
+import { AVISO_RECARGA, VERSION_TERMINOS } from "@/data/legal";
 import { formatoCOP } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Recarga } from "./almacen";
 import { cifrar, huella } from "./cifrado";
@@ -8,6 +9,7 @@ import { exigirCuenta } from "./cuentas";
 import { ErrorUsuario } from "./errores";
 import { enviarCorreo } from "./mensajes";
 import { miRegistro } from "./registros";
+import { agenteCliente, ipCliente } from "./sesion";
 
 export const RECARGA_MINIMA = 20_000;
 export const RECARGA_MAXIMA = 2_000_000;
@@ -16,6 +18,12 @@ const TIPOS = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
 /** Referencia fija de cada perfil para escribir en el mensaje de la transferencia. */
 export const referenciaDe = (registroId: string) => `VIP-${huella(`recarga:${registroId}`).replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase()}`;
+
+/** Parte del saldo que viene de recargas. El saldo de regalo se gasta primero (términos, 10.3), así que lo que queda es recargado hasta el total de recargas confirmadas. */
+export async function saldoRecargado(registroId: string, saldo: number) {
+  const total = (await misRecargas(registroId)).filter((x) => x.estado === "confirmada").reduce((s, x) => s + x.monto, 0);
+  return Math.min(saldo, total);
+}
 
 /** Correo donde llegan los avisos de recargas pendientes. */
 const correoAvisos = () => process.env.CORREO_AVISOS || empresa.correo;
@@ -47,6 +55,9 @@ export async function solicitarRecarga(form: FormData) {
   const pendientes = (await misRecargas(r.id)).filter((x) => x.estado === "pendiente");
   if (pendientes.length >= MAX_PENDIENTES) throw new ErrorUsuario("Ya tienes recargas en revisión. Espera a que las confirmemos.");
 
+  // Prueba de aceptación: solo cuenta si la página mostró los términos vigentes.
+  if (form.get("terminos") !== VERSION_TERMINOS) throw new ErrorUsuario("Actualizamos los términos. Vuelve a cargar la página, léelos y envía el comprobante otra vez.");
+
   const id = nuevoId();
   const ruta = `recargas/${r.id}/${id}.bin`;
   await db().subirObjeto(ruta, cifrar(Buffer.from(await archivo.arrayBuffer())), "application/octet-stream");
@@ -54,6 +65,12 @@ export async function solicitarRecarga(form: FormData) {
     id, creado: ahora(), registro_id: r.id, monto, referencia: referenciaDe(r.id), banco,
     comprobante_ruta: ruta, comprobante_mime: archivo.type, estado: "pendiente", revisado_en: null, motivo: null,
   };
+  // La aceptación se guarda antes que la recarga para que no exista una recarga sin su prueba.
+  await db().insertar("consentimientos", [{
+    id: nuevoId(), registro_id: r.id, clave: `recarga:${id}`, documento: `Términos y condiciones · recarga de ${formatoCOP(monto)}`, version: VERSION_TERMINOS,
+    texto: `${AVISO_RECARGA} Al enviar el comprobante aceptas los Términos y condiciones (${VERSION_TERMINOS}).`,
+    aceptado_cliente: String(form.get("aceptado") ?? "").slice(0, 60), registrado_en: ahora(), ip: await ipCliente(), user_agent: await agenteCliente(),
+  }]);
   await db().insertar("recargas", [recarga]);
   await registrarBitacora(r.id, "recarga_solicitada", `${formatoCOP(monto)} desde ${banco}. Ref ${recarga.referencia}`);
 

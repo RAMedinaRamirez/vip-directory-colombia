@@ -13,6 +13,7 @@ import AdminPagos from "@/app/admin/(privado)/pagos/AdminPagos";
 import LayoutAdmin from "@/app/admin/layout";
 import Ayuda from "@/app/ayuda/page";
 import Terminos from "@/app/terminos/page";
+import Cookies from "@/app/cookies/page";
 import Privacidad from "@/app/privacidad/page";
 import NoEncontradoPagina from "@/app/not-found";
 import { buscarCiudad } from "@/data/colombia";
@@ -21,7 +22,7 @@ import { iniciar, useRuta } from "./router";
 
 const titulos: Record<string, string> = {
   "/buscar": "Directorio", "/registro": "Publicar perfil", "/planes": "Planes", "/ingresar": "Panel de modelos",
-  "/admin/pagos": "Pagos · Administración", "/ayuda": "Ayuda y soporte", "/terminos": "Términos y condiciones", "/privacidad": "Política de privacidad",
+  "/admin/pagos": "Pagos · Administración", "/ayuda": "Ayuda y soporte", "/terminos": "Términos y condiciones", "/privacidad": "Política de privacidad", "/cookies": "Política de cookies",
 };
 
 function Pagina({ path }: { path: string }) {
@@ -34,6 +35,7 @@ function Pagina({ path }: { path: string }) {
   if (path === "/ayuda") return <Ayuda />;
   if (path === "/terminos") return <Terminos />;
   if (path === "/privacidad") return <Privacidad />;
+  if (path === "/cookies") return <Cookies />;
   if (path.startsWith("/modelos/")) {
     const p = buscarPerfil(path.slice(9));
     return p ? <VistaPerfil p={p} /> : <NoEncontradoPagina />;

@@ -40,6 +40,7 @@ export default function Pie() {
           <ul className="mt-4 space-y-2 text-sm text-niebla">
             <li><Link href="/terminos" className="hover:text-marfil">Términos y condiciones</Link></li>
             <li><Link href="/privacidad" className="hover:text-marfil">Política de privacidad</Link></li>
+            <li><Link href="/cookies" className="hover:text-marfil">Política de cookies</Link></li>
             <li><Link href="/ayuda#reportes" className="hover:text-marfil">Reportar contenido</Link></li>
             <li><Link href="/ayuda#eliminacion" className="hover:text-marfil">Solicitar eliminación</Link></li>
           </ul>

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AVISO_RECARGA, VERSION_TERMINOS } from "@/data/legal";
 import { formatoCOP } from "@/lib/slug";
 
 const sugeridos = [50_000, 100_000, 200_000, 500_000];
@@ -60,6 +62,8 @@ export default function FormularioRecarga({ llave, titular, referencia, bancos, 
       f.set("monto", String(monto));
       f.set("banco", banco);
       f.set("comprobante", archivo);
+      f.set("terminos", VERSION_TERMINOS);
+      f.set("aceptado", new Date().toISOString());
       const res = await fetch("/api/cuenta/recargas", { method: "POST", body: f });
       const datos = await res.json();
       if (!res.ok) throw new Error(datos.error ?? "No se pudo enviar.");
@@ -110,6 +114,9 @@ export default function FormularioRecarga({ llave, titular, referencia, bancos, 
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-champagne font-label text-sm text-onix">2</span>
           Envía la transferencia por Bre-B
         </h2>
+        <p className="mt-4 rounded-xl border border-champagne/50 bg-champagne/10 px-4 py-3 text-sm">
+          <strong>Antes de pagar:</strong> {AVISO_RECARGA} <Link href="/terminos" target="_blank" className="text-champagne underline">Ver términos</Link>.
+        </p>
         <div className="mt-4 divide-y divide-grafito rounded-2xl border border-grafito bg-carbon px-5">
           <Dato k="Valor" v={formatoCOP(monto)} copiar={String(monto)} />
           <Dato k="Llave Bre-B" v={llave} copiar={llave} />
@@ -141,6 +148,10 @@ export default function FormularioRecarga({ llave, titular, referencia, bancos, 
       </section>
 
       {error && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
+      <p className="text-sm text-niebla">
+        {AVISO_RECARGA} Al enviar el comprobante aceptas los{" "}
+        <Link href="/terminos" target="_blank" className="text-champagne underline">Términos y condiciones ({VERSION_TERMINOS})</Link>.
+      </p>
       <button type="submit" className="boton w-full" disabled={enviando}>{enviando ? "Enviando…" : `Enviar comprobante de ${formatoCOP(monto)}`}</button>
       <p className="text-center text-xs text-niebla">Revisamos cada recarga a mano. El saldo se suma cuando confirmamos que el dinero llegó.</p>
     </form>

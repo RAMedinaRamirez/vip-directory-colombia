@@ -63,7 +63,7 @@ export default async function Recargar() {
           </ul>
         </section>
       )}
-      <p className="mt-6 text-xs text-niebla">El saldo solo paga la publicidad de tu perfil: no se retira ni se transfiere.</p>
+      <p className="mt-6 text-xs text-niebla">El saldo solo paga la publicidad de tu perfil: no se retira, no se transfiere y no es reembolsable, salvo el retracto de 5 días hábiles si no lo has usado.</p>
     </div>
   );
 }
