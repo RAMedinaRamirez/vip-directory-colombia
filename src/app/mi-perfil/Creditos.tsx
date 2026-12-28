@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { productos, type IdProducto, type TipoProducto } from "@/data/creditos";
 import TarjetasVisibilidad from "@/components/TarjetasVisibilidad";
+import { AVISO_ACTIVACION } from "@/data/legal";
 import { formatoCOP } from "@/lib/slug";
 
 const fecha = (iso: string) =>
@@ -83,6 +84,7 @@ export default function Creditos({ saldo, vigencias, lateral }: { saldo: number;
           {saldo >= producto.precio ? (
             <p className="text-sm">
               Comprar <strong className="text-champagne">{producto.nombre}</strong> por {formatoCOP(producto.precio)}. Te quedarán {formatoCOP(saldo - producto.precio)}.
+              <span className="mt-1 block text-xs text-niebla">{AVISO_ACTIVACION}</span>
             </p>
           ) : (
             <p className="text-sm">
