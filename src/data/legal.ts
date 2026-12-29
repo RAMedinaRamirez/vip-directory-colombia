@@ -1,7 +1,7 @@
 /** Versiones vigentes de los textos legales. Cambiarlas cuando cambie el texto de la página. */
 export const VIGENCIA_LEGAL = "28 de diciembre de 2026";
 export const VERSION_TERMINOS = "v1.2";
-export const VERSION_PRIVACIDAD = "v1.3";
+export const VERSION_PRIVACIDAD = "v1.4";
 export const VERSION_COOKIES = "v1.0";
 
 /** Lo que se informa antes de recargar y queda guardado como prueba con cada recarga. */
