@@ -50,7 +50,7 @@ export default function Pagina() {
       </S>
       <S t="5. Cómo los protegemos">
         <p>Los documentos y la fotografía de verificación se cifran antes de guardarse y solo el equipo de revisión puede verlos. Los datos privados se guardan cifrados. Los archivos se almacenan en un servicio privado y no tienen enlaces públicos permanentes.</p>
-        <p>Usamos proveedores de alojamiento (Supabase y Vercel) que pueden tratar datos fuera de Colombia, en Brasil y Estados Unidos, con medidas de seguridad adecuadas y solo para prestar el servicio.</p>
+        <p>Usamos proveedores de alojamiento (Supabase y Cloudflare) que pueden tratar datos fuera de Colombia, en Brasil y Estados Unidos, con medidas de seguridad adecuadas y solo para prestar el servicio.</p>
       </S>
       <S t="6. Tus derechos">
         <p>Como titular puedes conocer, actualizar y rectificar tus datos, pedir prueba de la autorización, saber cómo se usan, revocar la autorización, pedir la supresión de tus datos y presentar quejas ante la Superintendencia de Industria y Comercio.</p>
