@@ -13,6 +13,6 @@
   // wrangler ejecuta este paso antes de publicar y genera .open-next/.
   "build": { "command": "npx opennextjs-cloudflare build" },
   // Vistas previas de los PR (Cloudflare usa `wrangler preview` en ramas que no son main).
-  // No heredan los secretos de producción: sirven para comprobar que compila.
-  "previews": {}
+  // No heredan los secretos de producción: no leen la base de datos y muestran los perfiles inventados.
+  "previews": { "vars": { "VISTA_PREVIA": "1" } }
 }

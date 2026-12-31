@@ -23,6 +23,7 @@ Abre http://localhost:3000
 | `/` | Portada: aviso de mayoría de edad, buscador departamento → ciudad, VIP, premium, recientes, verificadas, ciudades |
 | `/buscar` | Directorio con filtros (departamento, ciudad, edad 18+, nacionalidad, estatura, cabello, verificadas, premium, fotos, videos) y orden |
 | `/colombia/[ciudad]` | Página por ciudad (141 municipios de los 32 departamentos + Bogotá) |
+| `/bogota` | Buscador solo de Bogotá: búsqueda por palabras más los filtros del directorio |
 | `/modelos/[slug]` | Perfil público: galería, videos, datos, contacto autorizado, verificación, reportar / eliminar |
 | `/registro` | Registro en 5 pasos: datos privados, verificación (simulada), perfil público, cargador multimedia, consentimientos con evidencia |
 | `/planes` | Gratuito, Premium y VIP en COP con duración y descuentos; pago por transferencia Bre-B con referencia única y comprobante |

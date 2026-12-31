@@ -68,6 +68,12 @@ export function ciudadValida(departamento: string, ciudad: string): boolean {
   return !!departamentos.find((d) => d.nombre === departamento)?.municipios.includes(ciudad);
 }
 
+/** Nombre oficial del municipio aunque se haya guardado sin tildes ("Bogota" → "Bogotá"). */
+export function ciudadOficial(departamento: string, ciudad: string): string {
+  const buscada = slugify(ciudad);
+  return departamentos.find((d) => d.nombre === departamento)?.municipios.find((m) => slugify(m) === buscada) ?? ciudad;
+}
+
 export interface Ciudad {
   nombre: string;
   slug: string;

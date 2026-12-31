@@ -13,6 +13,8 @@ export const config = {
   get claveSesion() { return process.env.SESSION_SECRET ?? ""; },
   get claveAdmin() { return process.env.ADMIN_PASSWORD ?? ""; },
   get mostrarEjemplos() { return process.env.MOSTRAR_EJEMPLOS === "1"; },
+  /** Vista previa de un PR, sin acceso a la base de datos: se muestran los perfiles inventados. */
+  get vistaPrevia() { return process.env.VISTA_PREVIA === "1" && !process.env.SUPABASE_URL; },
   get resendKey() { return process.env.RESEND_API_KEY ?? ""; },
   /** Ej.: "VIP Directory <no-responder@tudominio.com>" */
   get correoRemitente() { return process.env.CORREO_REMITENTE ?? ""; },

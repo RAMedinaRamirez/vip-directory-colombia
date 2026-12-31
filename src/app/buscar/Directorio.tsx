@@ -5,9 +5,11 @@ import { useMemo, useState } from "react";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { ordenar, perfiles as ejemplos, valoresUnicos, type Orden, type Perfil } from "@/data/perfiles";
+import { coincideTexto } from "@/lib/busquedaTexto";
 import { caracteristicas, categorias, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
 
 interface Filtros {
+  texto: string;
   departamento: string;
   ciudad: string;
   edadMin: number;
@@ -31,12 +33,18 @@ const ordenes: Array<[Orden, string]> = [
   ["premium", "Premium"],
 ];
 
-export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudadFija?: { nombre: string; departamento: string }; perfiles?: Perfil[] }) {
+export default function Directorio({ ciudadFija, perfiles = ejemplos, conTexto = false }: {
+  ciudadFija?: { nombre: string; departamento: string };
+  perfiles?: Perfil[];
+  /** Muestra la caja para buscar por palabras. */
+  conTexto?: boolean;
+}) {
   const nacionalidades = useMemo(() => valoresUnicos(perfiles, "nacionalidad"), [perfiles]);
   const sp = useSearchParams();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
   const [f, setF] = useState<Filtros>({
+    texto: conTexto ? (sp.get("q") ?? "") : "",
     departamento: ciudadFija?.departamento ?? sp.get("departamento") ?? "",
     ciudad: ciudadFija?.nombre ?? sp.get("ciudad") ?? "",
     edadMin: 18,
@@ -61,6 +69,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
     const lista = perfiles.filter(
       (p) =>
         p.edad >= 18 &&
+        coincideTexto(p, f.texto) &&
         (!f.departamento || p.departamento === f.departamento) &&
         (!f.ciudad || p.ciudad === f.ciudad) &&
         p.edad >= f.edadMin &&
@@ -80,6 +89,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
 
   function limpiar() {
     setF({
+      texto: "",
       departamento: ciudadFija?.departamento ?? "",
       ciudad: ciudadFija?.nombre ?? "",
       edadMin: 18, edadMax: 60, nacionalidad: "", estaturaMin: 0, categoria: "", atributos: {}, servicios: [],
@@ -113,6 +123,21 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
           </select>
         </div>
       </div>
+
+      {conTexto && (
+        <div className="mt-6">
+          <label htmlFor="texto" className="sr-only">Buscar por palabras</label>
+          <input
+            id="texto"
+            type="search"
+            autoComplete="off"
+            className="campo"
+            placeholder="Busca por nombre, nacionalidad, cabello, ojos…"
+            value={f.texto}
+            onChange={(e) => cambiar("texto", e.target.value)}
+          />
+        </div>
+      )}
 
       {/* Categorías */}
       <nav aria-label="Categorías" className="mt-6 -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
@@ -226,7 +251,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
           {resultados.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-grafito p-12 text-center">
               <p className="font-display text-2xl">Sin resultados con estos filtros</p>
-              <p className="mt-2 text-niebla">Prueba con otra ciudad o quita algunos filtros.</p>
+              <p className="mt-2 text-niebla">{ciudadFija ? "Prueba con otras palabras o quita algunos filtros." : "Prueba con otra ciudad o quita algunos filtros."}</p>
               <button type="button" onClick={limpiar} className="boton mt-6">Limpiar filtros</button>
             </div>
           ) : (

@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { perfiles as ejemplos, type Perfil } from "@/data/perfiles";
+import { ciudadOficial } from "@/data/colombia";
 import { categorias, normalizarContacto, type Categoria } from "@/data/catalogo";
 import { db, type Archivo, type Registro } from "./almacen";
 import { config } from "./config";
@@ -27,7 +28,7 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
     slug: r.slug,
     nombre: u.artistico,
     edad: u.edadPublica,
-    ciudad: u.ciudad,
+    ciudad: ciudadOficial(u.departamento, u.ciudad),
     departamento: u.departamento,
     nacionalidad: u.nacionalidad,
     estatura: u.estatura ?? 0,
@@ -62,6 +63,7 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
 /** Perfiles publicados (solo aprobados por el administrador). */
 export async function perfilesPublicos(): Promise<Perfil[]> {
   await connection();
+  if (config.vistaPrevia) return ejemplos;
   const registros = await db().buscar("registros", { estado: "aprobado" }, { campo: "publicado_en", desc: true });
   const archivos = registros.length ? (await Promise.all(registros.map((r) => db().buscar("archivos", { registro_id: r.id })))).flat() : [];
   const reales = registros.filter((r) => r.edad_verificada).map((r) => aPerfil(r, archivos));
