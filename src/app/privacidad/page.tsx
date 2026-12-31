@@ -31,7 +31,7 @@ export default function Pagina() {
           <strong className="text-marfil">Datos sensibles:</strong> imágenes del documento de identidad y una fotografía del rostro, que usamos solo para comprobar la identidad y la mayoría de edad.
           Entregarlos es facultativo, pero sin ellos no podemos publicar el perfil, porque está prohibido publicar perfiles de menores de edad.
         </p>
-        <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
+        <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. Enviamos un código al correo para confirmar que es suyo. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
         <p>Usamos solo cookies y almacenamiento local necesarios para que el sitio y su programa de referidos funcionen. Consulta la <Link href="/cookies" className="text-champagne">Política de cookies</Link>.</p>
       </S>
