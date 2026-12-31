@@ -197,6 +197,14 @@ export async function ingresar(cuerpo: Record<string, unknown>, ip: string) {
   return { correoVerificado: c.correo_verificado };
 }
 
+/** Nombre para saludar a la modelo con sesión abierta: el artístico o, si aún no tiene perfil, el inicio de su correo. */
+export async function nombreModelo(): Promise<string | null> {
+  const c = await cuentaActual();
+  if (!c) return null;
+  const [r] = await db().buscar("registros", { cuenta_id: c.id });
+  return r?.perfil.artistico || c.correo.split("@")[0];
+}
+
 /** Estado para el formulario (sin datos sensibles). */
 export async function estadoCuenta(smsExigido: boolean) {
   const c = await cuentaActual();

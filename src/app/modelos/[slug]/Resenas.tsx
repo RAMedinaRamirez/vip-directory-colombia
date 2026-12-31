@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Estrellas } from "@/components/Estrellas";
 import TarjetaResena from "@/components/TarjetaResena";
 import RegistroCliente from "./RegistroCliente";
+import { avisarSesion } from "@/lib/useSesion";
 import { LIMITES_RESENA as L, resumen, type ResenaPublica } from "@/data/resenas";
 
 const POR_TANDA = 6;
@@ -47,6 +48,7 @@ export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: s
       const res = await fetch("/api/clientes", { method: "DELETE" });
       if (!res.ok) throw new Error();
       setAlias(null);
+      avisarSesion();
     } catch {
       setError("No se pudo salir. Intenta de nuevo.");
     }
@@ -72,7 +74,7 @@ export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: s
         </p>
       )}
 
-      {abierto && !alias && <RegistroCliente onListo={setAlias} onCancelar={() => setAbierto(false)} />}
+      {abierto && !alias && <RegistroCliente onListo={(a) => { setAlias(a); avisarSesion(); }} onCancelar={() => setAbierto(false)} />}
 
       {abierto && alias && !enviado && (
         <form onSubmit={enviar} className="mb-8 max-w-2xl space-y-5 rounded-2xl border border-champagne/30 bg-carbon p-5 sm:p-6">

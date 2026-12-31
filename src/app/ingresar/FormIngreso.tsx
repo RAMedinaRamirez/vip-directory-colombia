@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/app/registro/subida";
+import { avisarSesion } from "@/lib/useSesion";
 
 export default function FormIngreso() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function FormIngreso() {
     setCargando(true);
     try {
       const r = await api<{ correoVerificado?: boolean; admin?: boolean; destino?: string }>("/api/cuenta/ingresar", { correo, clave });
+      avisarSesion();
       router.push(r.admin && r.destino ? r.destino : r.correoVerificado ? "/mi-perfil" : "/registro");
       router.refresh();
     } catch (err) {

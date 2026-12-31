@@ -5,6 +5,13 @@ import { useState } from "react";
 import { CREDITOS_FUNDADORA } from "@/data/fundadoras";
 import { formatoCOP } from "@/lib/slug";
 import { useCupos } from "@/lib/useCupos";
+import { useSesion } from "@/lib/useSesion";
+
+/** Cierra la sesión del cliente y recarga, para que toda la página quede como visitante. */
+async function salirCliente() {
+  const r = await fetch("/api/clientes", { method: "DELETE" }).catch(() => null);
+  if (r?.ok) window.location.reload();
+}
 
 /** Anuncio de la oferta Fundadoras, pegado al botón de publicar. */
 function AnuncioCreditos({ className = "" }: { className?: string }) {
@@ -45,6 +52,7 @@ const enlaces = [
 
 export default function Encabezado() {
   const [abierto, setAbierto] = useState(false);
+  const sesion = useSesion();
   return (
     <header className="sticky top-0 z-40 border-b border-grafito/70 bg-onix/90 backdrop-blur">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -60,9 +68,23 @@ export default function Encabezado() {
           ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/ingresar" className="hidden font-label text-[13px] tracking-wider text-marfil uppercase hover:text-champagne lg:inline xl:text-sm xl:tracking-widest">
-            Ingresar
-          </Link>
+          {!sesion ? (
+            <Link href="/ingresar" className="hidden font-label text-[13px] tracking-wider text-marfil uppercase hover:text-champagne lg:inline xl:text-sm xl:tracking-widest">
+              Ingresar
+            </Link>
+          ) : sesion.tipo === "modelo" ? (
+            <Link href="/mi-perfil" title="Ir a mi perfil" className="group hidden max-w-32 text-right font-label leading-tight lg:block xl:max-w-44">
+              <span className="block text-xs text-niebla">Bienvenido(a)</span>
+              <span className="block truncate text-sm text-champagne group-hover:text-champagne-claro">{sesion.nombre}</span>
+            </Link>
+          ) : (
+            <div className="hidden max-w-36 text-right font-label leading-tight lg:block xl:max-w-44">
+              <span className="block text-xs whitespace-nowrap text-niebla">
+                Bienvenido(a) · <button type="button" onClick={() => void salirCliente()} className="text-marfil hover:text-champagne">Salir</button>
+              </span>
+              <span className="block truncate text-sm text-champagne" title={sesion.nombre}>{sesion.nombre}</span>
+            </div>
+          )}
           <AnuncioCreditos />
           <span className="hidden md:block">
             <Link href="/registro" className="boton whitespace-nowrap lg:px-4 xl:px-6">Publicar perfil</Link>
@@ -83,7 +105,19 @@ export default function Encabezado() {
       </div>
       {abierto && (
         <nav className="border-t border-grafito px-5 pt-2 pb-6 lg:hidden">
-          {[...enlaces, { href: "/ingresar", texto: "Ingresar" }].map((e) => (
+          {sesion?.tipo === "modelo" && (
+            <Link href="/mi-perfil" onClick={() => setAbierto(false)} className="flex items-center justify-between gap-4 border-b border-grafito/60 py-3.5 font-label">
+              <span className="min-w-0 truncate">Bienvenido(a), <span className="text-champagne">{sesion.nombre}</span></span>
+              <span className="shrink-0 text-sm text-niebla">Mi perfil</span>
+            </Link>
+          )}
+          {sesion?.tipo === "cliente" && (
+            <div className="flex items-center justify-between gap-4 border-b border-grafito/60 font-label">
+              <span className="min-w-0 truncate py-3.5">Bienvenido(a), <span className="text-champagne">{sesion.nombre}</span></span>
+              <button type="button" onClick={() => void salirCliente()} className="shrink-0 py-3.5 pl-4 text-sm text-niebla">Salir</button>
+            </div>
+          )}
+          {(sesion ? enlaces : [...enlaces, { href: "/ingresar", texto: "Ingresar" }]).map((e) => (
             <Link
               key={e.href}
               href={e.href}
