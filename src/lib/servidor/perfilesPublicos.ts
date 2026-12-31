@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { perfiles as ejemplos, type Perfil } from "@/data/perfiles";
+import { ciudadOficial } from "@/data/colombia";
 import { categorias, normalizarContacto, type Categoria } from "@/data/catalogo";
 import { db, type Archivo, type Registro } from "./almacen";
 import { config } from "./config";
@@ -27,7 +28,7 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
     slug: r.slug,
     nombre: u.artistico,
     edad: u.edadPublica,
-    ciudad: u.ciudad,
+    ciudad: ciudadOficial(u.departamento, u.ciudad),
     departamento: u.departamento,
     nacionalidad: u.nacionalidad,
     estatura: u.estatura ?? 0,

@@ -101,7 +101,7 @@ export default function VistaInicio({ perfiles = ejemplos, resenas = [] }: { per
             return (
               <Link
                 key={c}
-                href={`/colombia/${slugify(c)}`}
+                href={c === "Bogotá" ? "/bogota" : `/colombia/${slugify(c)}`}
                 className="group flex flex-col gap-1 rounded-xl border border-grafito bg-carbon px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 transition hover:border-champagne/60"
               >
                 <span className="font-display text-xl group-hover:text-champagne-claro">{c}</span>
