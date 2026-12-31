@@ -155,6 +155,20 @@ create table if not exists public.clientes (
   version_privacidad text not null,
   ip text
 );
+-- Códigos para confirmar el correo del cliente. El cliente se crea solo cuando escribe el código correcto.
+create table if not exists public.codigos_clientes (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  dia text not null,
+  correo_huella text not null,
+  codigo_hash text not null,
+  expira timestamptz not null,
+  intentos int not null default 0,
+  usado boolean not null default false,
+  ip text
+);
+create index if not exists codigos_clientes_dia on public.codigos_clientes (dia);
+create index if not exists codigos_clientes_correo on public.codigos_clientes (correo_huella);
 alter table public.resenas add column if not exists cliente_id uuid references public.clientes(id) on delete set null;
 create index if not exists resenas_cliente on public.resenas (cliente_id);
 -- Cada modelo decide si recibe reseñas.
@@ -171,9 +185,10 @@ alter table public.administradores enable row level security;
 alter table public.recargas enable row level security;
 alter table public.resenas enable row level security;
 alter table public.clientes enable row level security;
+alter table public.codigos_clientes enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.administradores from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.codigos_clientes, public.administradores from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

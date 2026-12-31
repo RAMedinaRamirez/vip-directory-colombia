@@ -215,6 +215,20 @@ export interface Cliente {
   ip: string | null;
 }
 
+/** Código enviado al correo de un cliente. La cuenta de cliente solo se crea cuando lo confirma. */
+export interface CodigoCliente {
+  id: string;
+  creado: string;
+  /** Día UTC (AAAA-MM-DD), para contar los envíos del día. */
+  dia: string;
+  correo_huella: string;
+  codigo_hash: string;
+  expira: string;
+  intentos: number;
+  usado: boolean;
+  ip: string | null;
+}
+
 export interface Bitacora {
   id: string;
   creado: string;
@@ -235,6 +249,7 @@ interface Tablas {
   recargas: Recarga;
   resenas: Resena;
   clientes: Cliente;
+  codigos_clientes: CodigoCliente;
 }
 type NombreTabla = keyof Tablas;
 
@@ -329,9 +344,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], administradores: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

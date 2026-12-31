@@ -45,7 +45,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
                   {r.autor} sobre {reg ? <Link className="text-champagne hover:underline" href={`/admin/registros/${reg.id}`}>{reg.perfil.artistico}</Link> : "un perfil eliminado"}
                   {reg?.acepta_resenas === false && " (tiene las reseñas desactivadas)"}
                 </p>
-                {cliente && <p className="mt-1 text-xs break-all text-niebla">Correo del cliente (privado, sin comprobar): {descifrarTexto(cliente.correo_cifrado)}</p>}
+                {cliente && <p className="mt-1 text-xs break-all text-niebla">Correo del cliente (privado, confirmado): {descifrarTexto(cliente.correo_cifrado)}</p>}
                 <div className="mt-4 flex flex-wrap gap-3">
                   {r.estado !== "aprobada" && (
                     <form action={aprobarResena}><input type="hidden" name="id" value={r.id} /><button className="boton" type="submit">Publicar</button></form>
