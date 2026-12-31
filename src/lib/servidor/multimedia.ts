@@ -1,5 +1,5 @@
 import "server-only";
-import { rutaMarcada, rutaMini, tieneMarca } from "@/lib/medios";
+import { rutaLimpia, rutaMarcada, rutaMini, tieneMarca } from "@/lib/medios";
 import { ahora, db, registrarBitacora } from "./almacen";
 import { ErrorUsuario } from "./errores";
 
@@ -14,8 +14,14 @@ export function nuevaRutaMultimedia(registroId: string, archivoId: string, mime:
 }
 
 export async function urlsSubida(ruta: string, reemplazar = false) {
-  const [url, urlMini] = await Promise.all([db().urlSubida(ruta, reemplazar), tieneMarca(ruta) ? db().urlSubida(rutaMini(ruta), reemplazar) : undefined]);
-  return { url, urlMini };
+  const marcada = tieneMarca(ruta);
+  const [url, urlMini, urlLimpia] = await Promise.all([
+    db().urlSubida(ruta, reemplazar),
+    marcada ? db().urlSubida(rutaMini(ruta), reemplazar) : undefined,
+    // Al marcar un archivo que ya existía, en esa ruta está el original: no se toca.
+    marcada && !reemplazar && ruta.endsWith(".jpg") ? db().urlSubida(rutaLimpia(ruta)) : undefined,
+  ]);
+  return { url, urlMini, urlLimpia };
 }
 
 /* ── Poner la marca a archivos que se subieron sin ella (automático, con el panel del administrador abierto) ── */

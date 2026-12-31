@@ -9,6 +9,8 @@ export interface MedioListo {
   archivo: Blob;
   mime: "image/jpeg" | "video/mp4";
   mini: Blob;
+  /** Foto optimizada sin marca de agua, para guardarla en privado. */
+  limpia?: Blob;
 }
 
 const LADO_FOTO = 1600;
@@ -64,11 +66,12 @@ export async function prepararFoto(f: Blob): Promise<MedioListo> {
     const img = new Image();
     img.src = url;
     await img.decode().catch(() => { throw new Error("No pudimos leer esta foto. Guárdala como JPG e intenta de nuevo."); });
-    const [archivo, mini] = await Promise.all([
+    const [archivo, mini, limpia] = await Promise.all([
       aJpeg(img, img.naturalWidth, img.naturalHeight, LADO_FOTO, 0.82, logo),
       aJpeg(img, img.naturalWidth, img.naturalHeight, LADO_MINI, 0.74, logo),
+      aJpeg(img, img.naturalWidth, img.naturalHeight, LADO_FOTO, 0.82, null),
     ]);
-    return { archivo, mini, mime: "image/jpeg" };
+    return { archivo, mini, limpia, mime: "image/jpeg" };
   } finally {
     URL.revokeObjectURL(url);
   }
