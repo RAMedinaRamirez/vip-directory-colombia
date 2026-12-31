@@ -52,7 +52,7 @@ export default async function MiPerfil() {
               vigencias={{ portada: vigente(u.portadaHasta), estado: vigente(u.estadoHasta), premium: vigente(u.premiumHasta), vip: vigente(u.vipHasta) }}
               lateral={
                 <div className="flex flex-col rounded-2xl border border-champagne/30 bg-carbon p-5">
-                  <p className="font-label text-xs tracking-widest text-champagne uppercase">Recuerda: invita y gana saldo</p>
+                  <p className="font-label text-xs tracking-widest text-champagne uppercase">Recuerda: invita y recibe saldo</p>
                   <p className="mt-1 font-display text-2xl leading-tight">
                     {formatoCOP(CREDITOS_REFERIDO)} por cada persona verificada
                   </p>
