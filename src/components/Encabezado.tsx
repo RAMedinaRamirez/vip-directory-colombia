@@ -26,14 +26,14 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
       </span>
       <span className="leading-none">
         <span className="hidden text-[10px] tracking-widest whitespace-nowrap uppercase opacity-80 sm:block">
-          {cupos && cupos.quedan > 0 ? <>Quedan <strong className="tabular-nums">{cupos.quedanTramo}</strong> cupos · gana</> : "Publica y gana"}
+          {cupos && cupos.quedan > 0 ? <>Quedan <strong className="tabular-nums">{cupos.quedanTramo}</strong> cupos · recibe</> : "Publica y recibe"}
         </span>
         <span className="block text-sm font-semibold whitespace-nowrap">
           {cupos?.quedan === 0 ? (
             "Publica tu perfil gratis"
           ) : (
             <>
-              <span className="sm:hidden">Gana </span>{formatoCOP(cupos?.creditos || CREDITOS_FUNDADORA)} <span className="hidden font-normal sm:inline">de saldo</span>
+              <span className="sm:hidden">Recibe </span>{formatoCOP(cupos?.creditos || CREDITOS_FUNDADORA)} <span className="hidden font-normal sm:inline">de saldo</span>
             </>
           )}
         </span>
@@ -44,7 +44,6 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
 
 const enlaces = [
   { href: "/buscar", texto: "Directorio" },
-  { href: "/#ciudades", texto: "Ciudades" },
   { href: "/publica-gratis", texto: "Publica gratis" },
   { href: "/planes", texto: "Planes" },
   { href: "/ayuda", texto: "Ayuda" },

@@ -5,8 +5,7 @@ import Estados from "@/components/Estados";
 import CuentaCupos from "@/components/CuentaCupos";
 import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
 import { perfiles as ejemplos, ordenar, type Perfil } from "@/data/perfiles";
-import { ciudadesPrincipales } from "@/data/colombia";
-import { formatoCOP, slugify } from "@/lib/slug";
+import { formatoCOP } from "@/lib/slug";
 
 function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: { href: string; texto: string }; children: React.ReactNode }) {
   return (
@@ -59,7 +58,7 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
             <p className="mx-auto mt-2 max-w-lg text-niebla">
               Estamos revisando los primeros registros. Cada perfil se publica solo después de comprobar la mayoría de edad y la identidad.
             </p>
-            <Link href="/publica-gratis" className="boton mt-6">Publicar y ganar hasta {formatoCOP(CREDITOS_FUNDADORA)}</Link>
+            <Link href="/publica-gratis" className="boton mt-6">Publica y recibe hasta {formatoCOP(CREDITOS_FUNDADORA)}</Link>
           </div>
         </Seccion>
       ) : (
@@ -81,27 +80,6 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
         </Seccion>
       )}
 
-      <section id="ciudades" className="mx-auto max-w-7xl px-5 pt-14">
-        <div className="mb-8 border-b border-grafito pb-4">
-          <h2 className="font-display text-3xl sm:text-4xl">Ciudades</h2>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {ciudadesPrincipales.map((c) => {
-            const n = perfiles.filter((p) => p.ciudad === c).length;
-            return (
-              <Link
-                key={c}
-                href={`/colombia/${slugify(c)}`}
-                className="group flex flex-col gap-1 rounded-xl border border-grafito bg-carbon px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 transition hover:border-champagne/60"
-              >
-                <span className="font-display text-xl group-hover:text-champagne-claro">{c}</span>
-                <span className="font-label text-xs tracking-wider text-niebla">{n} {n === 1 ? "perfil" : "perfiles"}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
       <section className="mx-auto max-w-7xl px-5 pt-14">
         <div className="grid gap-8 overflow-hidden rounded-2xl border border-champagne/30 bg-gradient-to-br from-carbon to-onix p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
@@ -113,7 +91,7 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-            <Link href="/publica-gratis" className="boton">Ganar hasta {formatoCOP(CREDITOS_FUNDADORA)} de saldo</Link>
+            <Link href="/publica-gratis" className="boton">Recibe hasta {formatoCOP(CREDITOS_FUNDADORA)} de saldo</Link>
             <Link href="/planes" className="boton-linea">Ver planes en COP</Link>
           </div>
         </div>

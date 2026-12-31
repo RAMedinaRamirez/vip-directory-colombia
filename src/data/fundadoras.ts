@@ -9,7 +9,7 @@ export const TRAMOS_FUNDADORAS = [
   { hasta: 300, creditos: 100_000 },
 ] as const;
 export const CUPOS_FUNDADORAS = TRAMOS_FUNDADORAS[TRAMOS_FUNDADORAS.length - 1].hasta;
-/** El premio más alto (primer tramo), para los textos «gana hasta…». */
+/** El premio más alto (primer tramo), para los textos «recibe hasta…». */
 export const CREDITOS_FUNDADORA = TRAMOS_FUNDADORAS[0].creditos;
 
 export interface EstadoPromocion {

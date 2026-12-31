@@ -13,7 +13,7 @@ const CREDITOS = `hasta ${formatoCOP(CREDITOS_FUNDADORA)}`;
 import GuardarReferido from "./GuardarReferido";
 
 export const metadata = {
-  title: `Publica tu perfil gratis y gana ${CREDITOS} de saldo`,
+  title: `Publica tu perfil gratis y recibe ${CREDITOS} de saldo`,
   description: `Las primeras ${CUPOS_FUNDADORAS} perfiles verificadas reciben ${CREDITOS} de saldo para publicidad y el distintivo Fundadora. Directorio independiente, solo mayores de 18 años en Colombia.`,
   alternates: { canonical: "/publica-gratis" },
 };
@@ -78,7 +78,7 @@ export default function PublicaGratis() {
       <section className="mx-auto max-w-7xl px-5 pt-16 sm:pt-24">
         <p className="font-label text-sm tracking-[.3em] text-champagne uppercase">Oferta Fundadoras · cupos limitados</p>
         <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] text-balance sm:text-7xl">
-          Publica gratis y gana <span className="text-champagne">{CREDITOS}</span> de saldo
+          Publica gratis y recibe <span className="text-champagne">{CREDITOS}</span> de saldo
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-niebla">
           Las primeras {CUPOS_FUNDADORAS} perfiles verificadas reciben saldo de regalo en su cuenta y el distintivo Fundadora. El premio baja a medida que se
