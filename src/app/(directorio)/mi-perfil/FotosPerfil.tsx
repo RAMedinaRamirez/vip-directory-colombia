@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
-import { api, prepararYSubir } from "@/app/registro/subida";
+import { api, prepararYSubir } from "@/app/(directorio)/registro/subida";
 
 export interface Medio {
   id: string;

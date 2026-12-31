@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api } from "@/app/registro/subida";
+import { api } from "@/app/(directorio)/registro/subida";
 
 export default function FormIngreso() {
   const router = useRouter();

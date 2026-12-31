@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Directorio from "@/app/buscar/Directorio";
+import Directorio from "@/app/(directorio)/buscar/Directorio";
 import { buscarCiudad, ciudades } from "@/data/colombia";
 import { perfilesPublicos } from "@/lib/servidor/perfilesPublicos";
 

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, prepararYSubir, type Destino } from "@/app/registro/subida";
+import { api, prepararYSubir, type Destino } from "@/app/(directorio)/registro/subida";
 
 type Pendiente = { id: string; tipo: "foto" | "video" };
 class SinConversion extends Error {}

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Jost, Manrope } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import Encabezado from "@/components/Encabezado";
 import Pie from "@/components/Pie";
 import AvisoEdad from "@/components/AvisoEdad";

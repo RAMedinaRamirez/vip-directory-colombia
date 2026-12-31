@@ -5,7 +5,7 @@ import { normalizarContacto } from "@/data/catalogo";
 import { db, type DatosPrivados } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
-import type { FormPerfil } from "@/app/registro/CamposPerfil";
+import type { FormPerfil } from "@/app/(directorio)/registro/CamposPerfil";
 import EditorAdmin from "./EditorAdmin";
 
 export const metadata = { title: "Editar perfil" };

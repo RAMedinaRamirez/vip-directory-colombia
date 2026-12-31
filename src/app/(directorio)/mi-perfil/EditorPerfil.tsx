@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import CamposPerfil, { validarPerfil, type FormContactos, type FormPerfil } from "@/app/registro/CamposPerfil";
-import { api } from "@/app/registro/subida";
+import CamposPerfil, { validarPerfil, type FormContactos, type FormPerfil } from "@/app/(directorio)/registro/CamposPerfil";
+import { api } from "@/app/(directorio)/registro/subida";
 
 type Props = {
   inicial: FormPerfil;

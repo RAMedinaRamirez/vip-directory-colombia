@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Directorio from "@/app/buscar/Directorio";
+import Directorio from "@/app/(directorio)/buscar/Directorio";
 import { perfilesPublicos } from "@/lib/servidor/perfilesPublicos";
 
 const BOGOTA = { nombre: "Bogotá", departamento: "Bogotá D.C." };

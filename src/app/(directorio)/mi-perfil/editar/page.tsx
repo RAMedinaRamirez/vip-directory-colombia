@@ -7,7 +7,7 @@ import { cuentaActual, huellaTelefono } from "@/lib/servidor/cuentas";
 import { smsExigido } from "@/lib/servidor/mensajes";
 import { miRegistro } from "@/lib/servidor/registros";
 import { normalizarTelefono } from "@/lib/telefono";
-import type { FormPerfil } from "@/app/registro/CamposPerfil";
+import type { FormPerfil } from "@/app/(directorio)/registro/CamposPerfil";
 import Cabecera from "../Cabecera";
 import EditorPerfil from "../EditorPerfil";
 import PreferenciaResenas from "../PreferenciaResenas";
