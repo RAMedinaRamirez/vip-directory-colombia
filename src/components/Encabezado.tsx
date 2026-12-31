@@ -38,7 +38,6 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
 const enlaces = [
   { href: "/buscar", texto: "Directorio" },
   { href: "/#ciudades", texto: "Ciudades" },
-  { href: "/resenas", texto: "Reseñas" },
   { href: "/publica-gratis", texto: "Publica gratis" },
   { href: "/planes", texto: "Planes" },
   { href: "/ayuda", texto: "Ayuda" },

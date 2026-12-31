@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { empresa } from "@/data/empresa";
-import { VERSION_PRIVACIDAD, VIGENCIA_LEGAL } from "@/data/legal";
+import { VERSION_PRIVACIDAD, VIGENCIA_DATOS } from "@/data/legal";
 
 export const metadata = { title: "Política de privacidad" };
 
@@ -17,7 +17,7 @@ export default function Pagina() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-12">
       <h1 className="font-display text-5xl">Política de tratamiento de datos personales</h1>
-      <p className="mt-4 text-sm text-niebla">Versión {VERSION_PRIVACIDAD} · Vigente desde el {VIGENCIA_LEGAL}</p>
+      <p className="mt-4 text-sm text-niebla">Versión {VERSION_PRIVACIDAD} · Vigente desde el {VIGENCIA_DATOS}</p>
 
       <S t="1. Responsable">
         <p>
@@ -31,7 +31,7 @@ export default function Pagina() {
           <strong className="text-marfil">Datos sensibles:</strong> imágenes del documento de identidad y una fotografía del rostro, que usamos solo para comprobar la identidad y la mayoría de edad.
           Entregarlos es facultativo, pero sin ellos no podemos publicar el perfil, porque está prohibido publicar perfiles de menores de edad.
         </p>
-        <p>De quienes escriben una reseña: el nombre o apodo que elijan, la calificación y el texto, que se publican si los aprobamos, y la dirección IP, que no se publica y sirve para evitar abusos.</p>
+        <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
         <p>Usamos solo cookies y almacenamiento local necesarios para que el sitio y su programa de referidos funcionen. Consulta la <Link href="/cookies" className="text-champagne">Política de cookies</Link>.</p>
       </S>

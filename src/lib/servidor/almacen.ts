@@ -199,6 +199,20 @@ export interface Resena {
   estado: EstadoResena;
   revisado_en: string | null;
   ip: string | null;
+  /** Cliente registrado que la escribió. */
+  cliente_id?: string | null;
+}
+
+/** Cliente que se registró (alias y correo) para poder escribir reseñas. */
+export interface Cliente {
+  id: string;
+  creado: string;
+  alias: string;
+  correo_huella: string;
+  correo_cifrado: string;
+  /** Prueba de la autorización de datos: versión aceptada (la fecha es `creado`). */
+  version_privacidad: string;
+  ip: string | null;
 }
 
 export interface Bitacora {
@@ -220,6 +234,7 @@ interface Tablas {
   administradores: Administrador;
   recargas: Recarga;
   resenas: Resena;
+  clientes: Cliente;
 }
 type NombreTabla = keyof Tablas;
 
@@ -314,9 +329,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], administradores: [] };
+    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

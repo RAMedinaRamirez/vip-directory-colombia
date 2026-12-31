@@ -145,6 +145,18 @@ create table if not exists public.resenas (
 );
 create index if not exists resenas_registro on public.resenas (registro_id);
 create index if not exists resenas_estado on public.resenas (estado);
+-- Clientes registrados con alias y correo para escribir reseñas. El correo se guarda cifrado.
+create table if not exists public.clientes (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  alias text not null,
+  correo_huella text not null unique,
+  correo_cifrado text not null,
+  version_privacidad text not null,
+  ip text
+);
+alter table public.resenas add column if not exists cliente_id uuid references public.clientes(id) on delete set null;
+create index if not exists resenas_cliente on public.resenas (cliente_id);
 -- Cada modelo decide si recibe reseñas.
 alter table public.registros add column if not exists acepta_resenas boolean not null default true;
 
@@ -158,9 +170,10 @@ alter table public.codigos enable row level security;
 alter table public.administradores enable row level security;
 alter table public.recargas enable row level security;
 alter table public.resenas enable row level security;
+alter table public.clientes enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.administradores from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.administradores from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
