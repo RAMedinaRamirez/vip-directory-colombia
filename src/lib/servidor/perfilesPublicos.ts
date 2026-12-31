@@ -63,6 +63,7 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
 /** Perfiles publicados (solo aprobados por el administrador). */
 export async function perfilesPublicos(): Promise<Perfil[]> {
   await connection();
+  if (config.vistaPrevia) return ejemplos;
   const registros = await db().buscar("registros", { estado: "aprobado" }, { campo: "publicado_en", desc: true });
   const archivos = registros.length ? (await Promise.all(registros.map((r) => db().buscar("archivos", { registro_id: r.id })))).flat() : [];
   const reales = registros.filter((r) => r.edad_verificada).map((r) => aPerfil(r, archivos));
