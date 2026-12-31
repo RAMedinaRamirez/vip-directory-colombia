@@ -1,5 +1,6 @@
 "use client";
 
+import { avisarSesion } from "@/lib/useSesion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { calcularEdad, consentimientos } from "@/data/consentimientos";
@@ -93,6 +94,7 @@ export default function Registro() {
       if (cuenta.clave.length < 8) return "La contraseña debe tener al menos 8 caracteres.";
       if (cuenta.clave !== cuenta.clave2) return "Las contraseñas no coinciden.";
       const r = await api<{ correo: string }>("/api/cuenta/crear", { correo: cuenta.correo, clave: cuenta.clave });
+      avisarSesion();
       setCuenta((c) => ({ ...c, correo: r.correo, clave: "", clave2: "", codigoEnviado: true }));
       setAviso(`Te enviamos un código de 6 dígitos a ${r.correo}. Revisa también la carpeta de spam.`);
       return "pendiente";
@@ -280,7 +282,7 @@ export default function Registro() {
                 </Campo>
                 <div className="flex flex-wrap gap-4 text-sm">
                   <button type="button" className="text-champagne hover:underline" onClick={reenviarCorreo}>Reenviar código</button>
-                  <button type="button" className="text-niebla hover:underline" onClick={async () => { await fetch("/api/cuenta/salir", { method: "POST" }); setCuenta({ correo: "", clave: "", clave2: "", codigo: "", codigoEnviado: false, verificada: false }); setAviso(""); }}>Usar otro correo</button>
+                  <button type="button" className="text-niebla hover:underline" onClick={async () => { await fetch("/api/cuenta/salir", { method: "POST" }); avisarSesion(); setCuenta({ correo: "", clave: "", clave2: "", codigo: "", codigoEnviado: false, verificada: false }); setAviso(""); }}>Usar otro correo</button>
                 </div>
               </>
             )}
