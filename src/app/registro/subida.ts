@@ -40,9 +40,9 @@ export function subirConProgreso(url: string, archivo: Blob, nombre: string, mim
   });
 }
 
-export interface Destino { archivoId: string; url: string; urlMini?: string }
+export interface Destino { archivoId: string; url: string; urlMini?: string; urlLimpia?: string }
 
-/** Comprime, pone la marca de agua y sube el archivo con su miniatura. `pedir` reserva el lugar en el servidor. */
+/** Comprime, pone la marca de agua y sube el archivo con su miniatura. De las fotos sube también, en privado, la versión sin marca. `pedir` reserva el lugar en el servidor. */
 export async function prepararYSubir(
   file: File,
   tipo: "foto" | "video",
@@ -54,11 +54,12 @@ export async function prepararYSubir(
   const listo = tipo === "foto" ? await prepararFoto(file) : await prepararVideo(file, (p) => alAvanzar(Math.round(p * previo)));
   const cuerpo: Blob = listo?.archivo ?? file;
   const mime = listo?.mime ?? (file.type || "video/quicktime");
-  const { archivoId, url, urlMini } = await pedir({ mime, tamano: cuerpo.size, marca: !!listo });
+  const { archivoId, url, urlMini, urlLimpia } = await pedir({ mime, tamano: cuerpo.size, marca: !!listo });
   const desde = listo ? previo : 0;
   await Promise.all([
     subirConProgreso(url, cuerpo, file.name, mime, (p) => alAvanzar(Math.round(desde + (p * (100 - desde)) / 100))),
     listo && urlMini ? subirConProgreso(urlMini, listo.mini, file.name, "image/jpeg", () => {}) : null,
+    listo?.limpia && urlLimpia ? subirConProgreso(urlLimpia, listo.limpia, file.name, "image/jpeg", () => {}) : null,
   ]);
   return archivoId;
 }
