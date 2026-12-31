@@ -1,5 +1,8 @@
 /** Reglas y tipos de las reseñas, compartidos por el formulario y el servidor. */
-export const LIMITES_RESENA = { autorMin: 2, autorMax: 40, textoMin: 20, textoMax: 600 };
+export const LIMITES_RESENA = { aliasMin: 2, aliasMax: 40, textoMin: 20, textoMax: 600 };
+
+/** Enlaces, correos, usuarios o teléfonos: no se permiten en el alias ni en el texto. */
+export const tieneContacto = (t: string) => /https?:|www\.|@|(?:\d[\s.-]*){7,}/i.test(t);
 
 export interface ResenaPublica {
   id: string;
@@ -7,12 +10,6 @@ export interface ResenaPublica {
   calificacion: number;
   texto: string;
   creado: string;
-}
-
-export interface ResenaConPerfil extends ResenaPublica {
-  slug: string;
-  nombre: string;
-  ciudad: string;
 }
 
 export function resumen(lista: ResenaPublica[]) {

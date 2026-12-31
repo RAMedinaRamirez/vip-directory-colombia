@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { perfilesPublicos } from "@/lib/servidor/perfilesPublicos";
+import { aliasCliente } from "@/lib/servidor/clientes";
 import { resenasDelPerfil } from "@/lib/servidor/resenas";
 import VistaPerfil from "./VistaPerfil";
 
@@ -15,7 +16,8 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
   const todos = await perfilesPublicos();
   const p = todos.find((x) => x.slug === slug);
   if (!p) notFound();
-  return <VistaPerfil p={p} otros={todos} resenas={await resenasDelPerfil(slug)} />;
+  const [resenas, alias] = await Promise.all([resenasDelPerfil(slug), aliasCliente()]);
+  return <VistaPerfil p={p} otros={todos} resenas={resenas} alias={alias} />;
 }
 
 export default function PaginaPerfil({ params }: { params: Promise<{ slug: string }> }) {

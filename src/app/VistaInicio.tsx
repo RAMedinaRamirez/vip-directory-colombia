@@ -2,8 +2,6 @@ import Link from "next/link";
 import BuscadorRapido from "@/components/BuscadorRapido";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import Estados from "@/components/Estados";
-import TarjetaResena from "@/components/TarjetaResena";
-import type { ResenaConPerfil } from "@/data/resenas";
 import CuentaCupos from "@/components/CuentaCupos";
 import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
 import { perfiles as ejemplos, ordenar, type Perfil } from "@/data/perfiles";
@@ -27,7 +25,7 @@ function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: { href
 }
 
 /** Portada (la usa la página de Next con perfiles reales y la vista previa con ejemplos). */
-export default function VistaInicio({ perfiles = ejemplos, resenas = [] }: { perfiles?: Perfil[]; resenas?: ResenaConPerfil[] }) {
+export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil[] }) {
   // Los perfiles se ven desde el primer pantallazo: VIP y Premium primero.
   // Primero quienes pagaron portada (o tienen VIP, que la incluye).
   const enPortada = (p: Perfil) => (p.portada || p.plan === "vip" ? 1 : 0);
@@ -80,14 +78,6 @@ export default function VistaInicio({ perfiles = ejemplos, resenas = [] }: { per
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {recientes.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
           </div>
-        </Seccion>
-      )}
-
-      {resenas.length > 0 && (
-        <Seccion titulo="Reseñas de clientes" enlace={{ href: "/resenas", texto: "Ver todas" }}>
-          <ul className="grid gap-4 md:grid-cols-3">
-            {resenas.map((r) => <TarjetaResena key={r.id} resena={r} perfil={r} />)}
-          </ul>
         </Seccion>
       )}
 

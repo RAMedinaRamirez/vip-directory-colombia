@@ -1,8 +1,10 @@
 /** Versiones vigentes de los textos legales. Cambiarlas cuando cambie el texto de la página. */
 export const VIGENCIA_LEGAL = "28 de diciembre de 2026";
+/** Privacidad y cookies cambiaron después que los términos. */
+export const VIGENCIA_DATOS = "31 de diciembre de 2026";
 export const VERSION_TERMINOS = "v1.2";
-export const VERSION_PRIVACIDAD = "v1.4";
-export const VERSION_COOKIES = "v1.0";
+export const VERSION_PRIVACIDAD = "v1.5";
+export const VERSION_COOKIES = "v1.1";
 
 /** Lo que se informa antes de recargar y queda guardado como prueba con cada recarga. */
 export const AVISO_RECARGA = "El saldo solo paga publicidad y no es reembolsable. Puedes retractarte dentro de 5 días hábiles si no lo has usado.";

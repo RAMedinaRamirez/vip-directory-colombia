@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Estrellas } from "@/components/Estrellas";
 import TarjetaResena from "@/components/TarjetaResena";
+import RegistroCliente from "./RegistroCliente";
 import { LIMITES_RESENA as L, resumen, type ResenaPublica } from "@/data/resenas";
 
 const POR_TANDA = 6;
 const nombresNota = ["", "Mala", "Regular", "Buena", "Muy buena", "Excelente"];
 
-export default function Resenas({ slug, nombre, lista }: { slug: string; nombre: string; lista: ResenaPublica[] }) {
+export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: string; nombre: string; lista: ResenaPublica[]; aliasInicial: string | null }) {
+  const [alias, setAlias] = useState(aliasInicial);
   const [abierto, setAbierto] = useState(false);
   const [nota, setNota] = useState(0);
   const [texto, setTexto] = useState("");
@@ -20,7 +22,6 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
     if (!nota) return setError("Elige una calificación de 1 a 5 estrellas.");
     setEnviando(true);
     setError("");
@@ -28,7 +29,7 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
       const res = await fetch("/api/resenas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, calificacion: nota, autor: f.get("autor"), texto, acepto: f.get("acepto") === "si", sitio: f.get("sitio") }),
+        body: JSON.stringify({ slug, calificacion: nota, texto }),
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error);
@@ -37,6 +38,17 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
       setError(err instanceof Error && err.message ? err.message : "No se pudo enviar. Intenta de nuevo.");
     } finally {
       setEnviando(false);
+    }
+  }
+
+  async function salir() {
+    setError("");
+    try {
+      const res = await fetch("/api/clientes", { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setAlias(null);
+    } catch {
+      setError("No se pudo salir. Intenta de nuevo.");
     }
   }
 
@@ -60,8 +72,14 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
         </p>
       )}
 
-      {abierto && !enviado && (
+      {abierto && !alias && <RegistroCliente onListo={setAlias} onCancelar={() => setAbierto(false)} />}
+
+      {abierto && alias && !enviado && (
         <form onSubmit={enviar} className="mb-8 max-w-2xl space-y-5 rounded-2xl border border-champagne/30 bg-carbon p-5 sm:p-6">
+          <p className="flex flex-wrap items-center gap-x-3 text-sm text-niebla">
+            <span className="break-words">Escribes como <strong className="text-marfil">{alias}</strong></span>
+            <button type="button" className="text-champagne underline-offset-4 hover:underline" onClick={() => void salir()}>Salir</button>
+          </p>
           <fieldset>
             <legend className="etiqueta">Tu calificación</legend>
             <div className="flex items-center gap-1">
@@ -76,10 +94,6 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
             </div>
           </fieldset>
           <div>
-            <label htmlFor="resena-autor" className="etiqueta">Tu nombre o apodo (se publica)</label>
-            <input id="resena-autor" name="autor" required minLength={L.autorMin} maxLength={L.autorMax} autoComplete="off" className="campo" />
-          </div>
-          <div>
             <label htmlFor="resena-texto" className="etiqueta">Tu reseña</label>
             <textarea id="resena-texto" required minLength={L.textoMin} maxLength={L.textoMax} rows={4} value={texto} onChange={(e) => setTexto(e.target.value)} aria-describedby="resena-ayuda" className="campo" />
             <p id="resena-ayuda" className="mt-1.5 flex justify-between gap-4 text-xs text-niebla">
@@ -87,13 +101,7 @@ export default function Resenas({ slug, nombre, lista }: { slug: string; nombre:
               <span className="shrink-0 tabular-nums">{texto.length}/{L.textoMax}</span>
             </p>
           </div>
-          <div className="hidden" aria-hidden="true">
-            <label>Sitio web<input name="sitio" tabIndex={-1} autoComplete="off" /></label>
-          </div>
-          <label className="flex items-start gap-3 text-sm text-niebla">
-            <input type="checkbox" name="acepto" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" />
-            <span>Soy mayor de 18 años, mi reseña es real y autorizo publicarla según la <a href="/privacidad" target="_blank" className="text-champagne underline">Política de privacidad</a>.</span>
-          </label>
+          <p className="text-sm text-niebla">Al enviarla confirmas que tu reseña es real y autorizas publicarla con tu alias.</p>
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={enviando} className="boton">{enviando ? "Enviando…" : "Enviar reseña"}</button>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Estrellas } from "@/components/Estrellas";
 import { db, type EstadoResena } from "@/lib/servidor/almacen";
+import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { aprobarResena, rechazarResena } from "../../acciones";
 
@@ -11,7 +12,10 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
   await exigirAdmin();
   const pedido = (await searchParams).estado;
   const estado = estados.find(([e]) => e === pedido)?.[0] ?? "pendiente";
-  const [todas, registros] = await Promise.all([db().buscar("resenas", {}, { campo: "creado", desc: true }), db().buscar("registros")]);
+  const [todas, registros, clientes] = await Promise.all([
+    db().buscar("resenas", {}, { campo: "creado", desc: true }), db().buscar("registros"),
+    db().buscar("clientes"),
+  ]);
   const lista = todas.filter((r) => r.estado === estado);
   return (
     <>
@@ -28,6 +32,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
       ) : (
         <ul className="mt-6 space-y-3">
           {lista.map((r) => {
+            const cliente = clientes.find((x) => x.id === r.cliente_id);
             const reg = registros.find((x) => x.id === r.registro_id);
             return (
               <li key={r.id} className="rounded-2xl border border-grafito p-5">
@@ -40,6 +45,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
                   {r.autor} sobre {reg ? <Link className="text-champagne hover:underline" href={`/admin/registros/${reg.id}`}>{reg.perfil.artistico}</Link> : "un perfil eliminado"}
                   {reg?.acepta_resenas === false && " (tiene las reseñas desactivadas)"}
                 </p>
+                {cliente && <p className="mt-1 text-xs break-all text-niebla">Correo del cliente (privado, sin comprobar): {descifrarTexto(cliente.correo_cifrado)}</p>}
                 <div className="mt-4 flex flex-wrap gap-3">
                   {r.estado !== "aprobada" && (
                     <form action={aprobarResena}><input type="hidden" name="id" value={r.id} /><button className="boton" type="submit">Publicar</button></form>
