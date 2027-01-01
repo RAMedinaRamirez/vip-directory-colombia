@@ -62,4 +62,4 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 
 ## Registro de sex shops
 
-Antes de publicar esta versión, vuelve a ejecutar `supabase/esquema.sql` (crea la tabla `tiendas`; no borra nada). Las tiendas se registran en `/registro-tienda`, se publican de inmediato en `/sex-shops` y se ocultan o eliminan en `/admin/tiendas`.
+Antes de publicar esta versión, vuelve a ejecutar `supabase/esquema.sql` (crea la tabla `tiendas`; no borra nada). Las tiendas se registran en `/registrar-negocio`, se publican de inmediato en `/sex-shops` y se ocultan o eliminan en `/admin/tiendas`.

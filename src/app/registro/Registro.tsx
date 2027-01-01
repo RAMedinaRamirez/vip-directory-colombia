@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { calcularEdad, consentimientos } from "@/data/consentimientos";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import { PAIS_PUBLICACION, ciudadValida } from "@/data/colombia";
-import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
+import { RUTA_REGISTRO_NEGOCIO } from "@/data/tiendas";
 import { paises } from "@/data/paises";
 import CargadorMultimedia, { type Archivo } from "./CargadorMultimedia";
 import CamposPerfil, { Campo, Seccion, perfilVacio, validarPerfil, type FormPerfil } from "./CamposPerfil";
@@ -274,7 +274,7 @@ export default function Registro() {
                   <input id="cta-clave2" type="password" autoComplete="new-password" className="campo" value={cuenta.clave2} onChange={(e) => setC("clave2", e.target.value)} />
                 </Campo>
                 <p className="text-sm text-niebla">¿Ya tienes cuenta? <Link href="/ingresar" className="text-champagne hover:underline">Ingresa aquí</Link></p>
-                <p className="text-sm text-niebla">¿Tienes un sex shop? <Link href={RUTA_REGISTRO_TIENDA} className="text-champagne hover:underline">Registra tu tienda sin crear cuenta</Link></p>
+                <p className="text-sm text-niebla">¿Tienes un sex shop o un club? <Link href={RUTA_REGISTRO_NEGOCIO} className="text-champagne hover:underline">Registra tu negocio sin crear cuenta</Link></p>
               </>
             ) : (
               <>

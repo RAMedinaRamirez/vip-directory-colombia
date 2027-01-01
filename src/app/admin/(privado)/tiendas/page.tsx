@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import TarjetaTienda from "@/components/TarjetaTienda";
 import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
-import { db, type ContactoTienda, type EstadoTienda } from "@/lib/servidor/almacen";
+import { db, type ContactoNegocio, type EstadoTienda } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { eliminarTienda, mostrarTienda, ocultarTienda, quitarLogo } from "./acciones";
@@ -34,7 +34,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
       <ul className="mt-6 space-y-6">
         {lista.map((t) => {
           // La tienda de prueba se creó a mano, sin datos de contacto.
-          const contacto: ContactoTienda = t.contacto_cifrado ? JSON.parse(descifrarTexto(t.contacto_cifrado)) : { nombre: "Creada por el administrador", correo: "" };
+          const contacto: ContactoNegocio = t.contacto_cifrado ? JSON.parse(descifrarTexto(t.contacto_cifrado)) : { nombre: "Creada por el administrador", correo: "" };
           return (
             <li key={t.id} className="grid gap-6 rounded-2xl border border-grafito p-5 lg:grid-cols-2">
               <div>

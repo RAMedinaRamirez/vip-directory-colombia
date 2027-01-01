@@ -1,11 +1,7 @@
-import FormularioTienda from "./FormularioTienda";
+import { redirect } from "next/navigation";
+import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
 
-export const metadata = {
-  title: "Registra tu sex shop",
-  description: "Registra gratis tu sex shop en el directorio. Sin crear cuenta y sin documentos: solo los datos de la tienda.",
-  alternates: { canonical: "/registro-tienda" },
-};
-
+/** Enlace anterior del registro de sex shops; ahora comparte formulario con los clubes. */
 export default function PaginaRegistroTienda() {
-  return <FormularioTienda />;
+  redirect(RUTA_REGISTRO_TIENDA);
 }

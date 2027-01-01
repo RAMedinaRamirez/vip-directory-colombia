@@ -39,6 +39,17 @@ export async function avisarPendientes(motivo: "nuevo" | "cambios") {
   }
 }
 
+/** Aviso de un club o reservado por revisar. Si falla, no interrumpe el registro. */
+export async function avisarClub(nombre: string) {
+  try {
+    if (!correoConfigurado() && !esModoLocal()) return;
+    const texto = `Se registró un club o reservado: ${nombre}\n\nTodavía no se ve en la página. Revísalo y publícalo aquí: ${config.sitioUrl}/admin/clubes?estado=pendiente\n\nAntes de publicarlo comprueba que sea un lugar real y que no anuncie a personas.`;
+    for (const correo of await destinatariosAvisos()) await enviarCorreo(correo, "Club o reservado por revisar", texto);
+  } catch (e) {
+    console.error("Aviso a administradores", e);
+  }
+}
+
 /** Aviso de una tienda nueva, que ya quedó publicada. Si falla, no interrumpe el registro. */
 export async function avisarTienda(nombre: string) {
   try {

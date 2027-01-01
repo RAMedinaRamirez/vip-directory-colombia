@@ -3,8 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import FiltroLugar from "@/components/FiltroLugar";
 import TarjetaClub from "@/components/TarjetaClub";
-import { RUTA_CLUBES, type ClubPublico } from "@/data/clubes";
-import { empresa } from "@/data/empresa";
+import { RUTA_CLUBES, RUTA_REGISTRO_CLUB, type ClubPublico } from "@/data/clubes";
 import { clubesPublicos } from "@/lib/servidor/clubes";
 
 export const metadata = {
@@ -62,15 +61,14 @@ async function Lista({ searchParams }: { searchParams: Busqueda }) {
 export default function PaginaClubes({ searchParams }: { searchParams: Busqueda }) {
   return (
     <div className="mx-auto max-w-7xl px-5 pt-10">
-      <h1 className="font-display text-4xl sm:text-5xl">Clubes y reservados</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-4xl sm:text-5xl">Clubes y reservados</h1>
+        <Link href={RUTA_REGISTRO_CLUB} className="boton-linea">Registrar mi club</Link>
+      </div>
       <p className="mt-3 max-w-2xl text-niebla">Lugares para mayores de 18 años, con su dirección, horario y contacto.</p>
       <Suspense fallback={<p className="mt-8 text-niebla">Cargando lugares…</p>}>
         <Lista searchParams={searchParams} />
       </Suspense>
-      <p className="mt-10 text-sm text-niebla">
-        ¿Tienes un club o un reservado? Escríbenos a{" "}
-        <a href={`mailto:${empresa.correo}?subject=${encodeURIComponent("Publicar mi club o reservado")}`} className="text-champagne hover:underline">{empresa.correo}</a> para publicarlo.
-      </p>
     </div>
   );
 }

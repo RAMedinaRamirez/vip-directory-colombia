@@ -26,10 +26,16 @@ export default async function PaginaClub({ params }: Props) {
   return (
     <div className="mx-auto max-w-5xl px-5 pt-10">
       <Link href={RUTA_CLUBES} className="text-sm text-champagne hover:underline">← Todos los clubes y reservados</Link>
-      <header className="mt-6">
+      <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+        {c.logo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={c.logo} alt={`Logo de ${c.nombre}`} className="h-28 w-28 shrink-0 rounded-2xl border border-grafito bg-carbon object-contain sm:h-36 sm:w-36" />
+        )}
+        <div className="min-w-0">
         <h1 className="font-display text-4xl leading-tight break-words sm:text-5xl">{c.nombre}</h1>
         <p className="mt-2 text-niebla">{c.ciudad === "Bogotá" ? c.departamento : `${c.ciudad}, ${c.departamento}`}</p>
         <p className="mt-3 inline-block rounded-full border border-champagne/50 px-3 py-0.5 font-label text-xs tracking-wide text-champagne">{textoTipo(c.tipo)}</p>
+        </div>
       </header>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 lg:order-1">
