@@ -33,7 +33,8 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
       {lista.length === 0 && <p className="mt-10 text-niebla">No hay tiendas en este estado.</p>}
       <ul className="mt-6 space-y-6">
         {lista.map((t) => {
-          const contacto = JSON.parse(descifrarTexto(t.contacto_cifrado)) as ContactoTienda;
+          // La tienda de prueba se creó a mano, sin datos de contacto.
+          const contacto: ContactoTienda = t.contacto_cifrado ? JSON.parse(descifrarTexto(t.contacto_cifrado)) : { nombre: "Creada por el administrador", correo: "" };
           return (
             <li key={t.id} className="grid gap-6 rounded-2xl border border-grafito p-5 lg:grid-cols-2">
               <div>
