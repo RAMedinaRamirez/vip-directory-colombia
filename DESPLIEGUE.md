@@ -49,7 +49,7 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 - Reportes por posible menor, suplantación o contenido sin consentimiento ocultan el perfil al instante.
 - `/admin/registros/<id>` permite rechazar, despublicar o eliminar todo (derecho de supresión).
 - Sin variables de Supabase la app corre en **modo local** (`.datos-locales/`, contraseña admin `admin-local-123`), solo para desarrollo con `npm run dev` (o `MODO_LOCAL=1 npm start`). No funciona dentro de Workers.
-- `MOSTRAR_EJEMPLOS=1` vuelve a mostrar los 16 perfiles inventados; `PAGOS_ACTIVOS=1` activa la página de planes Bre-B (aún simulada).
+- `MOSTRAR_EJEMPLOS=1` vuelve a mostrar los 16 perfiles inventados. Los planes y precios solo se ven en `/mi-perfil`; `/planes` lleva allí.
 
 ## 3. Cuentas de administrador
 

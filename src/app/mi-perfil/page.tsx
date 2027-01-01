@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import ComparacionPlanes from "@/components/ComparacionPlanes";
 import { CREDITOS_REFERIDO } from "@/data/fundadoras";
 import { cuentaActual } from "@/lib/servidor/cuentas";
 import { vigente } from "@/lib/servidor/creditos";
@@ -67,7 +68,6 @@ export default async function MiPerfil() {
               }
             />
           </div>
-
         </>
       ) : (
         <div className="mt-6 rounded-2xl border border-grafito bg-carbon p-6">
@@ -77,6 +77,7 @@ export default async function MiPerfil() {
           <Link href="/mi-perfil/editar" className="boton-linea mt-4">Editar perfil</Link>
         </div>
       )}
+      <ComparacionPlanes className="mt-12" />
     </div>
   );
 }

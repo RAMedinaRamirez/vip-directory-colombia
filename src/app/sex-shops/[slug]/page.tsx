@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { connection } from "next/server";
-import { enlaceContacto } from "@/data/catalogo";
+import EnlacesNegocio from "@/components/EnlacesNegocio";
 import { envios, RUTA_TIENDAS } from "@/data/tiendas";
 import { tiendaPublica } from "@/lib/servidor/tiendas";
 
@@ -19,23 +19,12 @@ export async function generateMetadata({ params }: Props) {
   return { title: `${t.nombre}, sex shop en ${t.ciudad}`, description: t.descripcion.slice(0, 160), alternates: { canonical: `${RUTA_TIENDAS}/${t.slug}` } };
 }
 
-/** Página de una tienda. El mapa es un enlace y no un mapa incrustado: así no se comparten datos del visitante con terceros (ver /cookies). */
+/** Página de una tienda. */
 export default async function PaginaTienda({ params }: Props) {
   const t = await cargar((await params).slug);
   if (!t) notFound();
 
   const fisica = t.modalidad === "fisica";
-  const wa = t.whatsapp ? enlaceContacto("whatsapp", { whatsapp: t.whatsapp }) : null;
-  const mapa = fisica && t.direccion
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([t.direccion, t.ciudad, t.departamento, "Colombia"].join(", "))}`
-    : "";
-  const enlaces = [
-    wa && { texto: "WhatsApp", detalle: "Escríbele a la tienda", href: `${wa.href}?text=${encodeURIComponent(`Hola, vi ${t.nombre} en Directorio VIP.`)}` },
-    t.telefono && { texto: "Llamar", detalle: t.telefono, href: `tel:${t.telefono}` },
-    t.sitio && { texto: "Página web", detalle: new URL(t.sitio).hostname.replace(/^www\./, ""), href: t.sitio },
-    t.instagram && { texto: "Instagram", detalle: `@${t.instagram}`, href: `https://www.instagram.com/${t.instagram}` },
-    mapa && { texto: "Cómo llegar", detalle: "Abrir en Google Maps", href: mapa },
-  ].filter((e) => !!e);
   const datos = [
     fisica && t.direccion && ["Dirección", `${t.direccion}, ${t.ciudad}`],
     fisica && t.horario && ["Horario", t.horario],
@@ -84,24 +73,7 @@ export default async function PaginaTienda({ params }: Props) {
           </dl>
         </div>
 
-        {enlaces.length > 0 && (
-          <nav aria-label="Enlaces de la tienda" className="order-first lg:order-2">
-            <ul className="space-y-3">
-              {enlaces.map((e, i) => (
-                <li key={e.texto}>
-                  <a
-                    href={e.href}
-                    {...(e.href.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener noreferrer nofollow" })}
-                    className={`flex min-h-14 items-center justify-between gap-4 rounded-2xl border px-5 py-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne ${i === 0 ? "border-champagne bg-champagne text-onix hover:bg-champagne-claro" : "border-grafito bg-carbon hover:border-champagne"}`}
-                  >
-                    <span className="shrink-0 font-label tracking-wide">{e.texto}</span>
-                    <span className={`min-w-0 truncate text-sm ${i === 0 ? "" : "text-niebla"}`}>{e.detalle}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <EnlacesNegocio titulo="Enlaces de la tienda" negocio={{ ...t, direccion: fisica ? t.direccion : "" }} />
       </div>
       <p className="mt-12 text-sm text-niebla">
         Directorio VIP publica este anuncio, pero no vende los productos. ¿Algo no está bien? <Link href="/ayuda#reportes" className="text-champagne hover:underline">Repórtalo</Link>.

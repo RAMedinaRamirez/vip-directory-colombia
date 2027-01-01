@@ -69,6 +69,19 @@ export function normalizarSitio(v: unknown): string | null {
   }
 }
 
+/** Usuario de Instagram a partir de «@usuario» o del enlace. `null` si no es válido. */
+export function normalizarInstagram(v: unknown): string | null {
+  const u = txt(v, 80).replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+  return !u || /^[A-Za-z0-9._]{1,30}$/.test(u) ? u : null;
+}
+
+/** Teléfono para llamar. Un fijo con indicativo (601…) también es válido. `null` si no es válido. */
+export function normalizarFijo(v: unknown): string | null {
+  const t = txt(v, 20);
+  const n = t.replace(/[^\d+]/g, "");
+  return !t || /^\+?\d{7,15}$/.test(n) ? n : null;
+}
+
 /** Limpia y valida lo que llega del formulario. La usan el navegador y el servidor; lo que no está aquí se descarta. */
 export function validarTienda(c: Record<string, unknown>): { error: string } | { tienda: DatosTienda } {
   const nombre = txt(c.nombre, 60);
@@ -86,14 +99,12 @@ export function validarTienda(c: Record<string, unknown>): { error: string } | {
   if (!envio || (modalidad === "virtual" && envio === "no")) return { error: "Indica a dónde hace envíos la tienda." };
   const whatsapp = normalizarTelefono(c.whatsapp);
   if (!whatsapp) return { error: "Revisa el WhatsApp de la tienda." };
-  const telefonoTxt = txt(c.telefono, 20);
-  // Un fijo con indicativo (601…) también es válido aquí.
-  const telefono = telefonoTxt.replace(/[^\d+]/g, "");
-  if (telefonoTxt && !/^\+?\d{7,15}$/.test(telefono)) return { error: "Revisa el teléfono de la tienda." };
+  const telefono = normalizarFijo(c.telefono);
+  if (telefono === null) return { error: "Revisa el teléfono de la tienda." };
   const sitio = normalizarSitio(c.sitio);
   if (sitio === null) return { error: "Revisa la dirección de la página web." };
-  const instagram = txt(c.instagram, 80).replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
-  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) return { error: "Revisa el usuario de Instagram." };
+  const instagram = normalizarInstagram(c.instagram);
+  if (instagram === null) return { error: "Revisa el usuario de Instagram." };
   const productos = Array.isArray(c.productos) ? productosTienda.filter((p) => (c.productos as unknown[]).includes(p)) : [];
   return {
     tienda: {
