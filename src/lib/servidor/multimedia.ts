@@ -1,33 +1,31 @@
 import "server-only";
-import { rutaLimpia, rutaMarcada, rutaMini, tieneMarca } from "@/lib/medios";
-import { ahora, db, registrarBitacora } from "./almacen";
+import { rutaLista, rutaMarcada, rutaMini, tieneMini } from "@/lib/medios";
+import { db, registrarBitacora } from "./almacen";
 import { ErrorUsuario } from "./errores";
 
 const extension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov" };
 
-/** `marca`: el navegador ya comprimió el archivo y le grabó la marca de agua. */
-export function nuevaRutaMultimedia(registroId: string, archivoId: string, mime: string, marca: boolean) {
+/** `listo`: el navegador ya optimizó el archivo. `marca`: lo mandó una página abierta antes del cambio, que aún graba la marca. */
+export function nuevaRutaMultimedia(registroId: string, archivoId: string, mime: string, cuerpo: Record<string, unknown>) {
   const base = `multimedia/${registroId}/${archivoId}`;
-  if (!marca) return `${base}.${extension[mime]}`;
+  const listo = cuerpo.listo === true;
+  if (!listo && cuerpo.marca !== true) return `${base}.${extension[mime]}`;
   if (mime !== "image/jpeg" && mime !== "video/mp4") throw new ErrorUsuario("Formato no permitido.");
-  return rutaMarcada(base, mime);
+  return listo ? rutaLista(base, mime) : rutaMarcada(base, mime);
 }
 
 export async function urlsSubida(ruta: string, reemplazar = false) {
-  const marcada = tieneMarca(ruta);
-  const [url, urlMini, urlLimpia] = await Promise.all([
+  const [url, urlMini] = await Promise.all([
     db().urlSubida(ruta, reemplazar),
-    marcada ? db().urlSubida(rutaMini(ruta), reemplazar) : undefined,
-    // Al marcar un archivo que ya existía, en esa ruta está el original: no se toca.
-    marcada && !reemplazar && ruta.endsWith(".jpg") ? db().urlSubida(rutaLimpia(ruta)) : undefined,
+    tieneMini(ruta) ? db().urlSubida(rutaMini(ruta), reemplazar) : undefined,
   ]);
-  return { url, urlMini, urlLimpia };
+  return { url, urlMini };
 }
 
-/* ── Poner la marca a archivos que se subieron sin ella (automático, con el panel del administrador abierto) ── */
+/* ── Optimizar lo que se subió sin convertir (automático, con el panel del administrador abierto) ── */
 
-/** Lo que falta por marcar en perfiles publicados o en revisión. Primero lo que ya ve el público. */
-export async function archivosSinMarca() {
+/** Lo que falta en perfiles publicados o en revisión. Primero lo que ya ve el público. Lo que ya tiene la marca grabada no se toca. */
+export async function archivosPorPreparar() {
   const [fotos, videos, aprobados, enRevision] = await Promise.all([
     db().buscar("archivos", { clase: "foto", subido: true }, { campo: "creado", desc: true }),
     db().buscar("archivos", { clase: "video", subido: true }, { campo: "creado", desc: true }),
@@ -37,32 +35,34 @@ export async function archivosSinMarca() {
   const publicos = new Set(aprobados.map((r) => r.id));
   const vigentes = new Set([...publicos, ...enRevision.map((r) => r.id)]);
   return [...fotos, ...videos]
-    .filter((a) => !a.cifrado && !tieneMarca(a.ruta) && vigentes.has(a.registro_id))
+    .filter((a) => !a.cifrado && !tieneMini(a.ruta) && vigentes.has(a.registro_id))
     .sort((a, b) => Number(publicos.has(b.registro_id)) - Number(publicos.has(a.registro_id)))
     .map((a) => ({ id: a.id, tipo: a.clase as "foto" | "video" }));
 }
 
-async function sinMarca(id: unknown) {
+async function porPreparar(id: unknown) {
   const [a] = await db().buscar("archivos", { id: String(id) });
   if (!a || !a.subido || a.cifrado || (a.clase !== "foto" && a.clase !== "video")) throw new ErrorUsuario("Archivo no encontrado.");
-  if (tieneMarca(a.ruta)) throw new ErrorUsuario("Este archivo ya tiene la marca de agua.");
-  // El original se conserva en privado: su ruta es la base de la nueva.
-  return { a, ruta: rutaMarcada(a.ruta, a.clase === "video" ? "video/mp4" : "image/jpeg") };
+  if (tieneMini(a.ruta)) throw new ErrorUsuario("Este archivo ya está listo.");
+  const mime = a.clase === "video" ? "video/mp4" : "image/jpeg";
+  // El original se conserva: la versión nueva va en su propia ruta.
+  return { a, mime, ruta: rutaLista(a.ruta, mime) };
 }
 
-export async function prepararMarca(cuerpo: Record<string, unknown>) {
-  const { a, ruta } = await sinMarca(cuerpo.archivoId);
+export async function prepararVersion(cuerpo: Record<string, unknown>) {
+  const { a, ruta } = await porPreparar(cuerpo.archivoId);
   return { archivoId: a.id, ...(await urlsSubida(ruta, true)) };
 }
 
-export async function confirmarMarca(cuerpo: Record<string, unknown>) {
-  const { a, ruta } = await sinMarca(cuerpo.archivoId);
+export async function confirmarVersion(cuerpo: Record<string, unknown>) {
+  const { a, mime, ruta } = await porPreparar(cuerpo.archivoId);
   // Comprueba que los dos archivos llegaron antes de cambiar lo que ve el público.
   for (const r of [ruta, rutaMini(ruta)]) {
     const resp = await db().leerObjeto(r, "bytes=0-0");
     await resp.body?.cancel();
     if (!resp.ok) throw new ErrorUsuario("La subida no terminó. Intenta de nuevo.");
   }
-  await db().actualizar("archivos", a.id, { ruta, mime: a.clase === "video" ? "video/mp4" : "image/jpeg", tamano: Number(cuerpo.tamano) || a.tamano });
-  await registrarBitacora(a.registro_id, "marca_de_agua", `${a.clase} · ${ahora().slice(0, 10)}`);
+  await db().actualizar("archivos", a.id, { ruta, mime, tamano: Number(cuerpo.tamano) || a.tamano });
+  // La ruta anterior queda anotada, por si hay que volver a ella.
+  await registrarBitacora(a.registro_id, "archivo_optimizado", `${a.clase} · antes: ${a.ruta}`);
 }

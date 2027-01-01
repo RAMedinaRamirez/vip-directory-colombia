@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { rutaMini, tieneMarca } from "@/lib/medios";
+import { rutaMini, tieneMini } from "@/lib/medios";
 import { db } from "@/lib/servidor/almacen";
 
 const noEncontrado = () => new Response("No encontrado", { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const [r] = await db().buscar("registros", { id: a.registro_id });
   if (!r || r.estado !== "aprobado") return noEncontrado();
 
-  const mini = tieneMarca(a.ruta) && new URL(req.url).searchParams.get("v") === "mini";
+  const mini = tieneMini(a.ruta) && new URL(req.url).searchParams.get("v") === "mini";
   const ruta = mini ? rutaMini(a.ruta) : a.ruta;
   const esImagen = mini || a.clase === "foto";
   const borde = esImagen ? cacheBorde() : null;

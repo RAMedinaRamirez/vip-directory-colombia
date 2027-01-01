@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import FotoMarcador from "@/components/FotoMarcador";
-import MarcaEncima from "@/components/MarcaEncima";
+import VideoProtegido from "./VideoProtegido";
 import Visor from "./Visor";
 import type { Perfil } from "@/data/perfiles";
 
@@ -47,20 +47,7 @@ export default function Galeria({ perfil }: { perfil: Perfil }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {reales
               ? reales.filter((m) => m.tipo === "video").map((m) => (
-                  <div key={m.url} data-protegido="" className="relative">
-                    <video
-                      src={m.url}
-                      poster={m.mini}
-                      controls
-                      controlsList={`nodownload noremoteplayback${m.marca ? "" : " nofullscreen"}`}
-                      disablePictureInPicture
-                      disableRemotePlayback
-                      preload={m.mini ? "none" : "metadata"}
-                      playsInline
-                      className="aspect-video w-full rounded-xl bg-carbon"
-                    />
-                    {!m.marca && <MarcaEncima />}
-                  </div>
+                  <VideoProtegido key={m.url} url={m.url} mini={m.mini} marcado={m.marca} />
                 ))
               : Array.from({ length: perfil.videos }, (_, i) => (
               <div key={i} className="relative">

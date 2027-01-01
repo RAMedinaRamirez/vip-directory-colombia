@@ -266,7 +266,7 @@ export async function prepararArchivo(cuerpo: Record<string, unknown>) {
   const previos = (await db().buscar("archivos", { registro_id: r.id })).filter((a) => a.clase === (esFoto ? "foto" : "video"));
   if (previos.length >= (esFoto ? LIMITES.fotos : LIMITES.videos)) throw new ErrorUsuario("Superaste el número de archivos permitido.");
   const archivoId = nuevoId();
-  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo.marca === true);
+  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo);
   await db().insertar("archivos", [{ id: archivoId, registro_id: r.id, clase: esFoto ? "foto" : "video", ruta, mime, tamano, orden: Number(cuerpo.orden) || 0, subido: false, cifrado: false, creado: ahora() }]);
   return { archivoId, ...(await urlsSubida(ruta)) };
 }

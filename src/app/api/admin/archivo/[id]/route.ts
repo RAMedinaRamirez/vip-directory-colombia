@@ -1,4 +1,4 @@
-import { rutaMini, tieneMarca } from "@/lib/medios";
+import { rutaMini, tieneMini } from "@/lib/medios";
 import { db } from "@/lib/servidor/almacen";
 import { descifrar } from "@/lib/servidor/cifrado";
 import { esAdmin } from "@/lib/servidor/sesion";
@@ -13,6 +13,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const datos = descifrar(await db().descargarObjeto(a.ruta));
     return new Response(new Uint8Array(datos), { headers: { "Content-Type": a.mime, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
-  const ruta = tieneMarca(a.ruta) && new URL(req.url).searchParams.get("v") === "mini" ? rutaMini(a.ruta) : a.ruta;
+  const ruta = tieneMini(a.ruta) && new URL(req.url).searchParams.get("v") === "mini" ? rutaMini(a.ruta) : a.ruta;
   return new Response(null, { status: 302, headers: { Location: await db().urlLectura(ruta, 300), "Cache-Control": "no-store" } });
 }

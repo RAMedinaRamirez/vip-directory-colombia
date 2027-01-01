@@ -4,7 +4,7 @@ import { perfiles as ejemplos, type Perfil } from "@/data/perfiles";
 import { categorias, normalizarContacto, type Categoria } from "@/data/catalogo";
 import { db, type Archivo, type Registro } from "./almacen";
 import { config } from "./config";
-import { tieneMarca } from "@/lib/medios";
+import { estaLista, tieneMarca, tieneMini } from "@/lib/medios";
 
 const vigente = (fecha?: string) => Boolean(fecha && Date.parse(fecha) > Date.now());
 
@@ -18,8 +18,9 @@ function aPerfil(r: Registro, archivos: Archivo[]): Perfil {
   const propios = archivos.filter((a) => a.registro_id === r.id && a.subido && !a.pendiente && (a.clase === "foto" || a.clase === "video")).sort((a, b) => a.orden - b.orden);
   const medios = propios.map((a) => {
     const marca = tieneMarca(a.ruta);
-    // La dirección cambia cuando se pone la marca, para que el navegador no use la copia anterior.
-    return { url: `/api/medios/${a.id}${marca ? "?m=1" : ""}`, mini: marca ? `/api/medios/${a.id}?m=1&v=mini` : undefined, marca, tipo: a.clase as "foto" | "video" };
+    // La dirección cambia con cada versión del archivo, para que el navegador no use la copia anterior.
+    const version = marca ? "?m=1" : estaLista(a.ruta) ? "?m=2" : "";
+    return { url: `/api/medios/${a.id}${version}`, mini: tieneMini(a.ruta) ? `/api/medios/${a.id}${version}&v=mini` : undefined, marca, tipo: a.clase as "foto" | "video" };
   });
   const principal = medios.find((m) => m.tipo === "foto");
   const u = r.perfil;

@@ -8,7 +8,7 @@ const dentro = (e: Event) => e.target instanceof Element && e.target.closest("[d
 /**
  * Dificulta copiar fotos y videos: sin clic derecho, sin arrastrar, sin guardar ni imprimir, y se
  * difuminan al usar los atajos de captura o al salir de la ventana. Ningún sitio web puede bloquear
- * del todo una captura (menos en celulares); por eso la marca de agua va grabada en cada archivo.
+ * del todo una captura (menos en celulares). La marca de agua se dibuja encima al mostrarlos: el archivo no la trae.
  */
 export default function ProteccionMedios() {
   useEffect(() => {

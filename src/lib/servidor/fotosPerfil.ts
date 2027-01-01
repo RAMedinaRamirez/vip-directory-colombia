@@ -73,7 +73,7 @@ export async function prepararFoto(cuerpo: Record<string, unknown>) {
     throw new ErrorUsuario(esFoto ? `Puedes tener hasta ${LIMITES.fotos} fotos.` : `Puedes tener hasta ${LIMITES.videos} videos.`);
   }
   const archivoId = nuevoId();
-  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo.marca === true);
+  const ruta = nuevaRutaMultimedia(r.id, archivoId, mime, cuerpo);
   const orden = Math.max(0, ...todos.map((a) => a.orden)) + 1;
   await db().insertar("archivos", [{
     id: archivoId, registro_id: r.id, clase, ruta, mime, tamano, orden, subido: false, cifrado: false, creado: ahora(),
