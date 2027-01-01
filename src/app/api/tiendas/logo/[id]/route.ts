@@ -1,7 +1,7 @@
 import { db } from "@/lib/servidor/almacen";
 import { esAdmin } from "@/lib/servidor/sesion";
 
-/** Logo de una tienda: público si está aprobada; antes, solo para el administrador. */
+/** Logo de una tienda: público si está publicada; oculta, solo para el administrador. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const noEncontrado = () => new Response("No encontrado", { status: 404, headers: { "Cache-Control": "no-store" } });
   const { id } = await params;

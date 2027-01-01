@@ -5,7 +5,7 @@ import { responder } from "@/lib/servidor/respuesta";
 import { agenteCliente, ipCliente } from "@/lib/servidor/sesion";
 import { crearTienda } from "@/lib/servidor/tiendas";
 
-/** Registro público de tiendas, sin cuenta. Queda pendiente hasta que el administrador lo apruebe. */
+/** Registro público de tiendas, sin cuenta. Se publica al enviarse; el administrador puede ocultarla. */
 export async function POST(req: Request) {
   return responder(async () => {
     const tamano = Number(req.headers.get("content-length"));

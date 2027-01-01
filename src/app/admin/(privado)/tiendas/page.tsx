@@ -5,19 +5,17 @@ import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
 import { db, type ContactoTienda, type EstadoTienda } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { exigirAdmin } from "@/lib/servidor/sesion";
-import FormAccion from "../FormAccion";
-import { aprobarTienda, eliminarTienda, quitarLogo, rechazarTienda, retirarTienda } from "./acciones";
+import { eliminarTienda, mostrarTienda, ocultarTienda, quitarLogo } from "./acciones";
 
-const estados: Array<[EstadoTienda, string]> = [["pendiente", "Por revisar"], ["aprobado", "Publicadas"], ["rechazado", "Rechazadas"], ["retirado", "Retiradas"]];
+const estados: Array<[EstadoTienda, string]> = [["aprobado", "Publicadas"], ["retirado", "Ocultas"]];
 const errores: Record<string, string> = {
-  confirmar: "Marca las dos comprobaciones antes de aprobar.",
   eliminar: "Escribe ELIMINAR para confirmar el borrado definitivo.",
 };
 
 async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string; error?: string }> }) {
   await exigirAdmin();
   const sp = await searchParams;
-  const estado = estados.find(([e]) => e === sp.estado)?.[0] ?? "pendiente";
+  const estado = estados.find(([e]) => e === sp.estado)?.[0] ?? "aprobado";
   const todas = await db().buscar("tiendas", {}, { campo: "creado", desc: true }).catch((e) => { console.error("Tiendas", e); return null; });
   if (!todas) return <p className="mt-8 text-niebla">No pudimos leer las tiendas. Si es la primera vez, falta crear la tabla «tiendas» en Supabase.</p>;
   const lista = todas.filter((t) => t.estado === estado);
@@ -48,21 +46,19 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
                   Aceptó {t.consentimientos.length} autorizaciones: {t.consentimientos.map((c) => `${c.documento} (${c.version})`).join(", ")}
                   {t.motivo && <><br /><span className="text-red-300">{t.motivo}</span></>}
                 </p>
-                {t.estado !== "aprobado" && (
-                  <FormAccion accion={aprobarTienda} boton="Aprobar y publicar" claseBoton="boton mt-4 w-full">
-                    <input type="hidden" name="id" value={t.id} />
-                    <label className="flex gap-3 text-sm"><input type="checkbox" name="confirmo_tienda" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> Comprobé que es una tienda de productos real (página, redes o llamada), no el anuncio de una persona.</label>
-                    <label className="mt-3 flex gap-3 text-sm"><input type="checkbox" name="confirmo_contenido" value="si" required className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" /> El logo no es la foto de una persona y el texto no ofrece servicios personales.</label>
-                  </FormAccion>
-                )}
                 {t.logo_ruta && (
                   <form action={quitarLogo}><input type="hidden" name="id" value={t.id} /><button type="submit" className="text-sm text-red-300 hover:underline">Quitar logo</button></form>
                 )}
-                {(t.estado === "pendiente" || t.estado === "aprobado") && (
-                  <form action={t.estado === "aprobado" ? retirarTienda : rechazarTienda} className="flex flex-wrap gap-3">
+                {t.estado === "aprobado" ? (
+                  <form action={ocultarTienda} className="flex flex-wrap gap-3">
                     <input type="hidden" name="id" value={t.id} />
-                    <input name="motivo" aria-label="Motivo" placeholder="Motivo" className="campo min-w-40 flex-1" />
-                    <button type="submit" className="boton-linea">{t.estado === "aprobado" ? "Despublicar" : "Rechazar"}</button>
+                    <input name="motivo" aria-label="Motivo" placeholder="Motivo (opcional)" className="campo min-w-40 flex-1" />
+                    <button type="submit" className="boton-linea">Ocultar</button>
+                  </form>
+                ) : (
+                  <form action={mostrarTienda}>
+                    <input type="hidden" name="id" value={t.id} />
+                    <button type="submit" className="boton-linea">Volver a publicar</button>
                   </form>
                 )}
                 <details className="text-sm">
@@ -86,7 +82,7 @@ export default function PaginaTiendasAdmin({ searchParams }: { searchParams: Pro
   return (
     <section className="pt-6">
       <h1 className="font-display text-4xl">Sex shops</h1>
-      <p className="mt-2 text-sm text-niebla">Las tiendas se registran sin cuenta en <Link href={RUTA_REGISTRO_TIENDA} className="text-champagne hover:underline">{RUTA_REGISTRO_TIENDA}</Link>. Ninguna se publica sin tu aprobación.</p>
+      <p className="mt-2 text-sm text-niebla">Las tiendas se registran sin cuenta en <Link href={RUTA_REGISTRO_TIENDA} className="text-champagne hover:underline">{RUTA_REGISTRO_TIENDA}</Link> y se publican de inmediato. Oculta o elimina las que no sean tiendas reales o usen la foto de una persona como logo.</p>
       <Suspense fallback={<p className="mt-10 text-niebla">Cargando…</p>}>
         <Lista searchParams={searchParams} />
       </Suspense>

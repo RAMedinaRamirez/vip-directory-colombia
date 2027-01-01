@@ -67,10 +67,10 @@ export default function FormularioTienda() {
   if (enviado) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-16 text-center">
-        <h1 className="font-display text-5xl">Tienda en revisión</h1>
+        <h1 className="font-display text-5xl">Tu tienda ya está publicada</h1>
         <p className="mt-5 text-lg leading-relaxed text-niebla">
-          Recibimos el registro de {f.nombre}. Revisamos los datos antes de publicarla
-          {f.contactoCorreo ? " y te avisamos por correo cuando esté en línea." : ". Cuando la aprobemos, aparecerá en la página de sex shops."}
+          {f.nombre} ya aparece en la página de sex shops. Si necesitas cambiar o retirar el anuncio, escríbenos desde{" "}
+          <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
         </p>
         <Link href={RUTA_TIENDAS} className="boton mt-8">Ver sex shops</Link>
       </div>
@@ -82,7 +82,7 @@ export default function FormularioTienda() {
     <div className="mx-auto max-w-6xl px-5 pt-10">
       <h1 className="font-display text-4xl text-balance sm:text-5xl">Registra tu sex shop</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-niebla">
-        Es gratis y no necesitas crear una cuenta ni enviar documentos. Revisamos los datos de la tienda antes de publicarla.
+        Es gratis y no necesitas crear una cuenta ni enviar documentos. El anuncio se publica apenas envías el formulario.
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -182,7 +182,7 @@ export default function FormularioTienda() {
           <Seccion titulo="Quién registra la tienda" ayuda="Es privado. Solo lo usamos para hablar contigo sobre el registro.">
             <div className="grid gap-5 sm:grid-cols-2">
               <Campo id="t-cn" etiqueta="Tu nombre *"><input id="t-cn" className="campo" maxLength={80} autoComplete="name" value={f.contactoNombre} onChange={(e) => set("contactoNombre", e.target.value)} /></Campo>
-              <Campo id="t-cc" etiqueta="Tu correo" ayuda="Opcional, para avisarte cuando se publique."><input id="t-cc" type="email" className="campo" maxLength={120} autoComplete="email" value={f.contactoCorreo} onChange={(e) => set("contactoCorreo", e.target.value)} /></Campo>
+              <Campo id="t-cc" etiqueta="Tu correo" ayuda="Opcional, por si necesitamos escribirte."><input id="t-cc" type="email" className="campo" maxLength={120} autoComplete="email" value={f.contactoCorreo} onChange={(e) => set("contactoCorreo", e.target.value)} /></Campo>
             </div>
             <div className="hidden" aria-hidden="true">
               <label>No llenar<input tabIndex={-1} autoComplete="off" value={f.empresa_fax} onChange={(e) => set("empresa_fax", e.target.value)} /></label>
@@ -206,7 +206,7 @@ export default function FormularioTienda() {
 
           <div className="sm:col-span-2">
             {error && <p role="alert" className="mb-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
-            <button type="submit" className="boton w-full" disabled={enviando}>{enviando ? "Enviando…" : "Enviar tienda a revisión"}</button>
+            <button type="submit" className="boton w-full" disabled={enviando}>{enviando ? "Publicando…" : "Publicar tienda"}</button>
           </div>
         </form>
 

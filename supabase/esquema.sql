@@ -190,10 +190,10 @@ create table if not exists public.tiendas (
   publicado_en timestamptz,
   motivo text,
   ip text,
-  user_agent text,
-  -- Una tienda nunca puede estar publicada sin que un administrador la haya revisado.
-  constraint tienda_aprobada_requiere_revision check (estado <> 'aprobado' or (revisado_en is not null and revisado_por is not null))
+  user_agent text
 );
+-- Las tiendas se publican al registrarse, sin aprobación previa.
+alter table public.tiendas drop constraint if exists tienda_aprobada_requiere_revision;
 create index if not exists tiendas_estado on public.tiendas (estado);
 create index if not exists tiendas_ip on public.tiendas (ip);
 
