@@ -5,6 +5,10 @@ export const categorias = [
 ] as const;
 export type Categoria = (typeof categorias)[number];
 
+/** Los sex shops son tiendas: tienen su propio registro (ver src/data/tiendas.ts) y una persona no puede elegir esta categoría. */
+export const CATEGORIA_TIENDA = "Sex Shop" satisfies Categoria;
+export const categoriasPersona: readonly string[] = categorias.filter((c) => c !== CATEGORIA_TIENDA);
+
 /** Características con opciones fijas (select). */
 export const caracteristicas = {
   piel: { etiqueta: "Color de piel", opciones: ["Blanca", "Trigueña", "Morena", "Negra"] },

@@ -174,6 +174,30 @@ create index if not exists resenas_cliente on public.resenas (cliente_id);
 -- Cada modelo decide si recibe reseñas.
 alter table public.registros add column if not exists acepta_resenas boolean not null default true;
 
+-- Sex shops: tiendas registradas sin cuenta. Separadas de los perfiles de personas; solo un logo opcional.
+create table if not exists public.tiendas (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  estado text not null default 'pendiente' check (estado in ('pendiente','aprobado','rechazado','retirado')),
+  slug text not null unique,
+  datos jsonb not null,
+  contacto_cifrado text not null,
+  consentimientos jsonb not null,
+  logo_ruta text,
+  logo_mime text,
+  revisado_en timestamptz,
+  revisado_por text,
+  publicado_en timestamptz,
+  motivo text,
+  ip text,
+  user_agent text,
+  -- Una tienda nunca puede estar publicada sin que un administrador la haya revisado.
+  constraint tienda_aprobada_requiere_revision check (estado <> 'aprobado' or (revisado_en is not null and revisado_por is not null))
+);
+create index if not exists tiendas_estado on public.tiendas (estado);
+create index if not exists tiendas_ip on public.tiendas (ip);
+
+alter table public.tiendas enable row level security;
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
 alter table public.consentimientos enable row level security;
@@ -188,7 +212,7 @@ alter table public.clientes enable row level security;
 alter table public.codigos_clientes enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.codigos_clientes, public.administradores from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.codigos_clientes, public.administradores, public.tiendas from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

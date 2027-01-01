@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { empresa } from "@/data/empresa";
-import { VERSION_COOKIES, VIGENCIA_DATOS } from "@/data/legal";
+import { VERSION_COOKIES, VIGENCIA_COOKIES } from "@/data/legal";
 
 export const metadata = { title: "Política de cookies" };
 
@@ -26,7 +26,7 @@ export default function Pagina() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-12">
       <h1 className="font-display text-5xl">Política de cookies</h1>
-      <p className="mt-4 text-sm text-niebla">Versión {VERSION_COOKIES} · Vigente desde el {VIGENCIA_DATOS}</p>
+      <p className="mt-4 text-sm text-niebla">Versión {VERSION_COOKIES} · Vigente desde el {VIGENCIA_COOKIES}</p>
       <S t="Qué son">
         <p>Las cookies y el almacenamiento local son pequeños datos que un sitio guarda en tu navegador para recordar algo entre una visita y otra.</p>
       </S>

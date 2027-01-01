@@ -16,9 +16,15 @@ export async function destinatariosAvisos(): Promise<string[]> {
  * No incluye datos de la persona: solo cuántos perfiles esperan y el enlace al panel.
  * Si falla, no interrumpe el registro.
  */
-export async function avisarPendientes(motivo: "nuevo" | "cambios") {
+export async function avisarPendientes(motivo: "nuevo" | "cambios" | "tienda") {
   try {
     if (!correoConfigurado() && !esModoLocal()) return;
+    if (motivo === "tienda") {
+      const n = (await db().buscar("tiendas", { estado: "pendiente" })).length;
+      const texto = `Se registró un sex shop.\n\nTiendas pendientes por aprobar: ${n}\n\nRevísalas en el panel de administrador: ${config.sitioUrl}/admin/tiendas\n\nRecuerda: ninguna tienda se publica hasta que la apruebes.`;
+      for (const correo of await destinatariosAvisos()) await enviarCorreo(correo, `Hay sex shops pendientes por aprobar (${n})`, texto);
+      return;
+    }
     const registros = await db().buscar("registros");
     const pendientes = registros.filter((r) => r.estado === "pendiente").length;
     const cambios = registros.filter((r) => !!r.perfil_pendiente).length;
