@@ -30,9 +30,7 @@ export default function Pie() {
             <li><Link href="/publica-gratis" className="hover:text-marfil">Publica gratis · Fundadoras</Link></li>
             <li><Link href="/registro" className="hover:text-marfil">Publicar perfil</Link></li>
             <li><Link href="/registro-tienda" className="hover:text-marfil">Registrar un sex shop</Link></li>
-            <li><Link href="/planes" className="hover:text-marfil">Planes y precios</Link></li>
             <li><Link href="/ingresar" className="hover:text-marfil">Panel de modelos</Link></li>
-            <li><Link href="/ayuda" className="hover:text-marfil">Ayuda y soporte</Link></li>
           </ul>
         </div>
         <div>
@@ -46,7 +44,7 @@ export default function Pie() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-grafito px-5 py-5 text-center text-xs text-niebla/70">
+      <div className="border-t border-grafito px-5 pt-5 pb-20 text-center text-xs sm:px-20 sm:pb-5 text-niebla/70">
         © 2026 VIP Directory Colombia · Contenido exclusivo para mayores de 18 años
       </div>
     </footer>

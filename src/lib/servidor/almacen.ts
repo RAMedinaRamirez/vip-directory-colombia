@@ -6,6 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
 import { rutasRelacionadas } from "@/lib/medios";
+import type { DatosClub } from "@/data/clubes";
 import type { DatosTienda } from "@/data/tiendas";
 import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
@@ -266,6 +267,18 @@ export interface ContactoTienda {
   correo: string;
 }
 
+export type EstadoClub = "publicado" | "oculto";
+
+/** Club o reservado. Es un establecimiento que publica el administrador; no tiene fotos ni perfiles de personas. */
+export interface Club {
+  id: string;
+  creado: string;
+  estado: EstadoClub;
+  slug: string;
+  datos: DatosClub;
+  creado_por: string;
+}
+
 interface Tablas {
   registros: Registro;
   archivos: Archivo;
@@ -280,6 +293,7 @@ interface Tablas {
   clientes: Cliente;
   codigos_clientes: CodigoCliente;
   tiendas: Tienda;
+  clubes: Club;
 }
 type NombreTabla = keyof Tablas;
 
@@ -374,9 +388,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { tiendas: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { tiendas: [], clubes: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { tiendas: [], registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
+    return { tiendas: [], clubes: [], registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

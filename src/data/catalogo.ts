@@ -9,6 +9,10 @@ export type Categoria = (typeof categorias)[number];
 export const CATEGORIA_TIENDA = "Sex Shop" satisfies Categoria;
 export const categoriasPersona: readonly string[] = categorias.filter((c) => c !== CATEGORIA_TIENDA);
 
+/** Categorías que siguen existiendo en los perfiles, pero no se ofrecen en los filtros (decisión del dueño). */
+const sinFiltro: readonly string[] = ["Gigolos", "Contactos", "Servicios Virtuales"] satisfies Categoria[];
+export const categoriasFiltro = categoriasPersona.filter((c) => !sinFiltro.includes(c));
+
 /** Características con opciones fijas (select). */
 export const caracteristicas = {
   piel: { etiqueta: "Color de piel", opciones: ["Blanca", "Trigueña", "Morena", "Negra"] },

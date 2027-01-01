@@ -197,6 +197,18 @@ alter table public.tiendas drop constraint if exists tienda_aprobada_requiere_re
 create index if not exists tiendas_estado on public.tiendas (estado);
 create index if not exists tiendas_ip on public.tiendas (ip);
 
+-- Clubes y reservados: establecimientos que publica el administrador. Sin fotos ni datos de personas.
+create table if not exists public.clubes (
+  id uuid primary key,
+  creado timestamptz not null default now(),
+  estado text not null default 'publicado' check (estado in ('publicado','oculto')),
+  slug text not null unique,
+  datos jsonb not null,
+  creado_por text not null
+);
+create index if not exists clubes_estado on public.clubes (estado);
+
+alter table public.clubes enable row level security;
 alter table public.tiendas enable row level security;
 alter table public.registros enable row level security;
 alter table public.archivos enable row level security;
@@ -212,7 +224,7 @@ alter table public.clientes enable row level security;
 alter table public.codigos_clientes enable row level security;
 
 -- Quitar cualquier permiso a los roles públicos (anon/authenticated).
-revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.codigos_clientes, public.administradores, public.tiendas from anon, authenticated;
+revoke all on public.registros, public.archivos, public.consentimientos, public.reportes, public.bitacora, public.cuentas, public.codigos, public.recargas, public.resenas, public.clientes, public.codigos_clientes, public.administradores, public.tiendas, public.clubes from anon, authenticated;
 
 -- Almacenamiento privado (sin acceso público). Límite 100 MB por archivo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

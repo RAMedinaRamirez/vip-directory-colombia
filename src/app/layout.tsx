@@ -3,6 +3,7 @@ import { Bodoni_Moda, Jost, Manrope } from "next/font/google";
 import "./globals.css";
 import Encabezado from "@/components/Encabezado";
 import Pie from "@/components/Pie";
+import BotonAyuda from "@/components/BotonAyuda";
 import AvisoEdad from "@/components/AvisoEdad";
 import ProteccionMedios from "@/components/ProteccionMedios";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Encabezado />
         <main className="flex-1">{children}</main>
         <Pie />
+        <BotonAyuda />
         <AvisoEdad />
         <ProteccionMedios />
       </body>

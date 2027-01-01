@@ -1,11 +1,6 @@
-import Planes from "./Planes";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Planes y precios",
-  description: "Precios en pesos colombianos para destacar tu perfil: Premium, VIP y estados en la portada.",
-};
-
+/** Los planes y precios solo se ven en Mi perfil (quien no ha ingresado pasa por el inicio de sesión). */
 export default function PaginaPlanes() {
-  // El cobro por Bre-B solo se muestra con PAGOS_ACTIVOS=1; los precios se ven siempre.
-  return <Planes pagosActivos={process.env.PAGOS_ACTIVOS === "1"} />;
+  redirect("/mi-perfil#creditos");
 }
