@@ -248,8 +248,8 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
             <button type="button" onClick={limpiar} className="boton mt-6">Limpiar filtros</button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {resultados.map((p) => <TarjetaPerfil key={p.slug} perfil={p} />)}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {resultados.map((p) => <TarjetaPerfil key={p.slug} perfil={p} compacta />)}
           </div>
         )}
       </section>
