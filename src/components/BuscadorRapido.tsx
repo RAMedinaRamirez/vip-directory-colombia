@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import SelectorUbicacion from "./SelectorUbicacion";
-import { categoriasFiltro } from "@/data/catalogo";
+import { categoriasPersona } from "@/data/catalogo";
 
 export default function BuscadorRapido({ compacto = false }: { compacto?: boolean }) {
   const router = useRouter();
@@ -35,7 +35,7 @@ export default function BuscadorRapido({ compacto = false }: { compacto?: boolea
         <label htmlFor="rapido-cat" className="etiqueta">Categoría</label>
         <select id="rapido-cat" className="campo" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
           <option value="">{compacto ? "Categoría" : "Todas"}</option>
-          {categoriasFiltro.map((c) => <option key={c}>{c}</option>)}
+          {categoriasPersona.map((c) => <option key={c}>{c}</option>)}
         </select>
       </div>
       <SelectorUbicacion departamento={dep} ciudad={ciudad} idPrefijo="rapido" vacios={compacto ? ["Departamento", "Ciudad"] : undefined} onCambio={(d, c) => { setDep(d); setCiudad(c); }} />
