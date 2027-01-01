@@ -1,7 +1,7 @@
 import "server-only";
 import { calcularEdad, consentimientos, LIMITES, TIPOS_FOTO, TIPOS_VIDEO } from "@/data/consentimientos";
 import { PAIS_PUBLICACION, ciudadValida, departamentos } from "@/data/colombia";
-import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
+import { aCentimetros, caracteristicas, categoriasPersona, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Cuenta, type DatosPrivados, type DatosPublicos, type Registro } from "./almacen";
 import { cifrar, cifrarTexto, descifrarTexto, firmaValida, firmar, huella } from "./cifrado";
@@ -50,7 +50,7 @@ export function construirPublico(u: Record<string, unknown>, priv: Contactos, ub
   );
   const serviciosLimpios = Array.isArray(u.servicios) ? servicios.filter((s) => (u.servicios as unknown[]).includes(s)) : [];
   const categoria = txt(u.categoria, 40);
-  if (!(categorias as readonly string[]).includes(categoria)) throw new ErrorUsuario("Elige una categoría.");
+  if (!categoriasPersona.includes(categoria)) throw new ErrorUsuario("Elige una categoría.");
   const estaturaTxt = txt(u.estatura, 12);
   const estatura = aCentimetros(estaturaTxt);
   if (estaturaTxt && estatura === null) throw new ErrorUsuario("Escribe la estatura en metros, por ejemplo 1,65.");

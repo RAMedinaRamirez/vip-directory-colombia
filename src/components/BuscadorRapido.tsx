@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import SelectorUbicacion from "./SelectorUbicacion";
-import { categorias } from "@/data/catalogo";
+import { CATEGORIA_TIENDA, categorias } from "@/data/catalogo";
+import { RUTA_TIENDAS } from "@/data/tiendas";
 
 export default function BuscadorRapido({ compacto = false }: { compacto?: boolean }) {
   const router = useRouter();
@@ -15,11 +16,12 @@ export default function BuscadorRapido({ compacto = false }: { compacto?: boolea
   function buscar(e: React.FormEvent) {
     e.preventDefault();
     const q = new URLSearchParams();
-    if (categoria) q.set("categoria", categoria);
+    const tiendas = categoria === CATEGORIA_TIENDA;
+    if (categoria && !tiendas) q.set("categoria", categoria);
     if (dep) q.set("departamento", dep);
     if (ciudad) q.set("ciudad", ciudad);
-    if (verificadas) q.set("verificadas", "1");
-    router.push(`/buscar?${q.toString()}`);
+    if (verificadas && !tiendas) q.set("verificadas", "1");
+    router.push(`${tiendas ? RUTA_TIENDAS : "/buscar"}?${q.toString()}`);
   }
 
   return (

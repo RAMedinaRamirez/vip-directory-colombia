@@ -6,6 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
 import { rutasRelacionadas } from "@/lib/medios";
+import type { DatosTienda } from "@/data/tiendas";
 import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
@@ -237,6 +238,34 @@ export interface Bitacora {
   detalle: string;
 }
 
+export type EstadoTienda = "pendiente" | "aprobado" | "rechazado" | "retirado";
+
+/** Sex shop. Es una tienda, no una persona: vive aparte de `registros` y no tiene fotos, solo un logo opcional. */
+export interface Tienda {
+  id: string;
+  creado: string;
+  estado: EstadoTienda;
+  slug: string;
+  datos: DatosTienda;
+  /** ContactoTienda cifrado. Nunca se publica. */
+  contacto_cifrado: string;
+  consentimientos: Array<{ clave: string; documento: string; version: string; texto: string; registrado_en: string }>;
+  logo_ruta: string | null;
+  logo_mime: string | null;
+  revisado_en: string | null;
+  revisado_por: string | null;
+  publicado_en: string | null;
+  motivo: string | null;
+  ip: string | null;
+  user_agent: string | null;
+}
+
+/** Quién registró la tienda. El correo es opcional y no se verifica. */
+export interface ContactoTienda {
+  nombre: string;
+  correo: string;
+}
+
 interface Tablas {
   registros: Registro;
   archivos: Archivo;
@@ -250,6 +279,7 @@ interface Tablas {
   resenas: Resena;
   clientes: Cliente;
   codigos_clientes: CodigoCliente;
+  tiendas: Tienda;
 }
 type NombreTabla = keyof Tablas;
 
@@ -344,9 +374,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { tiendas: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
+    return { tiendas: [], registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

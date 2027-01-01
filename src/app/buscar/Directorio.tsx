@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { ordenar, perfiles as ejemplos, valoresUnicos, type Orden, type Perfil } from "@/data/perfiles";
-import { caracteristicas, categorias, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
+import { RUTA_TIENDAS } from "@/data/tiendas";
+import { CATEGORIA_TIENDA, caracteristicas, categorias, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
 
 interface Filtros {
   departamento: string;
@@ -123,7 +124,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
               key={c || "todas"}
               type="button"
               aria-pressed={activo}
-              onClick={() => cambiar("categoria", c)}
+              onClick={() => (c === CATEGORIA_TIENDA ? router.push(RUTA_TIENDAS) : cambiar("categoria", c))}
               className={`min-h-10 shrink-0 rounded-lg border px-4 font-label text-sm tracking-wide whitespace-nowrap transition ${activo ? "border-champagne bg-champagne/15 text-champagne-claro" : "border-grafito text-niebla hover:border-champagne/60 hover:text-marfil"}`}
             >
               {c || "Todas"}

@@ -4,6 +4,7 @@ import MarcaAutomatica from "../MarcaAutomatica";
 
 const secciones = [
   { href: "/admin", texto: "Registros" },
+  { href: "/admin/tiendas", texto: "Sex shops" },
   { href: "/admin/reportes", texto: "Reportes" },
   { href: "/admin/administradores", texto: "Administradores" },
   { href: "/admin/cuenta", texto: "Mi cuenta" },

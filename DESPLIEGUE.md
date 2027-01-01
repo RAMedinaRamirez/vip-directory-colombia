@@ -59,3 +59,7 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 4. En **Administradores** se crean más cuentas (con contraseña temporal que deben cambiar), se desactivan o se eliminan.
 5. Avisos: cada vez que llega una solicitud nueva o una modelo envía cambios, se envía un correo (por Resend) a los administradores que tengan correo y avisos activos en **Mi cuenta**; si ninguno tiene correo, va a `NEXT_PUBLIC_CORREO_CONTACTO`. El correo no lleva datos de la persona, solo cuántos perfiles esperan y el enlace al panel. `SITIO_URL` (opcional) cambia el enlace; por defecto `https://directoriovip.com`.
 6. Los administradores pueden editar el perfil público de cualquier registro y quitar fotos o videos. Editar no publica: un registro sin aprobar sigue oculto hasta pasar por «Aprobar y publicar».
+
+## Registro de sex shops
+
+Antes de publicar esta versión, vuelve a ejecutar `supabase/esquema.sql` (crea la tabla `tiendas`; no borra nada). Las tiendas se registran en `/registro-tienda`, se aprueban en `/admin/tiendas` y se ven en `/sex-shops`.
