@@ -4,7 +4,7 @@ export const VIGENCIA_LEGAL = "28 de diciembre de 2026";
 export const VIGENCIA_DATOS = "1 de enero de 2027";
 export const VIGENCIA_COOKIES = "31 de diciembre de 2026";
 export const VERSION_TERMINOS = "v1.2";
-export const VERSION_PRIVACIDAD = "v1.7";
+export const VERSION_PRIVACIDAD = "v1.8";
 export const VERSION_COOKIES = "v1.1";
 
 /** Lo que se informa antes de recargar y queda guardado como prueba con cada recarga. */
