@@ -262,7 +262,7 @@ interface Controlador {
   borrar<T extends NombreTabla>(tabla: T, id: string): Promise<void>;
   subirObjeto(ruta: string, datos: Buffer, mime: string): Promise<void>;
   descargarObjeto(ruta: string): Promise<Buffer>;
-  /** Borra también la miniatura y el original de cada archivo, si existen. */
+  /** Borra también la miniatura, el original y las demás versiones de cada archivo, si existen. */
   borrarObjetos(rutas: string[]): Promise<void>;
   /** Lee un objeto como respuesta HTTP, completo o por partes (Range, para videos). */
   leerObjeto(ruta: string, rango?: string | null): Promise<Response>;

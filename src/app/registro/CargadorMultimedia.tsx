@@ -181,7 +181,7 @@ export default function CargadorMultimedia({ archivos, setArchivos, envio }: Pro
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-niebla">Cada archivo se sube en privado apenas lo eliges, y se publica con la marca de agua del directorio para proteger tu contenido. De tus fotos guardamos además una copia sin marca que nadie ve en la página. Los videos tardan un poco más: no cierres esta página mientras se preparan. Marca la casilla «Portada» en la foto que quieres que se vea primero en tu perfil.</p>
+      <p className="mt-4 text-xs text-niebla">Cada archivo se sube en privado apenas lo eliges, y en la página se muestra con la marca de agua del directorio por encima. Los videos tardan un poco más: no cierres esta página mientras se preparan. Marca la casilla «Portada» en la foto que quieres que se vea primero en tu perfil.</p>
     </div>
   );
 }

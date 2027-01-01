@@ -1,4 +1,4 @@
-import { rutaMini, tieneMarca } from "@/lib/medios";
+import { rutaMini, tieneMini } from "@/lib/medios";
 import { db } from "@/lib/servidor/almacen";
 import { cuentaActual } from "@/lib/servidor/cuentas";
 import { miRegistro } from "@/lib/servidor/registros";
@@ -11,6 +11,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const r = await miRegistro(cuenta.id);
   const [a] = r ? await db().buscar("archivos", { id, registro_id: r.id }) : [];
   if (!a || !a.subido || (a.clase !== "foto" && a.clase !== "video")) return new Response("No encontrado", { status: 404 });
-  const ruta = tieneMarca(a.ruta) && new URL(req.url).searchParams.get("v") === "mini" ? rutaMini(a.ruta) : a.ruta;
+  const ruta = tieneMini(a.ruta) && new URL(req.url).searchParams.get("v") === "mini" ? rutaMini(a.ruta) : a.ruta;
   return new Response(null, { status: 302, headers: { Location: await db().urlLectura(ruta, 600), "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
 }

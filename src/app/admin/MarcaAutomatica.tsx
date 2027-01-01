@@ -11,13 +11,13 @@ class SinConversion extends Error {}
 const intentados = new Set<string>();
 let trabajando = false;
 
-async function ponerMarca(p: Pendiente) {
+async function optimizar(p: Pendiente) {
   const r = await fetch(`/api/admin/archivo/${p.id}`);
   if (!r.ok) throw new Error("No se pudo leer el archivo original.");
   const original = new File([await r.blob()], p.tipo, { type: r.headers.get("content-type") ?? "" });
   let tamano = 0;
   await prepararYSubir(original, p.tipo, (d) => {
-    if (!d.marca) throw new SinConversion();
+    if (!d.listo) throw new SinConversion();
     tamano = d.tamano;
     return api<Destino>("/api/admin/marca", { accion: "preparar", archivoId: p.id });
   }, () => {});
@@ -25,8 +25,8 @@ async function ponerMarca(p: Pendiente) {
 }
 
 /**
- * Graba la marca de agua, sin pulsar nada, en lo que se subió sin ella: archivos antiguos y videos que
- * un celular no pudo convertir. Trabaja mientras el panel está abierto y continúa en la siguiente visita.
+ * Optimiza, sin pulsar nada, lo que se subió sin convertir, como los videos que un celular no pudo preparar.
+ * La marca de agua no se graba: se dibuja encima al mostrarlos. Trabaja mientras el panel está abierto y continúa en la siguiente visita.
  */
 export default function MarcaAutomatica() {
   const ruta = usePathname();
@@ -43,26 +43,26 @@ export default function MarcaAutomatica() {
         const { pendientes } = await api<{ pendientes: Pendiente[] }>("/api/admin/marca", { accion: "pendientes" });
         const lista = pendientes.filter((p) => !intentados.has(p.id));
         for (const [i, p] of lista.entries()) {
-          setAviso(`Poniendo la marca de agua: ${i + 1} de ${lista.length}. Deja esta página abierta.`);
+          setAviso(`Preparando archivos: ${i + 1} de ${lista.length}. Deja esta página abierta.`);
           intentados.add(p.id);
           try {
-            await ponerMarca(p);
+            await optimizar(p);
             listos++;
           } catch (e) {
             if (e instanceof SinConversion) videosSinConvertir++;
-            else console.warn("No se pudo poner la marca de agua", p.id, e);
+            else console.warn("No se pudo optimizar el archivo", p.id, e);
           }
         }
       } catch (e) {
-        console.warn("No se pudo revisar la marca de agua", e);
+        console.warn("No se pudo revisar qué falta por optimizar", e);
       } finally {
         trabajando = false;
       }
       if (listos) router.refresh();
       if (videosSinConvertir) {
-        setAviso(`${videosSinConvertir === 1 ? "Un video necesita" : `${videosSinConvertir} videos necesitan`} que abras este panel en Chrome desde un computador para grabarle la marca. Mientras tanto se muestra por encima.`);
-      } else setAviso(listos ? "Marca de agua lista." : "");
-      if (listos && !videosSinConvertir) setTimeout(() => setAviso((a) => (a === "Marca de agua lista." ? "" : a)), 5000);
+        setAviso(`${videosSinConvertir === 1 ? "Un video necesita" : `${videosSinConvertir} videos necesitan`} que abras este panel en Chrome desde un computador para que pese menos. Mientras tanto se muestra el original.`);
+      } else setAviso(listos ? "Archivos listos." : "");
+      if (listos && !videosSinConvertir) setTimeout(() => setAviso((a) => (a === "Archivos listos." ? "" : a)), 5000);
     }
     // Una sola pestaña a la vez, para no hacer el trabajo dos veces.
     if (navigator.locks) void navigator.locks.request("marca-de-agua", { ifAvailable: true }, (l) => (l ? revisar() : undefined));
