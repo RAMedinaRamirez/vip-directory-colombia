@@ -26,7 +26,7 @@ Abre http://localhost:3000
 | `/modelos/[slug]` | Perfil público: galería, videos, datos, contacto autorizado, verificación, reportar / eliminar |
 | `/registro` | Registro en 5 pasos: datos privados, verificación (simulada), perfil público, cargador multimedia, consentimientos con evidencia |
 | `/planes` | Lleva a `/mi-perfil`: los planes y precios solo se ven dentro del perfil |
-| `/clubes`, `/clubes/[slug]` | Clubes y reservados: solo información del local. Los agrega el administrador en `/admin/clubes` |
+| `/clubes`, `/clubes/[slug]` | Clubes y reservados: solo información del local. Se registran en `/registrar-negocio` y el administrador los publica en `/admin/clubes` |
 | `/admin/pagos` | Panel administrativo: confirmar o rechazar pagos Bre-B a mano, con lista de chequeo y bitácora |
 | `/ingresar` | Inicio de sesión y panel de modelo de ejemplo (estadísticas, pausar, eliminar datos) |
 | `/admin/resenas` | Revisión de reseñas. Se leen y escriben solo en cada perfil, y el cliente se registra ahí mismo con alias y correo, que confirma con un código. Cada modelo puede apagarlas en Mi perfil |

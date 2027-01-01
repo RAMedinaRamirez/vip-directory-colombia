@@ -248,7 +248,7 @@ export interface Tienda {
   estado: EstadoTienda;
   slug: string;
   datos: DatosTienda;
-  /** ContactoTienda cifrado. Nunca se publica. */
+  /** ContactoNegocio cifrado. Nunca se publica. */
   contacto_cifrado: string;
   consentimientos: Array<{ clave: string; documento: string; version: string; texto: string; registrado_en: string }>;
   logo_ruta: string | null;
@@ -261,22 +261,30 @@ export interface Tienda {
   user_agent: string | null;
 }
 
-/** Quién registró la tienda. El correo es opcional y no se verifica. */
-export interface ContactoTienda {
+/** Quién registró el negocio (tienda o club). El correo es opcional y no se verifica. */
+export interface ContactoNegocio {
   nombre: string;
   correo: string;
 }
 
-export type EstadoClub = "publicado" | "oculto";
+export type EstadoClub = "pendiente" | "publicado" | "oculto";
 
-/** Club o reservado. Es un establecimiento que publica el administrador; no tiene fotos ni perfiles de personas. */
+/** Club o reservado. Es un establecimiento: no tiene fotos ni perfiles de personas, solo un logo opcional. */
 export interface Club {
   id: string;
   creado: string;
   estado: EstadoClub;
   slug: string;
   datos: DatosClub;
+  /** Usuario del administrador, o «formulario» si llegó por el registro público. */
   creado_por: string;
+  /** Solo los que llegan por el registro público. */
+  contacto_cifrado: string | null;
+  consentimientos: Tienda["consentimientos"];
+  logo_ruta: string | null;
+  logo_mime: string | null;
+  ip: string | null;
+  user_agent: string | null;
 }
 
 interface Tablas {

@@ -3,9 +3,11 @@ import { VERSION_PRIVACIDAD, VERSION_TERMINOS } from "./legal";
 import { normalizarTelefono } from "@/lib/telefono";
 import { slugify } from "@/lib/slug";
 
-/** Sex shops: son tiendas, no personas. Tienen su propio formulario, su propia tabla y su propia página. */
+/** Sex shops: son tiendas, no personas. Tienen su propia tabla y su propia página. */
 
-export const RUTA_REGISTRO_TIENDA = "/registro-tienda";
+/** Un solo formulario para sex shops y clubes. */
+export const RUTA_REGISTRO_NEGOCIO = "/registrar-negocio";
+export const RUTA_REGISTRO_TIENDA = `${RUTA_REGISTRO_NEGOCIO}?tipo=tienda`;
 export const RUTA_TIENDAS = "/sex-shops";
 
 export const productosTienda = [

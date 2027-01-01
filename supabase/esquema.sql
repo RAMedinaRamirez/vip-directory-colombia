@@ -197,15 +197,24 @@ alter table public.tiendas drop constraint if exists tienda_aprobada_requiere_re
 create index if not exists tiendas_estado on public.tiendas (estado);
 create index if not exists tiendas_ip on public.tiendas (ip);
 
--- Clubes y reservados: establecimientos que publica el administrador. Sin fotos ni datos de personas.
+-- Clubes y reservados: establecimientos, no personas; solo un logo opcional. Los del registro público quedan pendientes de revisión.
 create table if not exists public.clubes (
   id uuid primary key,
   creado timestamptz not null default now(),
-  estado text not null default 'publicado' check (estado in ('publicado','oculto')),
+  estado text not null default 'pendiente',
   slug text not null unique,
   datos jsonb not null,
   creado_por text not null
 );
+alter table public.clubes add column if not exists contacto_cifrado text;
+alter table public.clubes add column if not exists consentimientos jsonb not null default '[]';
+alter table public.clubes add column if not exists logo_ruta text;
+alter table public.clubes add column if not exists logo_mime text;
+alter table public.clubes add column if not exists ip text;
+alter table public.clubes add column if not exists user_agent text;
+alter table public.clubes alter column estado set default 'pendiente';
+alter table public.clubes drop constraint if exists clubes_estado_check;
+alter table public.clubes add constraint clubes_estado_check check (estado in ('pendiente','publicado','oculto'));
 create index if not exists clubes_estado on public.clubes (estado);
 
 alter table public.clubes enable row level security;

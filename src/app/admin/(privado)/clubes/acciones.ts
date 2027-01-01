@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { RUTA_CLUBES, validarClub } from "@/data/clubes";
-import { slugify } from "@/lib/slug";
+import { slugLibre } from "@/lib/servidor/clubes";
 import { ahora, db, nuevoId, registrarBitacora, type Club } from "@/lib/servidor/almacen";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 
@@ -30,10 +30,11 @@ export async function guardarClub(_previo: string, form: FormData): Promise<stri
     await registrarBitacora(null, "club_editado", `${c.slug} · por ${admin.usuario}`);
     return volver(c.estado);
   }
-  const base = slugify(v.club.nombre);
-  let slug = base;
-  for (let i = 2; (await db().buscar("clubes", { slug })).length; i++) slug = `${base}-${i}`;
-  await db().insertar("clubes", [{ id: nuevoId(), creado: ahora(), estado: "publicado", slug, datos: v.club, creado_por: admin.usuario }]);
+  const slug = await slugLibre(v.club.nombre);
+  await db().insertar("clubes", [{
+    id: nuevoId(), creado: ahora(), estado: "publicado", slug, datos: v.club, creado_por: admin.usuario,
+    contacto_cifrado: null, consentimientos: [], logo_ruta: null, logo_mime: null, ip: null, user_agent: null,
+  }]);
   await registrarBitacora(null, "club_creado", `${slug} · por ${admin.usuario}`);
   return volver("publicado");
 }
@@ -47,10 +48,22 @@ export async function cambiarEstadoClub(form: FormData) {
   volver(estado);
 }
 
+export async function quitarLogoClub(form: FormData) {
+  const admin = await exigirAdmin();
+  const c = await cargar(form);
+  if (c.logo_ruta) {
+    await db().actualizar("clubes", c.id, { logo_ruta: null, logo_mime: null });
+    await db().borrarObjetos([c.logo_ruta]);
+    await registrarBitacora(null, "club_logo_quitado", `${c.slug} · por ${admin.usuario}`);
+  }
+  volver(c.estado);
+}
+
 export async function eliminarClub(form: FormData) {
   const admin = await exigirAdmin();
   const c = await cargar(form);
   if (form.get("confirmar") !== "ELIMINAR") volver(c.estado, "eliminar");
+  if (c.logo_ruta) await db().borrarObjetos([c.logo_ruta]);
   await db().borrar("clubes", c.id);
   await registrarBitacora(null, "club_eliminado", `${c.slug} · por ${admin.usuario}`);
   volver(c.estado);
