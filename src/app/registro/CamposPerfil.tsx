@@ -165,7 +165,7 @@ export default function CamposPerfil({ publico, setPublico, contactos, setContac
     <div className="grid gap-5 sm:grid-cols-2">
       <fieldset className="sm:col-span-2">
         <legend className="etiqueta">Categoría *</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {categoriasPersona.map((c) => (
             <label key={c} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 text-center text-sm transition ${publico.categoria === c ? "border-champagne bg-champagne/10 text-champagne-claro" : "border-grafito hover:border-champagne/50"}`}>
               <input type="radio" name="categoria" value={c} className="sr-only" checked={publico.categoria === c} onChange={() => setPub("categoria", c)} />

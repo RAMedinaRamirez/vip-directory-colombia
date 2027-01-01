@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
 import TarjetaPerfil from "@/components/TarjetaPerfil";
 import { ordenar, perfiles as ejemplos, valoresUnicos, type Orden, type Perfil } from "@/data/perfiles";
-import { caracteristicas, categoriasFiltro, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
+import { caracteristicas, categoriasPersona, clavesCaracteristicas, servicios, type ClaveCaracteristica } from "@/data/catalogo";
 
 interface Filtros {
   departamento: string;
@@ -36,7 +36,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
     edadMax: 60,
     nacionalidad: "",
     estaturaMin: 0,
-    categoria: categoriasFiltro.includes(sp.get("categoria") ?? "") ? sp.get("categoria")! : "",
+    categoria: categoriasPersona.includes(sp.get("categoria") ?? "") ? sp.get("categoria")! : "",
     atributos: {},
     servicios: [],
     verificadas: sp.get("verificadas") === "1",
@@ -118,7 +118,7 @@ export default function Directorio({ ciudadFija, perfiles = ejemplos }: { ciudad
 
       {/* Categorías */}
       <nav aria-label="Categorías" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-        {["", ...categoriasFiltro].map((c) => {
+        {["", ...categoriasPersona].map((c) => {
           const activo = f.categoria === c;
           return (
             <button
