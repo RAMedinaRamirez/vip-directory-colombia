@@ -21,7 +21,7 @@ export default function FormularioTienda() {
   const [error, setError] = useState("");
   const [errorLogo, setErrorLogo] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useState("");
 
   useEffect(() => () => { if (logo) URL.revokeObjectURL(logo.url); }, [logo]);
 
@@ -53,9 +53,9 @@ export default function FormularioTienda() {
       cuerpo.set("datos", JSON.stringify({ ...f, aceptados }));
       if (logo) cuerpo.set("logo", logo.archivo, "logo");
       const r = await fetch("/api/tiendas", { method: "POST", body: cuerpo });
-      const d = (await r.json().catch(() => ({}))) as { error?: string };
-      if (!r.ok) throw new Error(d.error ?? "No se pudo enviar. Intenta de nuevo.");
-      setEnviado(true);
+      const d = (await r.json().catch(() => ({}))) as { error?: string; slug?: string };
+      if (!r.ok || !d.slug) throw new Error(d.error ?? "No se pudo enviar. Intenta de nuevo.");
+      setEnviado(d.slug);
       window.scrollTo({ top: 0 });
     } catch (x) {
       setError(x instanceof Error && x.name !== "TypeError" ? x.message : "No se pudo enviar. Revisa tu conexión e intenta de nuevo.");
@@ -72,7 +72,7 @@ export default function FormularioTienda() {
           {f.nombre} ya aparece en la página de sex shops. Si necesitas cambiar o retirar el anuncio, escríbenos desde{" "}
           <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
         </p>
-        <Link href={RUTA_TIENDAS} className="boton mt-8">Ver sex shops</Link>
+        <Link href={`${RUTA_TIENDAS}/${enviado}`} className="boton mt-8">Ver mi tienda</Link>
       </div>
     );
   }

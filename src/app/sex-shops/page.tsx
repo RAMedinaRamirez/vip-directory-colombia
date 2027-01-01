@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import TarjetaTienda from "@/components/TarjetaTienda";
-import { RUTA_REGISTRO_TIENDA, type TiendaPublica } from "@/data/tiendas";
+import { RUTA_REGISTRO_TIENDA, RUTA_TIENDAS, type TiendaPublica } from "@/data/tiendas";
 import { tiendasPublicas } from "@/lib/servidor/tiendas";
 
 export const metadata = {
@@ -34,7 +34,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ departamento?: 
         <p className="mt-8 rounded-2xl border border-dashed border-grafito p-10 text-center text-niebla">Todavía no hay tiendas publicadas{lugar ? " para este lugar" : ""}.</p>
       ) : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lista.map((t) => <li key={t.slug}><TarjetaTienda tienda={t} /></li>)}
+          {lista.map((t) => <li key={t.slug}><TarjetaTienda tienda={t} href={`${RUTA_TIENDAS}/${t.slug}`} /></li>)}
         </ul>
       )}
     </>

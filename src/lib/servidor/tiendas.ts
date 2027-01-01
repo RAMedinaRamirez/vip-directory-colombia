@@ -89,11 +89,17 @@ export async function crearTienda(form: FormData, ip: string, agente: string) {
   }
   await registrarBitacora(null, "tienda_publicada", `${slug} · sin revisión · IP ${ip}`);
   await avisarTienda(datos.nombre);
-  return { ok: true };
+  return { ok: true, slug };
 }
+
+const publica = (t: Tienda): TiendaPublica => ({ ...t.datos, slug: t.slug, logo: t.logo_ruta ? `/api/tiendas/logo/${t.id}` : undefined });
 
 /** Tiendas publicadas: todas menos las que ocultó el administrador. */
 export async function tiendasPublicas(): Promise<TiendaPublica[]> {
-  const filas = await db().buscar("tiendas", { estado: "aprobado" }, { campo: "publicado_en", desc: true });
-  return filas.map((t) => ({ ...t.datos, slug: t.slug, logo: t.logo_ruta ? `/api/tiendas/logo/${t.id}` : undefined }));
+  return (await db().buscar("tiendas", { estado: "aprobado" }, { campo: "publicado_en", desc: true })).map(publica);
+}
+
+export async function tiendaPublica(slug: string): Promise<TiendaPublica | null> {
+  const [t] = await db().buscar("tiendas", { slug, estado: "aprobado" });
+  return t ? publica(t) : null;
 }
