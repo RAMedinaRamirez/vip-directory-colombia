@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { Perfil } from "@/data/perfiles";
+import type { Estado } from "@/lib/estados";
 import FotoMarcador from "./FotoMarcador";
 import { InsigniaVerificado } from "./Insignias";
 
 const DURACION_MS = 5000;
 
 /**
- * Fila de círculos tipo «estados» en la portada. Cada círculo es publicidad
- * pagada con créditos desde «Mi perfil». Al tocarlo se abre un visor a pantalla completa.
+ * Fila de círculos tipo «estados» en la portada: los pagados con créditos desde «Mi perfil» y,
+ * si faltan, fotos al azar de perfiles publicados (ver armarEstados). Al tocar uno se abre un visor
+ * a pantalla completa que lleva a la página de la modelo.
  */
-export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
+export default function Estados({ estados }: { estados: Estado[] }) {
   const [abierto, setAbierto] = useState<number | null>(null);
   const [vistos, setVistos] = useState<Set<string>>(new Set());
   const [progreso, setProgreso] = useState(0);
@@ -31,13 +32,13 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
   const cerrar = useCallback(() => setAbierto(null), []);
   const ir = useCallback(
     (i: number) => {
-      if (i < 0 || i >= perfiles.length) return setAbierto(null);
-      const slug = perfiles[i].slug;
-      setVistos((v) => (v.has(slug) ? v : new Set(v).add(slug)));
+      if (i < 0 || i >= estados.length) return setAbierto(null);
+      const { id } = estados[i];
+      setVistos((v) => (v.has(id) ? v : new Set(v).add(id)));
       setProgreso(0);
       setAbierto(i);
     },
-    [perfiles],
+    [estados],
   );
 
   useEffect(() => {
@@ -69,7 +70,8 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
     };
   }, [abierto, cerrar, ir]);
 
-  const actual = abierto !== null ? perfiles[abierto] : null;
+  const estado = abierto !== null ? estados[abierto] : null;
+  const actual = estado?.perfil;
 
   return (
     <>
@@ -84,10 +86,10 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
           </Link>
         </li>
         )}
-        {perfiles.map((p, i) => {
-          const visto = vistos.has(p.slug);
+        {estados.map(({ id, perfil: p, foto, mini, marcada }, i) => {
+          const visto = vistos.has(id);
           return (
-            <li key={p.slug} className="shrink-0">
+            <li key={id} className="shrink-0">
               <button type="button" onClick={() => ir(i)} className="group flex w-[68px] flex-col items-center gap-1.5 sm:w-20" aria-label={`Ver estado de ${p.nombre}`}>
                 <span
                   className={`rounded-full p-[2.5px] transition group-hover:scale-105 ${
@@ -95,7 +97,7 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
                   }`}
                 >
                   <span className="block rounded-full bg-onix p-[2px]">
-                    <FotoMarcador src={p.foto} mini={p.fotoMini} marcada={p.fotoMarcada} chica tono={p.tono} nombre={p.nombre} className="h-[56px] w-[56px] rounded-full sm:h-16 sm:w-16" />
+                    <FotoMarcador src={foto} mini={mini} marcada={marcada} chica tono={p.tono} nombre={p.nombre} className="h-[56px] w-[56px] rounded-full sm:h-16 sm:w-16" />
                   </span>
                 </span>
                 <span className={`w-full truncate text-center text-[11px] ${visto ? "text-niebla" : "text-marfil"}`}>{p.nombre.split(" ")[0]}</span>
@@ -105,23 +107,23 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
         })}
       </ul>
 
-      {actual && abierto !== null && (
+      {estado && actual && abierto !== null && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-onix/95" role="dialog" aria-modal="true" aria-label={`Estado de ${actual.nombre}`}>
           <div className="relative h-full max-h-[100dvh] w-full max-w-[440px] sm:h-[86vh] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-grafito">
-            <FotoMarcador src={actual.foto} mini={actual.fotoMini} marcada={actual.fotoMarcada} prioridad tono={actual.tono} nombre={actual.nombre} className="absolute inset-0 h-full w-full" />
+            <FotoMarcador src={estado.foto} mini={estado.mini} marcada={estado.marcada} prioridad tono={actual.tono} nombre={actual.nombre} className="absolute inset-0 h-full w-full" />
             <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-onix/80 to-transparent p-3 pb-10">
               <div className="flex gap-1">
-                {perfiles.map((p, i) => (
-                  <span key={p.slug} className="h-0.5 flex-1 overflow-hidden rounded-full bg-marfil/25">
+                {estados.map((e, i) => (
+                  <span key={e.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-marfil/25">
                     <span className="block h-full bg-marfil" style={{ width: `${i < abierto ? 100 : i === abierto ? progreso * 100 : 0}%` }} />
                   </span>
                 ))}
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
+                <Link href={`/modelos/${actual.slug}`} className="min-w-0">
                   <p className="truncate font-display text-xl">{actual.nombre}</p>
                   <p className="text-xs text-niebla">{actual.edad} años · {actual.ciudad}</p>
-                </div>
+                </Link>
                 <button type="button" onClick={cerrar} aria-label="Cerrar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl text-marfil hover:bg-marfil/10">
                   ✕
                 </button>
@@ -132,7 +134,7 @@ export default function Estados({ perfiles }: { perfiles: Perfil[] }) {
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-onix via-onix/70 to-transparent p-5 pt-16">
               <InsigniaVerificado verificado={actual.verificado} />
               <Link href={`/modelos/${actual.slug}`} className="boton w-full">Ver perfil</Link>
-              <p className="font-label text-[10px] tracking-widest text-niebla uppercase">Publicidad · Estado destacado</p>
+              {estado.pagado && <p className="font-label text-[10px] tracking-widest text-niebla uppercase">Publicidad · Estado destacado</p>}
             </div>
           </div>
         </div>
