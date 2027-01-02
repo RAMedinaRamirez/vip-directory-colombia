@@ -23,9 +23,9 @@ export default function FotosAdmin({ tabla, id, fotos = [] }: { tabla: TablaNego
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {fotos.map((f) => (
           <li key={f.id} className={`overflow-hidden rounded-xl border ${f.aprobada ? "border-grafito" : "border-champagne/60"}`}>
-            <a href={urlFoto(tabla, id, f.id)} target="_blank" rel="noopener">
+            <a href={urlFoto(tabla, id, f)} target="_blank" rel="noopener">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={urlFoto(tabla, id, f.id)} alt={f.tipo === "fachada" ? "Fachada" : "Foto del negocio"} className="aspect-[4/3] w-full object-cover" />
+              <img src={urlFoto(tabla, id, f)} alt={f.tipo === "fachada" ? "Fachada" : "Foto del negocio"} className="aspect-[4/3] w-full object-cover" />
             </a>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 p-2 text-sm">
               <span className="w-full text-niebla">{f.tipo === "fachada" ? "Fachada" : "Negocio"} · {f.aprobada ? "aprobada" : "por aprobar"}</span>

@@ -56,7 +56,8 @@ export async function quitarLogoClub(form: FormData) {
   const c = await cargar(form);
   if (c.logo_ruta) {
     await db().actualizar("clubes", c.id, { logo_ruta: null, logo_mime: null });
-    await db().borrarObjetos([c.logo_ruta]);
+    const rutas = rutasDe({ logo_ruta: c.logo_ruta });
+    if (rutas.length) await db().borrarObjetos(rutas);
     await registrarBitacora(null, "club_logo_quitado", `${c.slug} · por ${admin.usuario}`);
   }
   volver(c.estado);

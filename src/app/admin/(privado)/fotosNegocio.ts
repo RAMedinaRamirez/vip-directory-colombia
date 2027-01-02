@@ -5,7 +5,7 @@ import { RUTA_CLUBES } from "@/data/clubes";
 import { RUTA_TIENDAS } from "@/data/tiendas";
 import type { FotoNegocio } from "@/data/negocios";
 import { db, registrarBitacora } from "@/lib/servidor/almacen";
-import { buscarNegocio } from "@/lib/servidor/negocios";
+import { buscarNegocio, rutasDe } from "@/lib/servidor/negocios";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 
 async function cambiar(form: FormData, accion: string, nuevas: (fotos: FotoNegocio[], foto: string) => FotoNegocio[]) {
@@ -16,7 +16,7 @@ async function cambiar(form: FormData, accion: string, nuevas: (fotos: FotoNegoc
   const antes = n.fotos ?? [];
   const fotos = nuevas(antes, String(form.get("foto") ?? ""));
   await db().actualizar(tabla, n.id, { fotos });
-  const borradas = antes.filter((a) => !fotos.some((f) => f.id === a.id)).map((f) => f.ruta);
+  const borradas = rutasDe({ logo_ruta: null, fotos: antes.filter((a) => !fotos.some((f) => f.id === a.id)) });
   if (borradas.length) await db().borrarObjetos(borradas);
   await registrarBitacora(null, accion, `${tabla} · ${n.slug} · por ${admin.usuario}`);
   revalidatePath(`/admin/${tabla}`);

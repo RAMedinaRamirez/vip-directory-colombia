@@ -4,6 +4,7 @@ import TarjetaTienda from "@/components/TarjetaTienda";
 import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
 import { db, type ContactoNegocio, type EstadoTienda, type Tienda } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
+import { urlLogo } from "@/lib/servidor/negocios";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import FotosAdmin from "../FotosAdmin";
 import { eliminarTienda, mostrarTienda, ocultarTienda, quitarLogo } from "./acciones";
@@ -42,7 +43,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
           return (
             <li key={t.id} className="grid gap-6 rounded-2xl border border-grafito p-5 lg:grid-cols-2">
               <div className="h-fit">
-                <TarjetaTienda tienda={{ ...t.datos, logo: t.logo_ruta ? `/api/tiendas/logo/${t.id}` : undefined }} />
+                <TarjetaTienda tienda={{ ...t.datos, logo: urlLogo("tiendas", t) }} />
               </div>
               <div className="space-y-5">
                 <p className="text-sm leading-relaxed text-niebla">
