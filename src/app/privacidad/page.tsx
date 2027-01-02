@@ -54,6 +54,7 @@ export default function Pagina() {
       <S t="5. Cómo los protegemos">
         <p>Los documentos y la fotografía de verificación se cifran antes de guardarse y solo el equipo de revisión puede verlos. Los datos privados se guardan cifrados. Los archivos se almacenan en un servicio privado y no tienen enlaces públicos permanentes.</p>
         <p>Usamos proveedores de alojamiento (Supabase y Cloudflare) que pueden tratar datos fuera de Colombia, en Brasil y Estados Unidos, con medidas de seguridad adecuadas y solo para prestar el servicio.</p>
+        <p>Al registrar un negocio, el texto que escribes en la dirección y la ciudad se envían a Google Maps para sugerirte direcciones. No le enviamos tu nombre, tu correo ni tu dirección IP. Google trata esos datos según su <a className="text-champagne" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>.</p>
       </S>
       <S t="6. Tus derechos">
         <p>Como titular puedes conocer, actualizar y rectificar tus datos, pedir prueba de la autorización, saber cómo se usan, revocar la autorización, pedir la supresión de tus datos y presentar quejas ante la Superintendencia de Industria y Comercio.</p>

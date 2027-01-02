@@ -39,7 +39,8 @@ Desde un computador también funciona: `npx wrangler login`, `npx wrangler secre
    - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`
    - `TWILIO_FROM`: el número (+1…) o el Messaging Service SID (MG…)
    - Mientras no estén estas tres claves, la verificación por SMS no aparece en la página. Se activa sola al agregarlas.
-4. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
+4. Sugerencias de direcciones en «Registrar mi negocio» (opcional): en Google Cloud activa facturación y **Places API (New)**, crea una clave limitada a esa API y ponle una cuota de 300 solicitudes de Autocomplete al día (así no pasa de las 10.000 gratis al mes). Agrégala como **Secret** con el nombre `GOOGLE_MAPS_API_KEY`. Sin ella, la dirección se escribe a mano.
+5. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
 
 Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 
