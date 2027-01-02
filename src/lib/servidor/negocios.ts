@@ -128,13 +128,17 @@ export async function guardarConImagenes(tabla: TablaNegocio, id: string, { logo
   }
 }
 
-/** Todos los archivos de un negocio, para borrarlos con él. */
-export const rutasDe = (n: { logo_ruta: string | null; fotos?: FotoNegocio[] }) => [...(n.logo_ruta ? [n.logo_ruta] : []), ...(n.fotos ?? []).map((f) => f.ruta)];
+/** Los anuncios de prueba usan imágenes incluidas en el sitio («/ejemplo/…»), que no están en el almacenamiento. */
+const incluida = (ruta: string) => ruta.startsWith("/ejemplo/");
 
-export const urlFoto = (tabla: TablaNegocio, id: string, foto: string) => `/api/negocios/${tabla}/${id}/${foto}`;
+/** Todos los archivos de un negocio en el almacenamiento, para borrarlos con él. */
+export const rutasDe = (n: { logo_ruta: string | null; fotos?: FotoNegocio[] }) => [n.logo_ruta, ...(n.fotos ?? []).map((f) => f.ruta)].filter((r) => !!r && !incluida(r)) as string[];
+
+export const urlFoto = (tabla: TablaNegocio, id: string, f: FotoNegocio) => (incluida(f.ruta) ? f.ruta : `/api/negocios/${tabla}/${id}/${f.id}`);
+export const urlLogo = (tabla: TablaNegocio, n: { id: string; logo_ruta: string | null }) => (n.logo_ruta ? (incluida(n.logo_ruta) ? n.logo_ruta : `/api/${tabla}/logo/${n.id}`) : undefined);
 
 export function fotosPublicas(tabla: TablaNegocio, n: { id: string; fotos?: FotoNegocio[] }): FotosPublicas {
-  const urls = (tipo: FotoNegocio["tipo"]) => (n.fotos ?? []).filter((f) => f.aprobada && f.tipo === tipo).map((f) => urlFoto(tabla, n.id, f.id));
+  const urls = (tipo: FotoNegocio["tipo"]) => (n.fotos ?? []).filter((f) => f.aprobada && f.tipo === tipo).map((f) => urlFoto(tabla, n.id, f));
   return { fachada: urls("fachada")[0], fotos: urls("local") };
 }
 

@@ -4,7 +4,7 @@ import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Tienda } from "./almacen";
 import { avisarTienda } from "./avisosAdmin";
 import { ErrorUsuario } from "./errores";
-import { fotosPublicas, guardarConImagenes, leerDatos, leerImagenes, leerResponsable, revisarLimites } from "./negocios";
+import { fotosPublicas, guardarConImagenes, leerDatos, leerImagenes, leerResponsable, revisarLimites, urlLogo } from "./negocios";
 
 /** Registro de sex shops. Se publican al enviarse, sin aprobación (decisión del dueño), pero sus fotos esperan la del administrador; el administrador puede ocultarlas o eliminarlas. */
 export async function crearTienda(form: FormData, ip: string, agente: string) {
@@ -37,7 +37,7 @@ export async function crearTienda(form: FormData, ip: string, agente: string) {
   return { ok: true, slug };
 }
 
-const publica = (t: Tienda): TiendaPublica => ({ ...t.datos, slug: t.slug, logo: t.logo_ruta ? `/api/tiendas/logo/${t.id}` : undefined, ...fotosPublicas("tiendas", t) });
+const publica = (t: Tienda): TiendaPublica => ({ ...t.datos, slug: t.slug, logo: urlLogo("tiendas", t), ...fotosPublicas("tiendas", t) });
 
 /** Tiendas publicadas: todas menos las que ocultó el administrador. */
 export async function tiendasPublicas(): Promise<TiendaPublica[]> {

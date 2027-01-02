@@ -5,7 +5,7 @@ import TarjetaClub from "@/components/TarjetaClub";
 import { RUTA_CLUBES, RUTA_REGISTRO_CLUB } from "@/data/clubes";
 import { db, type ContactoNegocio, type EstadoClub } from "@/lib/servidor/almacen";
 import { descifrarTexto } from "@/lib/servidor/cifrado";
-import { logoClub } from "@/lib/servidor/clubes";
+import { urlLogo } from "@/lib/servidor/negocios";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { cambiarEstadoClub, eliminarClub, quitarLogoClub } from "./acciones";
 import FotosAdmin from "../FotosAdmin";
@@ -42,7 +42,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
           return (
           <li key={c.id} className="rounded-2xl border border-grafito p-5">
             <div className="grid gap-6 lg:grid-cols-2">
-              <TarjetaClub club={{ ...c.datos, logo: logoClub(c) }} />
+              <TarjetaClub club={{ ...c.datos, logo: urlLogo("clubes", c) }} />
               <div className="space-y-4">
                 <p className="text-sm leading-relaxed text-niebla">
                   {contacto ? <>Registró: <span className="text-marfil">{contacto.nombre}</span>{contacto.correo && ` · ${contacto.correo}`}</> : <>Lo agregó {c.creado_por}</>}<br />

@@ -4,7 +4,7 @@ import { slugify } from "@/lib/slug";
 import { ahora, db, nuevoId, registrarBitacora, type Club } from "./almacen";
 import { avisarClub } from "./avisosAdmin";
 import { ErrorUsuario } from "./errores";
-import { fotosPublicas, guardarConImagenes, leerDatos, leerImagenes, leerResponsable, revisarLimites } from "./negocios";
+import { fotosPublicas, guardarConImagenes, leerDatos, leerImagenes, leerResponsable, revisarLimites, urlLogo } from "./negocios";
 
 export async function slugLibre(nombre: string): Promise<string> {
   const base = slugify(nombre);
@@ -40,8 +40,7 @@ export async function crearClub(form: FormData, ip: string, agente: string) {
   return { ok: true, slug };
 }
 
-export const logoClub = (c: Club) => (c.logo_ruta ? `/api/clubes/logo/${c.id}` : undefined);
-const publico = (c: Club): ClubPublico => ({ ...c.datos, slug: c.slug, logo: logoClub(c), ...fotosPublicas("clubes", c) });
+const publico = (c: Club): ClubPublico => ({ ...c.datos, slug: c.slug, logo: urlLogo("clubes", c), ...fotosPublicas("clubes", c) });
 
 export async function clubesPublicos(): Promise<ClubPublico[]> {
   return (await db().buscar("clubes", { estado: "publicado" }, { campo: "creado", desc: true })).map(publico);

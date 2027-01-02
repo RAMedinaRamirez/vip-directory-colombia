@@ -44,7 +44,8 @@ export async function quitarLogo(form: FormData) {
   const t = await cargar(form);
   if (t.logo_ruta) {
     await db().actualizar("tiendas", t.id, { logo_ruta: null, logo_mime: null });
-    await db().borrarObjetos([t.logo_ruta]);
+    const rutas = rutasDe({ logo_ruta: t.logo_ruta });
+    if (rutas.length) await db().borrarObjetos(rutas);
     await registrarBitacora(null, "tienda_logo_quitado", `${t.slug} · por ${admin.usuario}`);
   }
   volver(t.estado);
