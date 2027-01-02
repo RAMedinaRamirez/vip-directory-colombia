@@ -9,7 +9,7 @@ import { normalizarCorreo } from "./cuentas";
 import { ErrorUsuario } from "./errores";
 import { enviarCorreo } from "./mensajes";
 
-/* Clientes que se registran con alias y correo confirmado para escribir reseñas. No tienen contraseña ni acceso a nada más. */
+/* Clientes que se registran con alias y correo confirmado (con un código o con Google) para escribir reseñas. No tienen contraseña ni acceso a nada más. */
 
 const COOKIE = "vip_cliente";
 const DURACION_MS = 90 * 24 * 3600_000;
@@ -40,13 +40,19 @@ export async function aliasCliente(): Promise<string | null> {
   }
 }
 
-function datosRegistro(c: Record<string, unknown>) {
+/** Alias y aceptación: lo que se exige siempre, sin importar cómo se confirmó el correo. */
+export function aliasAceptado(c: Record<string, unknown>): string {
   const alias = String(c.alias ?? "").replace(/\s+/g, " ").trim();
-  const correo = normalizarCorreo(c.correo);
   if (alias.length < L.aliasMin || alias.length > L.aliasMax) throw new ErrorUsuario(`Escribe un alias de ${L.aliasMin} a ${L.aliasMax} letras.`);
   if (tieneContacto(alias)) throw new ErrorUsuario("El alias se publica: no uses tu correo, un enlace ni un teléfono.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) throw new ErrorUsuario("Revisa tu correo.");
   if (c.acepto !== true) throw new ErrorUsuario("Confirma que eres mayor de edad y acepta la Política de privacidad.");
+  return alias;
+}
+
+function datosRegistro(c: Record<string, unknown>) {
+  const correo = normalizarCorreo(c.correo);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) throw new ErrorUsuario("Revisa tu correo.");
+  const alias = aliasAceptado(c);
   return { alias, correo, correo_huella: huella(correo) };
 }
 
@@ -93,11 +99,29 @@ export async function confirmarCliente(c: Record<string, unknown>, ip: string) {
   }
   await db().actualizar("codigos_clientes", x.id, { usado: true });
 
+  return registrarCliente(alias, correo, ip);
+}
+
+/** Crea el cliente (o actualiza el alias del que ya existía) y abre su sesión. Solo con el correo ya confirmado. */
+export async function registrarCliente(alias: string, correo: string, ip: string) {
+  const correo_huella = huella(correo);
   const [previo] = await db().buscar("clientes", { correo_huella });
   const id = previo?.id ?? nuevoId();
   if (previo) await db().actualizar("clientes", id, { alias, version_privacidad: VERSION_PRIVACIDAD });
   else await db().insertar("clientes", [{ id, creado: ahora(), alias, correo_huella, correo_cifrado: cifrarTexto(correo), version_privacidad: VERSION_PRIVACIDAD, ip }]);
+  await abrirSesion(id);
+  return { alias };
+}
 
+/** Si el correo ya confirmado es de un cliente registrado, abre su sesión con el alias que ya tenía. */
+export async function ingresarCliente(correo: string): Promise<boolean> {
+  const [previo] = await db().buscar("clientes", { correo_huella: huella(correo) });
+  if (!previo) return false;
+  await abrirSesion(previo.id);
+  return true;
+}
+
+async function abrirSesion(id: string) {
   const exp = String(Date.now() + DURACION_MS);
   (await cookies()).set(COOKIE, `${id}.${exp}.${firmar(`cliente:${id}:${exp}`)}`, {
     httpOnly: true,
@@ -106,7 +130,6 @@ export async function confirmarCliente(c: Record<string, unknown>, ip: string) {
     path: "/",
     maxAge: DURACION_MS / 1000,
   });
-  return { alias };
 }
 
 export async function salirCliente() {

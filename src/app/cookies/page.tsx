@@ -9,6 +9,7 @@ const usadas = [
   ["vipdc-mayor-de-edad", "Almacenamiento local del navegador", "Recordar que confirmaste tener 18 años o más, con la fecha en que lo hiciste", "Hasta que borres los datos del sitio en tu navegador"],
   ["vip_cuenta", "Cookie de sesión de la cuenta", "Mantener tu sesión iniciada en «Mi perfil»", "30 días desde que ingresas, o hasta que cierres sesión"],
   ["vip_cliente", "Cookie de sesión del cliente", "Recordar que te registraste con tu alias para escribir reseñas", "90 días desde que te registras, o hasta que elijas «Salir»"],
+  ["vip_google", "Cookie temporal del ingreso con Google", "Si eliges «Continuar con Google», comprobar que la respuesta de Google es para ti y volver al perfil donde estabas. Va cifrada", "10 minutos, o hasta que termines el registro"],
   ["vip-referido", "Almacenamiento local del navegador", "Si llegas con un enlace de referido, recordar qué perfil te invitó para sumarle su saldo de regalo", "Lo tenemos en cuenta 30 días; queda guardado hasta que borres los datos del sitio"],
   ["vip_admin", "Cookie de sesión del equipo", "Mantener la sesión del equipo que administra el sitio. No se crea a visitantes ni a modelos", "8 horas, o hasta cerrar sesión"],
 ];
@@ -49,10 +50,13 @@ export default function Pagina() {
         </ul>
       </S>
       <S t="Qué no usamos">
-        <p>No usamos cookies de analítica, publicidad ni redes sociales, y no compartimos datos de navegación con terceros, salvo con Google si decides abrir un mapa. Si algún día las usamos, te pediremos permiso antes de activarlas y podrás rechazarlas con la misma facilidad con que las aceptas.</p>
+        <p>No usamos cookies de analítica, publicidad ni redes sociales, y no compartimos datos de navegación con terceros, salvo con Google si decides abrir un mapa o continuar con tu cuenta de Google. Si algún día las usamos, te pediremos permiso antes de activarlas y podrás rechazarlas con la misma facilidad con que las aceptas.</p>
       </S>
       <S t="Mapas de Google">
         <p>Las páginas de los negocios pueden mostrar un mapa de Google. No se carga solo: aparece cuando pulsas «Ver el mapa aquí». Desde ese momento Google recibe datos de tu navegador, como la dirección IP, y puede usar sus propias cookies según su política de privacidad.</p>
+      </S>
+      <S t="Continuar con Google">
+        <p>Los clientes que escriben reseñas pueden confirmar su correo con su cuenta de Google. Es opcional y nada de Google se carga antes de pulsar «Continuar con Google». Al pulsarlo pasas a una página de Google, que usa sus propias cookies según su política de privacidad.</p>
       </S>
       <S t="Pagos">
         <p>Las recargas de saldo se hacen por transferencia Bre-B desde la aplicación de tu banco o billetera. No usamos una pasarela de pagos en el sitio, así que recargar no agrega cookies en tu navegador.</p>

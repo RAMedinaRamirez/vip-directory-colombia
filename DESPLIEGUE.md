@@ -44,6 +44,17 @@ Desde un computador también funciona: `npx wrangler login`, `npx wrangler secre
 
 Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 
+### Continuar con Google (opcional, solo clientes que escriben reseñas)
+
+El botón aparece solo cuando existen las dos claves; sin ellas todo sigue igual, con el código por correo.
+
+1. En [Google Auth Platform](https://console.cloud.google.com/auth/clients) crea un cliente de tipo **Aplicación web** con esta única URI de redireccionamiento autorizada: `https://directoriovip.com/api/clientes/google/vuelta`. No hacen falta orígenes de JavaScript.
+2. Público: **Externo** y estado **En producción**. No pidas permisos adicionales: el sitio solo usa `openid` y `email`, que no son sensibles.
+3. En Cloudflare, tipo **Secret**: `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Nunca en el repositorio ni en un chat.
+4. `/api/salud` debe decir `google: configurado`.
+
+Google borra los clientes sin uso durante 6 meses (avisa 30 días antes). Si cambias `SITIO_URL`, cambia también la URI en Google.
+
 ## Cómo funciona
 - `/registro`: los datos privados se guardan cifrados (AES-256-GCM); documentos y selfie se cifran antes de subirse; fotos y videos van directo al bucket privado con URL firmada.
 - Ningún perfil aparece en el directorio hasta que el administrador lo aprueba en `/admin` marcando que comprobó edad, identidad y contenido. La base de datos impide `aprobado` sin `edad_verificada`.
