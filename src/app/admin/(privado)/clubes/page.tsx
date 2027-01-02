@@ -8,6 +8,7 @@ import { descifrarTexto } from "@/lib/servidor/cifrado";
 import { logoClub } from "@/lib/servidor/clubes";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 import { cambiarEstadoClub, eliminarClub, quitarLogoClub } from "./acciones";
+import FotosAdmin from "../FotosAdmin";
 import FormularioClub from "./FormularioClub";
 
 const estados: Array<[EstadoClub, string]> = [["pendiente", "Por revisar"], ["publicado", "Publicados"], ["oculto", "Ocultos"]];
@@ -49,6 +50,8 @@ async function Lista({ searchParams }: { searchParams: Promise<{ estado?: string
                   {c.consentimientos.length > 0 && <><br />Aceptó {c.consentimientos.length} autorizaciones: {c.consentimientos.map((x) => `${x.documento} (${x.version})`).join(", ")}</>}
                 </p>
                 <EnlacesNegocio titulo={`Contacto de ${c.datos.nombre}`} negocio={c.datos} />
+                <FotosAdmin tabla="clubes" id={c.id} fotos={c.fotos} />
+                {c.estado === "pendiente" && c.fotos?.length > 0 && <p className="text-sm text-niebla">Al publicar el lugar también apruebas las fotos que queden.</p>}
                 <div className="flex flex-wrap items-center gap-3">
                   <form action={cambiarEstadoClub}>
                     <input type="hidden" name="id" value={c.id} />

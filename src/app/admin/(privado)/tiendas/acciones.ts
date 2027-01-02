@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { RUTA_TIENDAS } from "@/data/tiendas";
 import { ahora, db, registrarBitacora, type Tienda } from "@/lib/servidor/almacen";
+import { rutasDe } from "@/lib/servidor/negocios";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 
 async function cargar(form: FormData): Promise<Tienda> {
@@ -53,7 +54,8 @@ export async function eliminarTienda(form: FormData) {
   const admin = await exigirAdmin();
   const t = await cargar(form);
   if (form.get("confirmar") !== "ELIMINAR") volver(t.estado, "eliminar");
-  if (t.logo_ruta) await db().borrarObjetos([t.logo_ruta]);
+  const rutas = rutasDe(t);
+  if (rutas.length) await db().borrarObjetos(rutas);
   await db().borrar("tiendas", t.id);
   await registrarBitacora(null, "tienda_eliminada", `${t.slug} · por ${admin.usuario}`);
   volver(t.estado);

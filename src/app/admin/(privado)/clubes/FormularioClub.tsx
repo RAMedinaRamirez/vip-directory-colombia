@@ -45,6 +45,7 @@ export default function FormularioClub({ id = "", datos }: { id?: string; datos?
       {campo("telefono", "Otro teléfono", 20, { type: "tel" })}
       {campo("sitio", "Página web", 200, { inputMode: "url", autoCapitalize: "none" })}
       {campo("instagram", "Instagram", 80, { autoCapitalize: "none" })}
+      {campo("correo", "Correo público", 120, { type: "email", autoCapitalize: "none" })}
       <div className="sm:col-span-2">
         {error && <p role="alert" className="mb-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
         <button type="submit" className="boton" disabled={guardando}>{guardando ? "Guardando…" : id ? "Guardar cambios" : "Publicar lugar"}</button>

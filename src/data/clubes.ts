@@ -1,12 +1,13 @@
 import { ciudadValida } from "./colombia";
 import { VERSION_PRIVACIDAD, VERSION_TERMINOS } from "./legal";
+import { normalizarCorreo, type FotosPublicas } from "./negocios";
 import { normalizarFijo, normalizarInstagram, normalizarSitio, RUTA_REGISTRO_NEGOCIO } from "./tiendas";
 import { normalizarTelefono } from "@/lib/telefono";
 import { slugify } from "@/lib/slug";
 
 /**
  * Clubes y reservados: son establecimientos, no personas. Se registran con el mismo formulario de los sex shops y el
- * administrador los publica. Solo llevan información del local y un logo: sin fotos y sin perfiles de quienes trabajan allí.
+ * administrador los publica. Llevan información, logo y fotos del local: nunca fotos ni perfiles de quienes trabajan allí.
  */
 
 export const RUTA_CLUBES = "/clubes";
@@ -33,13 +34,15 @@ export interface DatosClub {
   telefono: string;
   sitio: string;
   instagram: string;
+  /** Solo si quien registra marcó que se puede mostrar. */
+  correo?: string;
 }
 
-export type ClubPublico = DatosClub & { slug: string; logo?: string };
+export type ClubPublico = DatosClub & FotosPublicas & { slug: string; logo?: string };
 
 export const consentimientosClub = [
-  { id: "representa", texto: "Soy mayor de 18 años y estoy autorizado para registrar este lugar.", doc: "Declaración de representación del lugar", version: "v1.0" },
-  { id: "solo_lugar", texto: "Este registro es de un establecimiento. No anuncia personas ni servicios personales, y en el lugar no entran ni trabajan menores de 18 años.", doc: "Declaración de establecimiento", version: "v1.0" },
+  { id: "representa", texto: "Soy mayor de 18 años y estoy autorizado para registrar este lugar y usar su logo y sus fotos.", doc: "Declaración de representación del lugar", version: "v1.1" },
+  { id: "solo_lugar", texto: "Este registro es de un establecimiento. No anuncia ni muestra personas, no ofrece servicios personales y en el lugar no entran ni trabajan menores de 18 años.", doc: "Declaración de establecimiento", version: "v1.1" },
   { id: "datos", texto: "Acepto los Términos y condiciones y autorizo el tratamiento de los datos de contacto según la Política de privacidad.", doc: "Términos y Política de tratamiento de datos", version: `${VERSION_TERMINOS} / ${VERSION_PRIVACIDAD}` },
 ] as const;
 
@@ -66,6 +69,8 @@ export function validarClub(c: Record<string, unknown>): { error: string } | { c
   if (sitio === null) return { error: "Revisa la dirección de la página web." };
   const instagram = normalizarInstagram(c.instagram);
   if (instagram === null) return { error: "Revisa el usuario de Instagram." };
-  if (!whatsapp && !telefono && !sitio && !instagram) return { error: "Agrega al menos un medio de contacto." };
-  return { club: { nombre, tipo, descripcion, departamento, ciudad, direccion, horario: txt(c.horario, 80), whatsapp, telefono, sitio, instagram } };
+  const correo = normalizarCorreo(c.correo);
+  if (correo === null) return { error: "Revisa el correo." };
+  if (!whatsapp && !telefono && !sitio && !instagram && !correo) return { error: "Agrega al menos un medio de contacto." };
+  return { club: { nombre, tipo, descripcion, departamento, ciudad, direccion, horario: txt(c.horario, 80), whatsapp, telefono, sitio, instagram, correo } };
 }

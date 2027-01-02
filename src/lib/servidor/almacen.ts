@@ -1,4 +1,5 @@
 import "server-only";
+import type { FotoNegocio } from "@/data/negocios";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -253,6 +254,8 @@ export interface Tienda {
   consentimientos: Array<{ clave: string; documento: string; version: string; texto: string; registrado_en: string }>;
   logo_ruta: string | null;
   logo_mime: string | null;
+  /** Fotos del negocio, sin personas. Solo se ven las aprobadas. */
+  fotos: FotoNegocio[];
   revisado_en: string | null;
   revisado_por: string | null;
   publicado_en: string | null;
@@ -269,7 +272,7 @@ export interface ContactoNegocio {
 
 export type EstadoClub = "pendiente" | "publicado" | "oculto";
 
-/** Club o reservado. Es un establecimiento: no tiene fotos ni perfiles de personas, solo un logo opcional. */
+/** Club o reservado. Es un establecimiento: no tiene fotos ni perfiles de personas. */
 export interface Club {
   id: string;
   creado: string;
@@ -283,6 +286,8 @@ export interface Club {
   consentimientos: Tienda["consentimientos"];
   logo_ruta: string | null;
   logo_mime: string | null;
+  /** Fotos del negocio, sin personas. Solo se ven las aprobadas. */
+  fotos: FotoNegocio[];
   ip: string | null;
   user_agent: string | null;
 }

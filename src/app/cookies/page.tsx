@@ -49,7 +49,10 @@ export default function Pagina() {
         </ul>
       </S>
       <S t="Qué no usamos">
-        <p>No usamos cookies de analítica, publicidad ni redes sociales, y no compartimos datos de navegación con terceros. Si algún día las usamos, te pediremos permiso antes de activarlas y podrás rechazarlas con la misma facilidad con que las aceptas.</p>
+        <p>No usamos cookies de analítica, publicidad ni redes sociales, y no compartimos datos de navegación con terceros, salvo con Google si decides abrir un mapa. Si algún día las usamos, te pediremos permiso antes de activarlas y podrás rechazarlas con la misma facilidad con que las aceptas.</p>
+      </S>
+      <S t="Mapas de Google">
+        <p>Las páginas de los negocios pueden mostrar un mapa de Google. No se carga solo: aparece cuando pulsas «Ver el mapa aquí». Desde ese momento Google recibe datos de tu navegador, como la dirección IP, y puede usar sus propias cookies según su política de privacidad.</p>
       </S>
       <S t="Pagos">
         <p>Las recargas de saldo se hacen por transferencia Bre-B desde la aplicación de tu banco o billetera. No usamos una pasarela de pagos en el sitio, así que recargar no agrega cookies en tu navegador.</p>
