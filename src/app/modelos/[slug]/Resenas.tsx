@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Estrellas } from "@/components/Estrellas";
 import TarjetaResena from "@/components/TarjetaResena";
-import RegistroCliente from "./RegistroCliente";
+import RegistroCliente, { type IngresoGoogle } from "./RegistroCliente";
 import { avisarSesion } from "@/lib/useSesion";
 import { LIMITES_RESENA as L, resumen, type ResenaPublica } from "@/data/resenas";
 
 const POR_TANDA = 6;
 const nombresNota = ["", "Mala", "Regular", "Buena", "Muy buena", "Excelente"];
 
-export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: string; nombre: string; lista: ResenaPublica[]; aliasInicial: string | null }) {
+export default function Resenas({ slug, nombre, lista, aliasInicial, google }: { slug: string; nombre: string; lista: ResenaPublica[]; aliasInicial: string | null; google?: IngresoGoogle }) {
   const [alias, setAlias] = useState(aliasInicial);
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(!!google?.vuelta);
   const [nota, setNota] = useState(0);
   const [texto, setTexto] = useState("");
   const [enviado, setEnviado] = useState(false);
@@ -20,6 +20,13 @@ export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: s
   const [error, setError] = useState("");
   const [visibles, setVisibles] = useState(POR_TANDA);
   const r = resumen(lista);
+
+  // Al volver de Google se abre el formulario; se baja hasta él y se limpia la dirección para que al recargar no se repita.
+  useEffect(() => {
+    if (!google?.vuelta) return;
+    window.history.replaceState(null, "", `${window.location.pathname}#resenas`);
+    document.getElementById("resenas")?.scrollIntoView();
+  }, [google?.vuelta]);
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,7 +81,7 @@ export default function Resenas({ slug, nombre, lista, aliasInicial }: { slug: s
         </p>
       )}
 
-      {abierto && !alias && <RegistroCliente onListo={(a) => { setAlias(a); avisarSesion(); }} onCancelar={() => setAbierto(false)} />}
+      {abierto && !alias && <RegistroCliente slug={slug} google={google} onListo={(a) => { setAlias(a); avisarSesion(); }} onCancelar={() => setAbierto(false)} />}
 
       {abierto && alias && !enviado && (
         <form onSubmit={enviar} className="mb-8 max-w-2xl space-y-5 rounded-2xl border border-champagne/30 bg-carbon p-5 sm:p-6">

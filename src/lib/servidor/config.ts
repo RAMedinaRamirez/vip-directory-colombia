@@ -18,6 +18,9 @@ export const config = {
   get correoRemitente() { return process.env.CORREO_REMITENTE ?? ""; },
   /** Dirección pública del sitio, para los enlaces de los correos. */
   get sitioUrl() { return (process.env.SITIO_URL || "https://directoriovip.com").replace(/\/$/, ""); },
+  /** Ingreso con Google, solo para clientes que escriben reseñas. Sin las dos claves el botón no aparece. */
+  get googleId() { return (process.env.GOOGLE_CLIENT_ID ?? "").trim(); },
+  get googleSecreto() { return (process.env.GOOGLE_CLIENT_SECRET ?? "").trim(); },
   get twilioSid() { return process.env.TWILIO_ACCOUNT_SID ?? ""; },
   get twilioToken() { return process.env.TWILIO_AUTH_TOKEN ?? ""; },
   /** Número de Twilio (+1…) o Messaging Service SID (MG…). */
