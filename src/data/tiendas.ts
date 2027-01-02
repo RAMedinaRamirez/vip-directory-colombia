@@ -1,5 +1,6 @@
 import { ciudadValida } from "./colombia";
 import { VERSION_PRIVACIDAD, VERSION_TERMINOS } from "./legal";
+import { normalizarCorreo, type FotosPublicas } from "./negocios";
 import { normalizarTelefono } from "@/lib/telefono";
 import { slugify } from "@/lib/slug";
 
@@ -27,7 +28,7 @@ export const envios = [
 ] as const;
 export type Envios = (typeof envios)[number]["clave"];
 
-/** Lo que se publica de la tienda. No hay edad, medidas, servicios ni galería. */
+/** Lo que se publica de la tienda. No hay edad, medidas ni servicios. */
 export interface DatosTienda {
   nombre: string;
   descripcion: string;
@@ -43,14 +44,16 @@ export interface DatosTienda {
   telefono: string;
   sitio: string;
   instagram: string;
+  /** Solo si quien registra marcó que se puede mostrar. */
+  correo?: string;
 }
 
 /** Tienda aprobada, lista para mostrar. */
-export type TiendaPublica = DatosTienda & { slug: string; logo?: string };
+export type TiendaPublica = DatosTienda & FotosPublicas & { slug: string; logo?: string };
 
 export const consentimientosTienda = [
-  { id: "representa", texto: "Soy mayor de 18 años y estoy autorizado para registrar esta tienda.", doc: "Declaración de representación de la tienda", version: "v1.0" },
-  { id: "solo_tienda", texto: "Este registro es de una tienda de productos. No anuncia personas ni servicios personales, y solo vende a mayores de 18 años.", doc: "Declaración de tienda de productos", version: "v1.0" },
+  { id: "representa", texto: "Soy mayor de 18 años y estoy autorizado para registrar esta tienda y usar su logo y sus fotos.", doc: "Declaración de representación de la tienda", version: "v1.1" },
+  { id: "solo_tienda", texto: "Este registro es de una tienda de productos. No anuncia ni muestra personas, no ofrece servicios personales y solo vende a mayores de 18 años.", doc: "Declaración de tienda de productos", version: "v1.1" },
   { id: "datos", texto: "Acepto los Términos y condiciones y autorizo el tratamiento de los datos de contacto según la Política de privacidad.", doc: "Términos y Política de tratamiento de datos", version: `${VERSION_TERMINOS} / ${VERSION_PRIVACIDAD}` },
 ] as const;
 
@@ -107,11 +110,13 @@ export function validarTienda(c: Record<string, unknown>): { error: string } | {
   if (sitio === null) return { error: "Revisa la dirección de la página web." };
   const instagram = normalizarInstagram(c.instagram);
   if (instagram === null) return { error: "Revisa el usuario de Instagram." };
+  const correo = normalizarCorreo(c.correo);
+  if (correo === null) return { error: "Revisa el correo." };
   const productos = Array.isArray(c.productos) ? productosTienda.filter((p) => (c.productos as unknown[]).includes(p)) : [];
   return {
     tienda: {
       nombre, descripcion, productos, modalidad, departamento, ciudad, direccion,
-      horario: modalidad === "fisica" ? txt(c.horario, 80) : "", envios: envio, whatsapp, telefono, sitio, instagram,
+      horario: modalidad === "fisica" ? txt(c.horario, 80) : "", envios: envio, whatsapp, telefono, sitio, instagram, correo,
     },
   };
 }

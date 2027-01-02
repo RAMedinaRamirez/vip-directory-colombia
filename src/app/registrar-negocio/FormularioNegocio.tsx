@@ -8,7 +8,9 @@ import TarjetaClub from "@/components/TarjetaClub";
 import { consentimientosClub, RUTA_CLUBES, tiposClub, validarClub, type TipoClub } from "@/data/clubes";
 import { consentimientosTienda, envios, modalidades, productosTienda, RUTA_TIENDAS, validarTienda, type Envios, type Modalidad } from "@/data/tiendas";
 import { Campo, Seccion } from "../registro/CamposPerfil";
-import { prepararLogo } from "./prepararLogo";
+import { CONSENTIMIENTO_CORREO, MAX_FOTOS, normalizarCorreo } from "@/data/negocios";
+import EspacioFoto, { type Imagen } from "./EspacioFoto";
+import { prepararFoto, prepararLogo } from "./prepararImagen";
 
 const opcion = (activa: boolean) =>
   `cursor-pointer rounded-xl border transition has-focus-visible:ring-2 has-focus-visible:ring-champagne ${activa ? "border-champagne bg-champagne/10 text-champagne-claro" : "border-grafito hover:border-champagne/50"}`;
@@ -26,9 +28,13 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
   const autorizaciones = club ? consentimientosClub : consentimientosTienda;
   const [f, setF] = useState({
     nombre: "", descripcion: "", productos: [] as string[], tipo: "" as TipoClub | "", modalidad: "" as Modalidad | "", departamento: "", ciudad: "", direccion: "", horario: "",
-    envios: "" as Envios | "", whatsapp: "", telefono: "", sitio: "", instagram: "", contactoNombre: "", contactoCorreo: "", empresa_fax: "",
+    envios: "" as Envios | "", whatsapp: "", telefono: "", sitio: "", instagram: "", contactoNombre: "", contactoCorreo: "", correoVisible: false, empresa_fax: "",
   });
-  const [logo, setLogo] = useState<{ archivo: Blob; url: string } | null>(null);
+  const fisica = club || f.modalidad === "fisica";
+  const [logo, setLogo] = useState<Imagen | null>(null);
+  const [fachada, setFachada] = useState<Imagen | null>(null);
+  const [fotos, setFotos] = useState<Imagen[]>([]);
+  const [errorFotos, setErrorFotos] = useState("");
   const [aceptados, setAceptados] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [errorLogo, setErrorLogo] = useState("");
@@ -52,11 +58,31 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
     }
   }
 
+  async function elegirFotos(archivos: File[], esFachada: boolean) {
+    setErrorFotos("");
+    const libres = esFachada ? 1 : MAX_FOTOS - fotos.length;
+    if (archivos.length > libres) setErrorFotos(`Puedes subir hasta ${MAX_FOTOS} fotos del negocio. Agregamos las primeras.`);
+    for (const a of archivos.slice(0, libres)) {
+      try {
+        const archivo = await prepararFoto(a);
+        const nueva = { archivo, url: URL.createObjectURL(archivo) };
+        if (esFachada) setFachada(nueva);
+        else setFotos((s) => (s.length < MAX_FOTOS ? [...s, nueva] : s));
+      } catch (x) {
+        setErrorFotos(x instanceof Error ? x.message : "No pudimos leer esta imagen.");
+      }
+    }
+  }
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const v = club ? validarClub(f) : validarTienda(f);
+    const correo = normalizarCorreo(f.contactoCorreo);
+    const datos = { ...f, correo: f.correoVisible ? correo : "" };
+    const v = club ? validarClub(datos) : validarTienda(datos);
     if ("error" in v) return setError(v.error);
     if (f.contactoNombre.trim().length < 3) return setError("Escribe el nombre de quien registra el negocio.");
+    if (correo === null) return setError("Revisa tu correo.");
+    if (f.correoVisible && !correo) return setError("Escribe el correo que quieres mostrar en el anuncio o desmarca la casilla.");
     if (autorizaciones.some((c) => !aceptados[c.id])) return setError("Para enviar el registro debes aceptar las tres autorizaciones.");
     setError("");
     setEnviando(true);
@@ -64,6 +90,8 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
       const cuerpo = new FormData();
       cuerpo.set("datos", JSON.stringify({ ...f, aceptados }));
       if (logo) cuerpo.set("logo", logo.archivo, "logo");
+      if (fisica && fachada) cuerpo.set("fachada", fachada.archivo, "fachada");
+      for (const x of fotos) cuerpo.append("foto", x.archivo, "foto");
       const r = await fetch(club ? "/api/clubes" : "/api/tiendas", { method: "POST", body: cuerpo });
       const d = (await r.json().catch(() => ({}))) as { error?: string; slug?: string };
       if (!r.ok || !d.slug) throw new Error(d.error ?? "No se pudo enviar. Intenta de nuevo.");
@@ -92,7 +120,7 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
       <div className="mx-auto max-w-xl px-5 pt-16 text-center">
         <h1 className="font-display text-5xl">Tu tienda ya está publicada</h1>
         <p className="mt-5 text-lg leading-relaxed text-niebla">
-          {f.nombre} ya aparece en la página de sex shops. Si necesitas cambiar o retirar el anuncio, escríbenos desde{" "}
+          {f.nombre} ya aparece en la página de sex shops.{(fotos.length > 0 || (fisica && fachada)) && " Las fotos se verán cuando las revisemos."} Si necesitas cambiar o retirar el anuncio, escríbenos desde{" "}
           <Link href="/ayuda" className="text-champagne hover:underline">Ayuda</Link>.
         </p>
         <Link href={`${RUTA_TIENDAS}/${enviado}`} className="boton mt-8">Ver mi tienda</Link>
@@ -100,13 +128,13 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
     );
   }
 
-  const fisica = club || f.modalidad === "fisica";
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10">
       <h1 className="font-display text-4xl text-balance sm:text-5xl">Registrar mi negocio</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-niebla">
         Es gratis y no necesitas crear una cuenta ni enviar documentos.
-        {negocio && (club ? " Revisamos los datos del lugar antes de publicarlo." : " El anuncio se publica apenas envías el formulario.")}
+        {negocio && (club ? " Revisamos los datos del lugar antes de publicarlo." : " El anuncio se publica apenas envías el formulario.")}{" "}
+        <Link href="/registrar-negocio/ejemplo" target="_blank" className="text-champagne hover:underline">Mira un ejemplo</Link>.
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -222,6 +250,30 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
             </div>
           </Seccion>
 
+          {(club || f.modalidad) && (
+          <Seccion titulo="Fotos del negocio" ayuda={`Opcional. Muestra el ${club ? "lugar" : "local o los productos"}, sin personas. Revisamos las fotos antes de mostrarlas en el anuncio.`}>
+            <div className="grid gap-5">
+              {fisica && (
+                <div>
+                  <p className="etiqueta">Fachada</p>
+                  <div className="sm:max-w-md">
+                    <EspacioFoto titulo={fachada ? "Foto de la fachada" : "Subir foto de la fachada"} ancho imagen={fachada} onElegir={(a) => void elegirFotos(a, true)} onQuitar={() => setFachada(null)} />
+                  </div>
+                  <p className="mt-1 text-sm text-niebla">La entrada vista desde la calle, para que los clientes reconozcan el lugar.</p>
+                </div>
+              )}
+              <div>
+                <p className="etiqueta">{fisica ? "Más fotos" : "Fotos"} ({fotos.length} de {MAX_FOTOS})</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {fotos.map((x, i) => <EspacioFoto key={x.url} titulo={`Foto ${i + 1}`} imagen={x} onQuitar={() => setFotos((s) => s.filter((y) => y !== x))} />)}
+                  {fotos.length < MAX_FOTOS && <EspacioFoto titulo="Subir fotos" varias onElegir={(a) => void elegirFotos(a, false)} />}
+                </div>
+              </div>
+              {errorFotos && <p role="alert" className="text-sm text-red-200">{errorFotos}</p>}
+            </div>
+          </Seccion>
+          )}
+
           <Seccion titulo="Contacto para clientes" ayuda={club ? "Se publica en el anuncio. Agrega al menos uno." : "Se publica en el anuncio de la tienda."}>
             <div className="grid gap-5 sm:grid-cols-2">
               <Campo id="t-wa" etiqueta={club ? "WhatsApp" : "WhatsApp *"}><input id="t-wa" type="tel" className="campo" maxLength={20} placeholder="300 000 0000" value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} /></Campo>
@@ -231,10 +283,14 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
             </div>
           </Seccion>
 
-          <Seccion titulo="Quién registra el negocio" ayuda="Es privado. Solo lo usamos para hablar contigo sobre el registro.">
+          <Seccion titulo="Quién registra el negocio" ayuda="Tu nombre es privado. Tu correo también, a menos que marques la casilla.">
             <div className="grid gap-5 sm:grid-cols-2">
               <Campo id="t-cn" etiqueta="Tu nombre *"><input id="t-cn" className="campo" maxLength={80} autoComplete="name" value={f.contactoNombre} onChange={(e) => set("contactoNombre", e.target.value)} /></Campo>
               <Campo id="t-cc" etiqueta="Tu correo" ayuda="Opcional, por si necesitamos escribirte."><input id="t-cc" type="email" className="campo" maxLength={120} autoComplete="email" value={f.contactoCorreo} onChange={(e) => set("contactoCorreo", e.target.value)} /></Campo>
+              <label className="flex cursor-pointer gap-3 text-sm leading-relaxed sm:col-span-2">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-champagne" checked={f.correoVisible} onChange={(e) => set("correoVisible", e.target.checked)} />
+                <span>{CONSENTIMIENTO_CORREO.texto}</span>
+              </label>
             </div>
             <div className="hidden" aria-hidden="true">
               <label>No llenar<input tabIndex={-1} autoComplete="off" value={f.empresa_fax} onChange={(e) => set("empresa_fax", e.target.value)} /></label>
@@ -267,8 +323,8 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
         {negocio && <aside className="hidden h-fit lg:sticky lg:top-24 lg:block">
           <h2 className="mb-3 font-label text-sm text-niebla">Así se verá tu anuncio</h2>
           {club
-            ? <TarjetaClub club={{ ...f, tipo: f.tipo || undefined, logo: logo?.url }} />
-            : <TarjetaTienda previa tienda={{ ...f, modalidad: f.modalidad || undefined, envios: f.envios || undefined, logo: logo?.url }} />}
+            ? <TarjetaClub club={{ ...f, tipo: f.tipo || undefined, logo: logo?.url, fachada: fachada?.url }} />
+            : <TarjetaTienda previa tienda={{ ...f, modalidad: f.modalidad || undefined, envios: f.envios || undefined, logo: logo?.url, fachada: fisica ? fachada?.url : undefined }} />}
         </aside>}
       </div>
     </div>

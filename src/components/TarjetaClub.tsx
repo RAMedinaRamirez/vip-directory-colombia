@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { RUTA_CLUBES, textoTipo, type DatosClub } from "@/data/clubes";
 
-type Vista = Omit<Partial<DatosClub>, "tipo"> & { tipo?: DatosClub["tipo"]; logo?: string; slug?: string };
+type Vista = Omit<Partial<DatosClub>, "tipo"> & { tipo?: DatosClub["tipo"]; logo?: string; fachada?: string; slug?: string };
 
 /** Anuncio de un club o reservado. Con `slug`, toda la tarjeta abre su página; sin él es solo la vista previa (formulario y panel). */
 export default function TarjetaClub({ club: c }: { club: Vista }) {
   const lugar = [c.ciudad, c.departamento].filter(Boolean).join(", ");
   return (
     <article className={`relative flex h-full flex-col rounded-2xl border border-grafito bg-carbon p-5 ${c.slug ? "transition focus-within:border-champagne hover:border-champagne/60" : ""}`}>
+      {c.fachada && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={c.fachada} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-xl border border-grafito object-cover" />
+      )}
       <div className="flex items-center gap-4">
         {c.logo && (
           // eslint-disable-next-line @next/next/no-img-element

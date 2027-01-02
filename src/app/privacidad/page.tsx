@@ -32,7 +32,7 @@ export default function Pagina() {
           Entregarlos es facultativo, pero sin ellos no podemos publicar el perfil, porque está prohibido publicar perfiles de menores de edad.
         </p>
         <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. Enviamos un código al correo para confirmar que es suyo. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
-        <p>De los negocios que se registran (sex shops, clubes y reservados): los datos del negocio, que se publican al enviar el registro o, en los clubes y reservados, después de revisarlos, y el nombre y el correo opcional de quien hace el registro, que se guardan cifrados y nunca se publican. No pedimos documentos de identidad a los negocios.</p>
+        <p>De los negocios que se registran (sex shops, clubes y reservados): los datos del negocio, que se publican al enviar el registro o, en los clubes y reservados, después de revisarlos, y el nombre y el correo opcional de quien hace el registro, que se guardan cifrados. El nombre nunca se publica, y el correo solo si quien registra marca la casilla para mostrarlo. Las fotos del negocio se publican después de revisarlas. No pedimos documentos de identidad a los negocios.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
         <p>Usamos solo cookies y almacenamiento local necesarios para que el sitio y su programa de referidos funcionen. Consulta la <Link href="/cookies" className="text-champagne">Política de cookies</Link>.</p>
       </S>
@@ -48,7 +48,7 @@ export default function Pagina() {
       </S>
       <S t="4. Qué se publica y qué no">
         <p>Solo se publican el nombre artístico, la edad pública, la ciudad, la categoría, las características físicas, los servicios y la descripción que la persona eligió, las fotos y videos aprobados y los medios de contacto que autorizó. Nunca se publican el nombre legal, el documento, la fecha de nacimiento ni la dirección.</p>
-        <p>De las tiendas se publican el nombre, el logo, la descripción, los productos, la ciudad, los medios de contacto y, si tienen local físico, su dirección y horario. De los clubes y reservados se publican el nombre, el logo, la descripción, la dirección, el horario y los medios de contacto.</p>
+        <p>De las tiendas se publican el nombre, el logo, las fotos aprobadas, la descripción, los productos, la ciudad, los medios de contacto y, si tienen local físico, su dirección y horario. De los clubes y reservados se publican el nombre, el logo, las fotos aprobadas, la descripción, la dirección, el horario y los medios de contacto. Las fotos no pueden mostrar personas.</p>
       </S>
       <S t="5. Cómo los protegemos">
         <p>Los documentos y la fotografía de verificación se cifran antes de guardarse y solo el equipo de revisión puede verlos. Los datos privados se guardan cifrados. Los archivos se almacenan en un servicio privado y no tienen enlaces públicos permanentes.</p>

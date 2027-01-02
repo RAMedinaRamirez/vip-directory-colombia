@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { connection } from "next/server";
 import EnlacesNegocio from "@/components/EnlacesNegocio";
+import FotosNegocio from "@/components/FotosNegocio";
+import MapaNegocio from "@/components/MapaNegocio";
 import { RUTA_CLUBES, textoTipo } from "@/data/clubes";
 import { clubPublico } from "@/lib/servidor/clubes";
 
@@ -37,6 +39,7 @@ export default async function PaginaClub({ params }: Props) {
         <p className="mt-3 inline-block rounded-full border border-champagne/50 px-3 py-0.5 font-label text-xs tracking-wide text-champagne">{textoTipo(c.tipo)}</p>
         </div>
       </header>
+      <FotosNegocio nombre={c.nombre} fachada={c.fachada} fotos={c.fotos} />
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 lg:order-1">
           <h2 className="font-display text-2xl">Sobre el lugar</h2>
@@ -50,6 +53,7 @@ export default async function PaginaClub({ params }: Props) {
               </div>
             ))}
           </dl>
+          {c.direccion && <MapaNegocio nombre={c.nombre} lugar={[c.direccion, c.ciudad, c.ciudad !== "Bogotá" && c.departamento, "Colombia"].filter(Boolean).join(", ")} />}
         </div>
         <EnlacesNegocio titulo="Enlaces del lugar" negocio={c} />
       </div>

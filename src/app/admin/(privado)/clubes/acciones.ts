@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { RUTA_CLUBES, validarClub } from "@/data/clubes";
 import { slugLibre } from "@/lib/servidor/clubes";
 import { ahora, db, nuevoId, registrarBitacora, type Club } from "@/lib/servidor/almacen";
+import { rutasDe } from "@/lib/servidor/negocios";
 import { exigirAdmin } from "@/lib/servidor/sesion";
 
 async function cargar(form: FormData): Promise<Club> {
@@ -33,7 +34,7 @@ export async function guardarClub(_previo: string, form: FormData): Promise<stri
   const slug = await slugLibre(v.club.nombre);
   await db().insertar("clubes", [{
     id: nuevoId(), creado: ahora(), estado: "publicado", slug, datos: v.club, creado_por: admin.usuario,
-    contacto_cifrado: null, consentimientos: [], logo_ruta: null, logo_mime: null, ip: null, user_agent: null,
+    contacto_cifrado: null, consentimientos: [], logo_ruta: null, logo_mime: null, fotos: [], ip: null, user_agent: null,
   }]);
   await registrarBitacora(null, "club_creado", `${slug} · por ${admin.usuario}`);
   return volver("publicado");
@@ -43,7 +44,9 @@ export async function cambiarEstadoClub(form: FormData) {
   const admin = await exigirAdmin();
   const c = await cargar(form);
   const estado = form.get("estado") === "oculto" ? "oculto" : "publicado";
-  await db().actualizar("clubes", c.id, { estado });
+  // Publicar un lugar por revisar aprueba también las fotos que el administrador dejó.
+  const fotos = (c.fotos ?? []).map((f) => ({ ...f, aprobada: true }));
+  await db().actualizar("clubes", c.id, c.estado === "pendiente" && estado === "publicado" && fotos.length ? { estado, fotos } : { estado });
   await registrarBitacora(null, `club_${estado}`, `${c.slug} · por ${admin.usuario}`);
   volver(estado);
 }
@@ -63,7 +66,8 @@ export async function eliminarClub(form: FormData) {
   const admin = await exigirAdmin();
   const c = await cargar(form);
   if (form.get("confirmar") !== "ELIMINAR") volver(c.estado, "eliminar");
-  if (c.logo_ruta) await db().borrarObjetos([c.logo_ruta]);
+  const rutas = rutasDe(c);
+  if (rutas.length) await db().borrarObjetos(rutas);
   await db().borrar("clubes", c.id);
   await registrarBitacora(null, "club_eliminado", `${c.slug} · por ${admin.usuario}`);
   volver(c.estado);

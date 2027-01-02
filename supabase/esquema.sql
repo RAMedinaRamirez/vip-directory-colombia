@@ -174,7 +174,7 @@ create index if not exists resenas_cliente on public.resenas (cliente_id);
 -- Cada modelo decide si recibe reseñas.
 alter table public.registros add column if not exists acepta_resenas boolean not null default true;
 
--- Sex shops: tiendas registradas sin cuenta. Separadas de los perfiles de personas; solo un logo opcional.
+-- Sex shops: tiendas registradas sin cuenta. Separadas de los perfiles de personas; logo y fotos del negocio opcionales.
 create table if not exists public.tiendas (
   id uuid primary key,
   creado timestamptz not null default now(),
@@ -197,7 +197,7 @@ alter table public.tiendas drop constraint if exists tienda_aprobada_requiere_re
 create index if not exists tiendas_estado on public.tiendas (estado);
 create index if not exists tiendas_ip on public.tiendas (ip);
 
--- Clubes y reservados: establecimientos, no personas; solo un logo opcional. Los del registro público quedan pendientes de revisión.
+-- Clubes y reservados: establecimientos, no personas; logo y fotos del local opcionales. Los del registro público quedan pendientes de revisión.
 create table if not exists public.clubes (
   id uuid primary key,
   creado timestamptz not null default now(),
@@ -215,6 +215,9 @@ alter table public.clubes add column if not exists user_agent text;
 alter table public.clubes alter column estado set default 'pendiente';
 alter table public.clubes drop constraint if exists clubes_estado_check;
 alter table public.clubes add constraint clubes_estado_check check (estado in ('pendiente','publicado','oculto'));
+-- Fotos de negocios: [{id, tipo, ruta, mime, aprobada}]. Solo se muestran las aprobadas por el administrador.
+alter table public.tiendas add column if not exists fotos jsonb not null default '[]';
+alter table public.clubes add column if not exists fotos jsonb not null default '[]';
 create index if not exists clubes_estado on public.clubes (estado);
 
 alter table public.clubes enable row level security;

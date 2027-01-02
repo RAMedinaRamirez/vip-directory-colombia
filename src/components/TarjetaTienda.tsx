@@ -2,7 +2,7 @@ import Link from "next/link";
 import { envios, type DatosTienda } from "@/data/tiendas";
 import { enlaceContacto } from "@/data/catalogo";
 
-type Vista = Partial<DatosTienda> & { logo?: string };
+type Vista = Partial<DatosTienda> & { logo?: string; fachada?: string };
 
 /** Anuncio de una tienda. Con `href`, toda la tarjeta abre la página de la tienda. Sin él es solo la vista previa (formulario y panel). */
 export default function TarjetaTienda({ tienda: t, previa = false, href }: { tienda: Vista; previa?: boolean; href?: string }) {
@@ -12,6 +12,10 @@ export default function TarjetaTienda({ tienda: t, previa = false, href }: { tie
   const externo = { target: "_blank", rel: "noopener noreferrer nofollow" };
   return (
     <article className={`relative flex h-full flex-col rounded-2xl border border-grafito bg-carbon p-5 ${href ? "transition focus-within:border-champagne hover:border-champagne/60" : ""}`}>
+      {t.fachada && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={t.fachada} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-xl border border-grafito object-cover" />
+      )}
       <div className="flex items-center gap-4">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-grafito bg-onix">
           {t.logo ? (
