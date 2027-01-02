@@ -9,6 +9,7 @@ import { consentimientosClub, RUTA_CLUBES, tiposClub, validarClub, type TipoClub
 import { consentimientosTienda, envios, modalidades, productosTienda, RUTA_TIENDAS, validarTienda, type Envios, type Modalidad } from "@/data/tiendas";
 import { Campo, Seccion } from "../registro/CamposPerfil";
 import { CONSENTIMIENTO_CORREO, MAX_FOTOS, normalizarCorreo } from "@/data/negocios";
+import CampoDireccion from "./CampoDireccion";
 import EspacioFoto, { type Imagen } from "./EspacioFoto";
 import { prepararFoto, prepararLogo } from "./prepararImagen";
 
@@ -229,9 +230,7 @@ export default function FormularioNegocio({ inicial = "" }: { inicial?: Negocio 
                   <SelectorUbicacion departamento={f.departamento} ciudad={f.ciudad} idPrefijo="negocio" requerido onCambio={(d, c) => setF((s) => ({ ...s, departamento: d, ciudad: c }))} />
                   {fisica && (
                     <>
-                      <Campo id="t-dir" etiqueta="Dirección del local *" ayuda="Se publica para que los clientes lleguen.">
-                        <input id="t-dir" className="campo" maxLength={120} placeholder="Calle 00 # 00-00, local 0" value={f.direccion} onChange={(e) => set("direccion", e.target.value)} />
-                      </Campo>
+                      <CampoDireccion id="t-dir" valor={f.direccion} departamento={f.departamento} ciudad={f.ciudad} onCambio={(v) => set("direccion", v)} />
                       <Campo id="t-hor" etiqueta="Horario">
                         <input id="t-hor" className="campo" maxLength={80} placeholder={club ? "Jueves a sábado, 8 p. m. a 3 a. m." : "Lunes a sábado, 10 a. m. a 8 p. m."} value={f.horario} onChange={(e) => set("horario", e.target.value)} />
                       </Campo>

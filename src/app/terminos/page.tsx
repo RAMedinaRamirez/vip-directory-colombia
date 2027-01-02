@@ -38,6 +38,7 @@ const secciones: [string, React.ReactNode[]][] = [
     "10.3. Cuando actives un servicio, usamos primero tu saldo de regalo y después tu saldo recargado.",
     "10.4. Podemos anular el saldo de regalo obtenido con datos falsos, cuentas duplicadas o referidos que no sean personas reales y verificadas.",
   ]],
+  ["Mapas y direcciones de Google", [<>Los mapas y las sugerencias de direcciones son de Google Maps. Al usarlos aceptas también los <a className="text-champagne" href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Términos de Google Maps</a>.</>]],
   ["Cambios a estos términos", ["Si cambiamos estos términos, publicamos la nueva versión con su fecha en esta página. Los cambios no afectan los servicios que ya pagaste ni el saldo que ya tienes."]],
   ["Ley aplicable y quejas", [<>Estos términos se rigen por la ley colombiana. Puedes presentar quejas o reclamos a <Correo /> y, si no quedas conforme, ante la Superintendencia de Industria y Comercio.</>]],
 ];
