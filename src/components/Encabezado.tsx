@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { RUTA_CLUBES } from "@/data/clubes";
 import { CREDITOS_FUNDADORA } from "@/data/fundadoras";
+import { RUTA_TIENDAS } from "@/data/tiendas";
 import { formatoCOP } from "@/lib/slug";
 import { useCupos } from "@/lib/useCupos";
 import { useSesion } from "@/lib/useSesion";
@@ -43,10 +45,10 @@ function AnuncioCreditos({ className = "" }: { className?: string }) {
 }
 
 const enlaces = [
-  { href: "/buscar", texto: "Directorio" },
+  { href: "/buscar", texto: "Perfiles" },
+  { href: RUTA_CLUBES, texto: "Clubes y reservados" },
+  { href: RUTA_TIENDAS, texto: "Sex shops" },
   { href: "/publica-gratis", texto: "Publica gratis" },
-  { href: "/planes", texto: "Planes" },
-  { href: "/ayuda", texto: "Ayuda" },
 ];
 
 export default function Encabezado() {
@@ -61,7 +63,7 @@ export default function Encabezado() {
         </Link>
         <nav className="hidden items-center gap-2.5 font-label text-[13px] tracking-wider text-niebla uppercase lg:flex xl:gap-6 xl:text-sm xl:tracking-widest">
           {enlaces.filter((e) => e.href !== "/publica-gratis").map((e) => (
-            <Link key={e.href} href={e.href} className="transition hover:text-champagne">
+            <Link key={e.href} href={e.href} className="whitespace-nowrap transition hover:text-champagne">
               {e.texto}
             </Link>
           ))}

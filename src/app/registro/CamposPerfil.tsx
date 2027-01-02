@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { aCentimetros, caracteristicas, categorias, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveCaracteristica, type ClaveMedida, type Contacto } from "@/data/catalogo";
+import { aCentimetros, caracteristicas, CATEGORIA_TIENDA, categoriasPersona, clavesCaracteristicas, medidas, mediosContacto, servicios, type ClaveCaracteristica, type ClaveMedida, type Contacto } from "@/data/catalogo";
 import { normalizarTelefono } from "@/lib/telefono";
 import SelectorUbicacion from "@/components/SelectorUbicacion";
+import { RUTA_REGISTRO_TIENDA } from "@/data/tiendas";
 import { PAIS_PUBLICACION, ciudadValida } from "@/data/colombia";
 import { api } from "./subida";
 
@@ -75,7 +77,7 @@ export const perfilVacio = (): FormPerfil => ({
 });
 
 export function validarPerfil(publico: FormPerfil, c: FormContactos, smsExigido: boolean, telVerificado: string): string {
-  if (!publico.categoria) return "Elige una categoría.";
+  if (!categoriasPersona.includes(publico.categoria)) return "Elige una categoría.";
   if (!publico.artistico || !publico.edadPublica || !publico.descripcion) return "Completa nombre artístico, edad pública y descripción.";
   if (Number(publico.edadPublica) < 18) return "La edad pública debe ser de 18 años o más.";
   if (publico.pais !== PAIS_PUBLICACION) return "Por ahora solo publicamos perfiles en Colombia.";
@@ -163,13 +165,17 @@ export default function CamposPerfil({ publico, setPublico, contactos, setContac
     <div className="grid gap-5 sm:grid-cols-2">
       <fieldset className="sm:col-span-2">
         <legend className="etiqueta">Categoría *</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {categorias.map((c) => (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {categoriasPersona.map((c) => (
             <label key={c} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 text-center text-sm transition ${publico.categoria === c ? "border-champagne bg-champagne/10 text-champagne-claro" : "border-grafito hover:border-champagne/50"}`}>
               <input type="radio" name="categoria" value={c} className="sr-only" checked={publico.categoria === c} onChange={() => setPub("categoria", c)} />
               {c}
             </label>
           ))}
+          <Link href={RUTA_REGISTRO_TIENDA} className="flex min-h-12 flex-col items-center justify-center rounded-xl border border-dashed border-grafito px-3 text-center text-sm transition hover:border-champagne/50">
+            {CATEGORIA_TIENDA}
+            <span className="text-xs text-champagne">Registro de tiendas</span>
+          </Link>
         </div>
       </fieldset>
       <Campo id="art" etiqueta="Nombre artístico *" ayuda="Así te verán en el directorio.">

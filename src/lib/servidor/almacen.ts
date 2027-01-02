@@ -1,4 +1,5 @@
 import "server-only";
+import type { FotoNegocio } from "@/data/negocios";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,6 +7,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config, esModoLocal, exigirConfiguracion } from "./config";
 import { firmar } from "./cifrado";
 import { rutasRelacionadas } from "@/lib/medios";
+import type { DatosClub } from "@/data/clubes";
+import type { DatosTienda } from "@/data/tiendas";
 import type { ClaveCaracteristica, ClaveMedida, DatosContacto } from "@/data/catalogo";
 
 /* ───────────── Tipos de las tablas (ver supabase/esquema.sql) ───────────── */
@@ -237,6 +240,58 @@ export interface Bitacora {
   detalle: string;
 }
 
+export type EstadoTienda = "pendiente" | "aprobado" | "rechazado" | "retirado";
+
+/** Sex shop. Es una tienda, no una persona: vive aparte de `registros` y no tiene fotos, solo un logo opcional. */
+export interface Tienda {
+  id: string;
+  creado: string;
+  estado: EstadoTienda;
+  slug: string;
+  datos: DatosTienda;
+  /** ContactoNegocio cifrado. Nunca se publica. */
+  contacto_cifrado: string;
+  consentimientos: Array<{ clave: string; documento: string; version: string; texto: string; registrado_en: string }>;
+  logo_ruta: string | null;
+  logo_mime: string | null;
+  /** Fotos del negocio, sin personas. Solo se ven las aprobadas. */
+  fotos: FotoNegocio[];
+  revisado_en: string | null;
+  revisado_por: string | null;
+  publicado_en: string | null;
+  motivo: string | null;
+  ip: string | null;
+  user_agent: string | null;
+}
+
+/** Quién registró el negocio (tienda o club). El correo es opcional y no se verifica. */
+export interface ContactoNegocio {
+  nombre: string;
+  correo: string;
+}
+
+export type EstadoClub = "pendiente" | "publicado" | "oculto";
+
+/** Club o reservado. Es un establecimiento: no tiene fotos ni perfiles de personas. */
+export interface Club {
+  id: string;
+  creado: string;
+  estado: EstadoClub;
+  slug: string;
+  datos: DatosClub;
+  /** Usuario del administrador, o «formulario» si llegó por el registro público. */
+  creado_por: string;
+  /** Solo los que llegan por el registro público. */
+  contacto_cifrado: string | null;
+  consentimientos: Tienda["consentimientos"];
+  logo_ruta: string | null;
+  logo_mime: string | null;
+  /** Fotos del negocio, sin personas. Solo se ven las aprobadas. */
+  fotos: FotoNegocio[];
+  ip: string | null;
+  user_agent: string | null;
+}
+
 interface Tablas {
   registros: Registro;
   archivos: Archivo;
@@ -250,6 +305,8 @@ interface Tablas {
   resenas: Resena;
   clientes: Cliente;
   codigos_clientes: CodigoCliente;
+  tiendas: Tienda;
+  clubes: Club;
 }
 type NombreTabla = keyof Tablas;
 
@@ -344,9 +401,9 @@ let cola: Promise<unknown> = Promise.resolve();
 
 async function leerDb(): Promise<DbLocal> {
   try {
-    return { cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
+    return { tiendas: [], clubes: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [], ...JSON.parse(await readFile(archivoDb, "utf8")) };
   } catch {
-    return { registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
+    return { tiendas: [], clubes: [], registros: [], archivos: [], consentimientos: [], reportes: [], bitacora: [], cuentas: [], codigos: [], recargas: [], resenas: [], clientes: [], codigos_clientes: [], administradores: [] };
   }
 }
 function conDb<R>(fn: (db: DbLocal) => R | Promise<R>, guardar: boolean): Promise<R> {

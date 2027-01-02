@@ -9,11 +9,12 @@ import Galeria from "./Galeria";
 import Contacto from "./Contacto";
 import Reportar from "./Reportar";
 import Resenas from "./Resenas";
+import type { IngresoGoogle } from "./RegistroCliente";
 import { Estrellas } from "@/components/Estrellas";
 import { resumen, type ResenaPublica } from "@/data/resenas";
 
 /** Vista del perfil público (la usa la página de Next y la vista previa). */
-export default function VistaPerfil({ p, otros = perfiles, resenas, alias = null }: { p: Perfil; otros?: Perfil[]; /** null o ausente: la modelo no recibe reseñas. */ resenas?: ResenaPublica[] | null; /** Alias del cliente registrado que visita el perfil. */ alias?: string | null }) {
+export default function VistaPerfil({ p, otros = perfiles, resenas, alias = null, google }: { p: Perfil; otros?: Perfil[]; /** null o ausente: la modelo no recibe reseñas. */ resenas?: ResenaPublica[] | null; /** Alias del cliente registrado que visita el perfil. */ alias?: string | null; /** Ingreso con Google para clientes: si está activo y cómo volvió. */ google?: IngresoGoogle }) {
   const nota = resumen(resenas ?? []);
 
   const datos: Array<[string, string]> = [
@@ -106,7 +107,7 @@ export default function VistaPerfil({ p, otros = perfiles, resenas, alias = null
         </div>
       </div>
 
-      {resenas && <Resenas slug={p.slug} nombre={p.nombre} lista={resenas} aliasInicial={alias} />}
+      {resenas && <Resenas slug={p.slug} nombre={p.nombre} lista={resenas} aliasInicial={alias} google={google} />}
 
       {similares.length > 0 && (
         <section className="mt-20">

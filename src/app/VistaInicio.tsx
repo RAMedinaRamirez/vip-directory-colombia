@@ -93,7 +93,6 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
             <Link href="/publica-gratis" className="boton">Recibe hasta {formatoCOP(CREDITOS_FUNDADORA)} de saldo</Link>
-            <Link href="/planes" className="boton-linea">Ver planes en COP</Link>
           </div>
         </div>
       </section>

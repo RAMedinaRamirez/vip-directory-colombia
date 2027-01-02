@@ -38,3 +38,25 @@ export async function avisarPendientes(motivo: "nuevo" | "cambios") {
     console.error("Aviso a administradores", e);
   }
 }
+
+/** Aviso de un club o reservado por revisar. Si falla, no interrumpe el registro. */
+export async function avisarClub(nombre: string) {
+  try {
+    if (!correoConfigurado() && !esModoLocal()) return;
+    const texto = `Se registró un club o reservado: ${nombre}\n\nTodavía no se ve en la página. Revísalo y publícalo aquí: ${config.sitioUrl}/admin/clubes?estado=pendiente\n\nAntes de publicarlo comprueba que sea un lugar real y que no anuncie a personas.`;
+    for (const correo of await destinatariosAvisos()) await enviarCorreo(correo, "Club o reservado por revisar", texto);
+  } catch (e) {
+    console.error("Aviso a administradores", e);
+  }
+}
+
+/** Aviso de una tienda nueva, que ya quedó publicada. Si falla, no interrumpe el registro. */
+export async function avisarTienda(nombre: string, fotos: number) {
+  try {
+    if (!correoConfigurado() && !esModoLocal()) return;
+    const texto = `Se registró y publicó un sex shop: ${nombre}\n\nMíralo aquí: ${config.sitioUrl}/sex-shops\n\n${fotos ? `Trae fotos por aprobar: ${fotos}. No se ven hasta que las apruebes en ${config.sitioUrl}/admin/tiendas\n\n` : ""}Si no es una tienda real o su logo es la foto de una persona, ocúltala o elimínala en el panel: ${config.sitioUrl}/admin/tiendas`;
+    for (const correo of await destinatariosAvisos()) await enviarCorreo(correo, "Nuevo sex shop publicado", texto);
+  } catch (e) {
+    console.error("Aviso a administradores", e);
+  }
+}

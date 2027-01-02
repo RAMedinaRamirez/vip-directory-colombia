@@ -80,7 +80,7 @@ export default function Creditos({ saldo, vigencias, lateral }: { saldo: number;
       />
 
       {producto && (
-        <div className="sticky bottom-3 z-10 mt-4 flex flex-col gap-3 rounded-xl border border-champagne/60 bg-onix/95 p-4 shadow-2xl shadow-black backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-3 z-[35] mt-4 flex flex-col gap-3 rounded-xl border border-champagne/60 bg-onix/95 p-4 shadow-2xl shadow-black backdrop-blur sm:flex-row sm:items-center sm:justify-between">
           {saldo >= producto.precio ? (
             <p className="text-sm">
               Comprar <strong className="text-champagne">{producto.nombre}</strong> por {formatoCOP(producto.precio)}. Te quedarán {formatoCOP(saldo - producto.precio)}.

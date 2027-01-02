@@ -31,7 +31,9 @@ export default function Pagina() {
           <strong className="text-marfil">Datos sensibles:</strong> imágenes del documento de identidad y una fotografía del rostro, que usamos solo para comprobar la identidad y la mayoría de edad.
           Entregarlos es facultativo, pero sin ellos no podemos publicar el perfil, porque está prohibido publicar perfiles de menores de edad.
         </p>
-        <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. Enviamos un código al correo para confirmar que es suyo. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
+        <p>De los clientes que se registran para escribir reseñas: el alias, la calificación y el texto, que se publican si los aprobamos, y el correo y la dirección IP, que nunca se publican. Para confirmar que el correo es suyo enviamos un código o, si el cliente lo elige, usamos su cuenta de Google. El correo se guarda cifrado y sirve, junto con la IP, para identificar a quien escribe y evitar abusos; no enviamos publicidad.</p>
+        <p>Si el cliente elige «Continuar con Google», Google nos envía su correo, la confirmación de que está verificado y un identificador de su cuenta. Solo guardamos el correo; no pedimos su nombre, su foto, sus contactos ni acceso a su cuenta, y nunca le decimos a Google qué perfil visitaba. Google sí sabe que usó su cuenta en este sitio y trata ese dato según su propia política de privacidad. Quien no quiera usar Google puede registrarse con el código por correo.</p>
+        <p>De los negocios que se registran (sex shops, clubes y reservados): los datos del negocio, que se publican al enviar el registro o, en los clubes y reservados, después de revisarlos, y el nombre y el correo opcional de quien hace el registro, que se guardan cifrados. El nombre nunca se publica, y el correo solo si quien registra marca la casilla para mostrarlo. Las fotos del negocio se publican después de revisarlas. No pedimos documentos de identidad a los negocios.</p>
         <p>De quienes reportan contenido: el motivo, los detalles y el correo de contacto, si lo dan. De todos los visitantes: la dirección IP y el navegador, por seguridad.</p>
         <p>Usamos solo cookies y almacenamiento local necesarios para que el sitio y su programa de referidos funcionen. Consulta la <Link href="/cookies" className="text-champagne">Política de cookies</Link>.</p>
       </S>
@@ -47,10 +49,12 @@ export default function Pagina() {
       </S>
       <S t="4. Qué se publica y qué no">
         <p>Solo se publican el nombre artístico, la edad pública, la ciudad, la categoría, las características físicas, los servicios y la descripción que la persona eligió, las fotos y videos aprobados y los medios de contacto que autorizó. Nunca se publican el nombre legal, el documento, la fecha de nacimiento ni la dirección.</p>
+        <p>De las tiendas se publican el nombre, el logo, las fotos aprobadas, la descripción, los productos, la ciudad, los medios de contacto y, si tienen local físico, su dirección y horario. De los clubes y reservados se publican el nombre, el logo, las fotos aprobadas, la descripción, la dirección, el horario y los medios de contacto. Las fotos no pueden mostrar personas.</p>
       </S>
       <S t="5. Cómo los protegemos">
         <p>Los documentos y la fotografía de verificación se cifran antes de guardarse y solo el equipo de revisión puede verlos. Los datos privados se guardan cifrados. Los archivos se almacenan en un servicio privado y no tienen enlaces públicos permanentes.</p>
         <p>Usamos proveedores de alojamiento (Supabase y Cloudflare) que pueden tratar datos fuera de Colombia, en Brasil y Estados Unidos, con medidas de seguridad adecuadas y solo para prestar el servicio.</p>
+        <p>Al registrar un negocio, el texto que escribes en la dirección y la ciudad se envían a Google Maps para sugerirte direcciones. No le enviamos tu nombre, tu correo ni tu dirección IP. Google trata esos datos según su <a className="text-champagne" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>.</p>
       </S>
       <S t="6. Tus derechos">
         <p>Como titular puedes conocer, actualizar y rectificar tus datos, pedir prueba de la autorización, saber cómo se usan, revocar la autorización, pedir la supresión de tus datos y presentar quejas ante la Superintendencia de Industria y Comercio.</p>

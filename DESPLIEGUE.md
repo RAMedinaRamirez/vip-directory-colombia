@@ -39,9 +39,21 @@ Desde un computador también funciona: `npx wrangler login`, `npx wrangler secre
    - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`
    - `TWILIO_FROM`: el número (+1…) o el Messaging Service SID (MG…)
    - Mientras no estén estas tres claves, la verificación por SMS no aparece en la página. Se activa sola al agregarlas.
-4. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
+4. Sugerencias de direcciones en «Registrar mi negocio» (opcional): en Google Cloud activa facturación y **Places API (New)**, crea una clave limitada a esa API y ponle una cuota de 300 solicitudes de Autocomplete al día (así no pasa de las 10.000 gratis al mes). Agrégala como **Secret** con el nombre `GOOGLE_MAPS_API_KEY`. Sin ella, la dirección se escribe a mano.
+5. Revisa `/api/salud`: debe decir `correo: configurado` y `sms: configurado`.
 
 Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
+
+### Continuar con Google (opcional, solo clientes que escriben reseñas)
+
+El botón aparece solo cuando existen las dos claves; sin ellas todo sigue igual, con el código por correo.
+
+1. En [Google Auth Platform](https://console.cloud.google.com/auth/clients) crea un cliente de tipo **Aplicación web** con esta única URI de redireccionamiento autorizada: `https://directoriovip.com/api/clientes/google/vuelta`. No hacen falta orígenes de JavaScript.
+2. Público: **Externo** y estado **En producción**. No pidas permisos adicionales: el sitio solo usa `openid` y `email`, que no son sensibles.
+3. En Cloudflare, tipo **Secret**: `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Nunca en el repositorio ni en un chat.
+4. `/api/salud` debe decir `google: configurado`.
+
+Google borra los clientes sin uso durante 6 meses (avisa 30 días antes). Si cambias `SITIO_URL`, cambia también la URI en Google.
 
 ## Cómo funciona
 - `/registro`: los datos privados se guardan cifrados (AES-256-GCM); documentos y selfie se cifran antes de subirse; fotos y videos van directo al bucket privado con URL firmada.
@@ -49,7 +61,7 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 - Reportes por posible menor, suplantación o contenido sin consentimiento ocultan el perfil al instante.
 - `/admin/registros/<id>` permite rechazar, despublicar o eliminar todo (derecho de supresión).
 - Sin variables de Supabase la app corre en **modo local** (`.datos-locales/`, contraseña admin `admin-local-123`), solo para desarrollo con `npm run dev` (o `MODO_LOCAL=1 npm start`). No funciona dentro de Workers.
-- `MOSTRAR_EJEMPLOS=1` vuelve a mostrar los 16 perfiles inventados; `PAGOS_ACTIVOS=1` activa la página de planes Bre-B (aún simulada).
+- `MOSTRAR_EJEMPLOS=1` vuelve a mostrar los 16 perfiles inventados. Los planes y precios solo se ven en `/mi-perfil`; `/planes` lleva allí.
 
 ## 3. Cuentas de administrador
 
@@ -59,3 +71,7 @@ Sin estos datos, en modo local los códigos aparecen en la consola del servidor.
 4. En **Administradores** se crean más cuentas (con contraseña temporal que deben cambiar), se desactivan o se eliminan.
 5. Avisos: cada vez que llega una solicitud nueva o una modelo envía cambios, se envía un correo (por Resend) a los administradores que tengan correo y avisos activos en **Mi cuenta**; si ninguno tiene correo, va a `NEXT_PUBLIC_CORREO_CONTACTO`. El correo no lleva datos de la persona, solo cuántos perfiles esperan y el enlace al panel. `SITIO_URL` (opcional) cambia el enlace; por defecto `https://directoriovip.com`.
 6. Los administradores pueden editar el perfil público de cualquier registro y quitar fotos o videos. Editar no publica: un registro sin aprobar sigue oculto hasta pasar por «Aprobar y publicar».
+
+## Registro de sex shops
+
+Antes de publicar esta versión, vuelve a ejecutar `supabase/esquema.sql` (crea la tabla `tiendas`; no borra nada). Las tiendas se registran en `/registrar-negocio`, se publican de inmediato en `/sex-shops` y se ocultan o eliminan en `/admin/tiendas`.

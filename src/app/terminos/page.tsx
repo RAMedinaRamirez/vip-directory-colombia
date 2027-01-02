@@ -17,7 +17,7 @@ const secciones: [string, React.ReactNode[]][] = [
   ["Revisión y retiro", ["Podemos rechazar, ocultar o retirar perfiles que incumplan estos términos o que reciban reportes graves mientras los revisamos."]],
   ["Reseñas de clientes", ["Las reseñas son opiniones de quienes las escriben, no nuestras. Las leemos antes de publicarlas, pero no comprobamos si la persona contactó a la modelo. No publicamos insultos, amenazas, datos personales, nombres reales, contenido sexual explícito ni textos pagados o falsos. Cada modelo puede desactivar las reseñas de su perfil, y cualquier persona puede pedir que retiremos una."]],
   ["Tu perfil es tuyo", ["Puedes pedir cambios, pausar o eliminar tu perfil y tus datos en cualquier momento escribiendo a soporte."]],
-  ["Publicar es gratis; la publicidad es opcional", ["Publicar un perfil verificado no cuesta nada y seguirá publicado gratis aunque no compres nada. Cobramos solo la publicidad opcional de tu perfil: Premium, VIP, portada y estados. Los precios están en pesos colombianos en la página Planes y los ves antes de pagar. No cobramos comisiones ni intermediamos pagos entre modelos y clientes."]],
+  ["Publicar es gratis; la publicidad es opcional", ["Publicar un perfil verificado no cuesta nada y seguirá publicado gratis aunque no compres nada. Cobramos solo la publicidad opcional de tu perfil: Premium, VIP, portada y estados. Los precios están en pesos colombianos en «Mi perfil» y los ves antes de pagar. No cobramos comisiones ni intermediamos pagos entre modelos y clientes."]],
   ["Saldo de tu cuenta (créditos)", [
     "8.1. El saldo de tu cuenta, que en «Mi perfil» también llamamos créditos, está expresado en pesos colombianos y solo sirve para pagar la publicidad de tu perfil dentro de VIP Directory Colombia.",
     "8.2. El saldo no es dinero ni un depósito: es un pago anticipado por publicidad. No se puede retirar, cambiar por efectivo, transferir a otra cuenta ni usar fuera del sitio.",
@@ -38,6 +38,7 @@ const secciones: [string, React.ReactNode[]][] = [
     "10.3. Cuando actives un servicio, usamos primero tu saldo de regalo y después tu saldo recargado.",
     "10.4. Podemos anular el saldo de regalo obtenido con datos falsos, cuentas duplicadas o referidos que no sean personas reales y verificadas.",
   ]],
+  ["Mapas y direcciones de Google", [<>Los mapas y las sugerencias de direcciones son de Google Maps. Al usarlos aceptas también los <a className="text-champagne" href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Términos de Google Maps</a>.</>]],
   ["Cambios a estos términos", ["Si cambiamos estos términos, publicamos la nueva versión con su fecha en esta página. Los cambios no afectan los servicios que ya pagaste ni el saldo que ya tienes."]],
   ["Ley aplicable y quejas", [<>Estos términos se rigen por la ley colombiana. Puedes presentar quejas o reclamos a <Correo /> y, si no quedas conforme, ante la Superintendencia de Industria y Comercio.</>]],
 ];

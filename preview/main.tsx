@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import Encabezado from "@/components/Encabezado";
 import Pie from "@/components/Pie";
+import BotonAyuda from "@/components/BotonAyuda";
 import AvisoEdad from "@/components/AvisoEdad";
 import Inicio from "@/app/VistaInicio";
 import Directorio from "@/app/buscar/Directorio";
@@ -62,6 +63,7 @@ function App() {
         <Pagina key={ruta.path + ruta.search} path={ruta.path} />
       </main>
       <Pie />
+      <BotonAyuda />
       <AvisoEdad />
     </div>
   );
