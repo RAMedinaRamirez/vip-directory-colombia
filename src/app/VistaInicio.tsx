@@ -5,6 +5,7 @@ import Estados from "@/components/Estados";
 import CuentaCupos from "@/components/CuentaCupos";
 import { CREDITOS_FUNDADORA, CUPOS_FUNDADORAS } from "@/data/fundadoras";
 import { perfiles as ejemplos, ordenar, type Perfil } from "@/data/perfiles";
+import { armarEstados } from "@/lib/estados";
 import { formatoCOP } from "@/lib/slug";
 
 function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: { href: string; texto: string }; children: React.ReactNode }) {
@@ -31,13 +32,13 @@ export default function VistaInicio({ perfiles = ejemplos }: { perfiles?: Perfil
   const principales = ordenar(perfiles, "destacados").sort((a, b) => enPortada(b) - enPortada(a)).slice(0, 15);
   const mostrados = new Set(principales.map((p) => p.slug));
   const recientes = ordenar(perfiles, "recientes").filter((p) => !mostrados.has(p.slug)).slice(0, 5);
-  const conEstado = ordenar(perfiles.filter((p) => p.estado), "destacados");
+  const estados = armarEstados(ordenar(perfiles.filter((p) => p.estado), "destacados"), perfiles);
 
   return (
     <>
       <section className="border-b border-grafito bg-[radial-gradient(60%_120%_at_85%_0%,rgba(203,182,138,.10),transparent_60%)]">
         <div className="mx-auto max-w-7xl px-5 pt-4 pb-4">
-          <Estados perfiles={conEstado} />
+          <Estados estados={estados} />
           <div className="mt-4 grid gap-3 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-8">
             <div>
               <h1 className="font-display text-2xl leading-tight sm:text-3xl">
